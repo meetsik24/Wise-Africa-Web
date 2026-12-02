@@ -120,7 +120,7 @@ export default async function ConfirmationPage({ searchParams }: PageProps<"/boo
             <li className="flex gap-3">
               <CreditCard className="mt-0.5 h-5 w-5 shrink-0 text-ocean-600" aria-hidden="true" />
               <p className="text-slate-700">
-                <strong className="text-navy-900">You receive a secure Selcom payment link.</strong>{" "}
+                <strong className="text-navy-900">You receive a secure online payment link (card or mobile money).</strong>{" "}
                 {settings.paymentTerms ||
                   `A ${settings.depositPercent}% deposit secures your booking once the final price is confirmed.`}
               </p>

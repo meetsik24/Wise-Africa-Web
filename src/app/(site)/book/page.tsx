@@ -129,7 +129,7 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
               <li className="flex gap-3">
                 <CreditCard className="h-5 w-5 shrink-0 text-gold-500" aria-hidden="true" />
                 <span>
-                  <strong className="text-white">3. Pay securely</strong> by Selcom payment link — a {settings.depositPercent}%
+                  <strong className="text-white">3. Pay securely</strong> by card or mobile money — a {settings.depositPercent}%
                   deposit secures your booking.
                 </span>
               </li>

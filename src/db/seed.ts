@@ -71,7 +71,7 @@ async function main() {
         cancellationPolicy:
           "Cancellations 30 or more days before the service date: full refund minus a 10% administration fee. 15–29 days before: 50% refund. 14 days or less, or no-show: no refund. Changes must be requested at least 7 days before the service date. Approved refunds are processed within 7–14 business days. (Policy effective 5 May 2024 — confirm before launch.)",
         paymentTerms:
-          "A 30% deposit secures your booking once WiseAfrica has confirmed the final price. The balance is due 14 days before the service date. Payments are processed securely by Selcom; we never store card details.",
+          "A 30% deposit secures your booking once WiseAfrica has confirmed the final price. The balance is due 14 days before the service date. Payments are processed securely by PayGrid (Briq) by card or mobile money; we never store card details.",
         depositPercent: 30,
       },
     });

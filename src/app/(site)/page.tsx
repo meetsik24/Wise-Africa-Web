@@ -323,7 +323,7 @@ export default async function HomePage() {
             {
               icon: CreditCard,
               title: "Pay securely",
-              text: `Pay through a secure Selcom payment link. A ${settings.depositPercent}% deposit secures your booking.`,
+              text: `Pay through a secure online payment link (card or mobile money). A ${settings.depositPercent}% deposit secures your booking.`,
             },
           ].map((s, i) => (
             <li key={s.title} className="relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">

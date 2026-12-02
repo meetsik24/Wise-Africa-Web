@@ -44,3 +44,6 @@ next-env.d.ts
 /public/uploads/*
 !/public/uploads/.gitkeep
 !.env.example
+
+# agent worktrees
+/.claude/worktrees/
