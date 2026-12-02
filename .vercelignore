@@ -1,0 +1,12 @@
+# Never upload local secrets or credentials
+.env
+.env.*
+!.env.example
+.review-credentials
+# Not needed for the build
+legacy
+docs/briefs
+.claude
+.e2e
+public/uploads/*
+!public/uploads/.gitkeep
