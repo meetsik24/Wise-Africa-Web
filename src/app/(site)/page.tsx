@@ -27,10 +27,13 @@ export const metadata: Metadata = {
   },
 };
 
-// Hero background clips, played in order. Dolphins: WiseAfrica's own footage (Mnemba).
+// Hero background clips, played in order. Dolphins: WiseAfrica's own footage (Mnemba); others generated (docs/IMAGES.md).
 const HERO_CLIPS: HeroClip[] = [
   { src: "/video/hero-dhow.mp4", poster: "/video/hero-dhow-poster.jpg", label: "Dhow off Stone Town" },
   { src: "/video/hero-dolphins.mp4", poster: "/video/hero-dolphins-poster.jpg", label: "Dolphins off Mnemba" },
+  { src: "/video/hero-nungwi.mp4", poster: "/video/hero-nungwi-poster.jpg", label: "Nungwi beach" },
+  { src: "/video/hero-serengeti.mp4", poster: "/video/hero-serengeti-poster.jpg", label: "Elephants in the Serengeti" },
+  { src: "/video/hero-stone-town.mp4", poster: "/video/hero-stone-town-poster.jpg", label: "Stone Town" },
 ];
 
 function lowestPerPerson(pkgs: FullPackage[]): { amount: number; currency: string } | null {
