@@ -1,0 +1,1144 @@
+{
+  "categories": [
+    {
+      "slug": "budget-safaris",
+      "name": "Budget Safaris",
+      "description": "Good-value packages: day trips and short safaris with simple accommodation, shared vehicles where available, and the essentials included.",
+      "sort": 1
+    },
+    {
+      "slug": "mid-range-safaris",
+      "name": "Mid-Range Safaris",
+      "description": "Comfortable lodges or tented camps, private or small-group game drives, and a balance of value and comfort.",
+      "sort": 2
+    },
+    {
+      "slug": "luxury-safaris",
+      "name": "Luxury Safaris",
+      "description": "Premium camps and lodges in remote or exclusive areas, usually reached by light aircraft, with full-board stays and expert guiding.",
+      "sort": 3
+    },
+    {
+      "slug": "fly-in-safaris-from-zanzibar",
+      "name": "Fly-in Safaris from Zanzibar",
+      "description": "Safaris that start on Zanzibar and reach the park by light aircraft, so you can add wildlife to a beach holiday without a long road transfer.",
+      "sort": 4
+    },
+    {
+      "slug": "safari-packages-from-dar-es-salaam",
+      "name": "Safari Packages from Dar es Salaam",
+      "description": "Safaris that start in Dar es Salaam, mostly by road, to the southern parks and the coast.",
+      "sort": 5
+    },
+    {
+      "slug": "northern-circuit-packages",
+      "name": "Northern Circuit Packages",
+      "description": "Serengeti, Ngorongoro, Tarangire, Lake Manyara, Arusha, Kilimanjaro and Mkomazi, usually starting from Arusha.",
+      "sort": 6
+    },
+    {
+      "slug": "southern-circuit-packages",
+      "name": "Southern Circuit Packages",
+      "description": "Nyerere/Selous, Mikumi, Ruaha, Udzungwa, Kitulo and the coastal Saadani: quieter parks reached from Dar es Salaam or Zanzibar.",
+      "sort": 7
+    },
+    {
+      "slug": "western-circuit-packages",
+      "name": "Western Circuit Packages",
+      "description": "Remote western Tanzania: chimpanzee trekking at Gombe, Mahale and Rubondo Island, and the wild plains of Katavi. Mostly fly-in.",
+      "sort": 8
+    }
+  ],
+  "packages": [
+    {
+      "slug": "arusha-national-park-day-safari",
+      "name": "Arusha National Park Day Safari",
+      "destination": "Arusha National Park",
+      "circuit": "Northern",
+      "duration_days": 1,
+      "duration_nights": 0,
+      "duration_label": "1 Day",
+      "departure_point": "Arusha",
+      "transport": "Road: 4x4 safari vehicle with pop-up roof, Arusha hotel pickup and drop-off",
+      "transport_included": true,
+      "accommodation": "None (day trip)",
+      "category_slugs": [
+        "budget-safaris",
+        "northern-circuit-packages"
+      ],
+      "current_website_price_usd": 450,
+      "suggested_min_usd": 450,
+      "suggested_max_usd": 550,
+      "short_description": "A full day on the slopes of Mount Meru: game drive, a ranger-led walking safari and the Momella Lakes, close to Arusha.",
+      "description": "Arusha National Park is the closest park to Arusha town and packs three landscapes into a small area: the forested slopes of Mount Meru, the volcanic Ngurdoto Crater and the alkaline Momella Lakes, often pink with flamingos. It is one of the few northern parks where you can walk with an armed ranger, for example to a waterfall across the Jekukumia River, and canoeing on the Momella Lakes is often available as an add-on. Expect giraffe, buffalo, zebra, black-and-white colobus and blue monkeys, and views of Kilimanjaro and Meru on clear days. It works well as an arrival or departure day for a northern safari, or after flying into Arusha from Zanzibar.",
+      "highlights": [
+        "Ranger-led walking safari (a rare option on the northern circuit)",
+        "Momella Lakes and flamingos",
+        "Ngurdoto Crater viewpoints",
+        "Black-and-white colobus monkeys in the montane forest",
+        "Views of Mount Meru and, on clear days, Kilimanjaro",
+        "Optional canoeing on Momella Lakes"
+      ],
+      "best_time": "Year-round. June to February is driest; clear Kilimanjaro views are most likely from December to February. Trails can be muddy in the long rains (March to May).",
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Arusha National Park full day",
+          "description": "Early pickup in Arusha and a short drive to the gate. Morning game drive through Ngurdoto forest and crater viewpoints, a ranger-led walk on the Meru side, picnic or hot lunch, then an afternoon drive around the Momella Lakes (optional canoe). Return to Arusha in the late afternoon."
+        }
+      ],
+      "inclusions": [
+        "Hotel pickup and drop-off in Arusha",
+        "4x4 safari vehicle with pop-up roof",
+        "Professional English-speaking driver-guide",
+        "National park entry fees",
+        "Armed ranger for the walking safari",
+        "Lunch and drinking water"
+      ],
+      "exclusions": [
+        "Flights between Zanzibar and Arusha",
+        "Canoeing fee (optional add-on)",
+        "International flights and Tanzanian visa",
+        "Travel and medical insurance",
+        "Tips and gratuities for guides and staff",
+        "Drinks and personal expenses unless stated",
+        "Optional activities not listed in the itinerary"
+      ]
+    },
+    {
+      "slug": "gombe-stream-chimpanzee-trek",
+      "name": "Gombe Stream Chimpanzee Trekking Safari",
+      "destination": "Gombe Stream National Park",
+      "circuit": "Western",
+      "duration_days": 3,
+      "duration_nights": 2,
+      "duration_label": "3 Days / 2 Nights",
+      "departure_point": "Kigoma (domestic flights from Zanzibar, Dar es Salaam or Arusha quoted separately)",
+      "transport": "Fly-in: domestic flight to Kigoma, then boat transfer on Lake Tanganyika to the park (about 1-2 hours). Boat transfers included; domestic flights quoted separately",
+      "transport_included": false,
+      "accommodation": "Basic to mid-range: park rest house/bandas or a simple lakeshore camp inside or next to the park",
+      "category_slugs": [
+        "mid-range-safaris",
+        "western-circuit-packages"
+      ],
+      "current_website_price_usd": 520,
+      "suggested_min_usd": 1200,
+      "suggested_max_usd": 2500,
+      "short_description": "Track the chimpanzees made famous by Jane Goodall's research in the forested valleys above Lake Tanganyika.",
+      "description": "Gombe Stream is one of Tanzania's smallest national parks: a strip of steep forested valleys running down to the clear water of Lake Tanganyika, reached only by boat from Kigoma. It is where Jane Goodall began her chimpanzee research in 1960, and the habituated chimpanzee communities are still studied today. Treks on foot with a park guide can be short or steep depending on where the chimps are. Olive baboons, red-tailed and red colobus monkeys are common, and there is time to swim in the lake, walk to Kakombe waterfall and, in Kigoma, visit the Livingstone memorial at Ujiji. Because flights, boat transfers and chimpanzee permits all add cost, the price depends heavily on flight routing and must be confirmed by the Admin.",
+      "highlights": [
+        "Chimpanzee trekking with habituated communities",
+        "Jane Goodall's research site",
+        "Boat ride along Lake Tanganyika",
+        "Kakombe waterfall walk",
+        "Olive baboons and red colobus monkeys",
+        "Optional Ujiji (Livingstone memorial) visit near Kigoma"
+      ],
+      "best_time": "Year-round. The dry season (June to October) has easier trails; in the wet months (November to May) chimps are sometimes found lower down, but paths are slippery.",
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Arrive Kigoma, boat to Gombe",
+          "description": "Meet at Kigoma airport, optional stop at Ujiji, then boat transfer along Lake Tanganyika to Gombe. Afternoon orientation walk and sunset on the lake."
+        },
+        {
+          "day": 2,
+          "title": "Chimpanzee trek",
+          "description": "Morning chimpanzee trek with a park guide (duration depends on where the chimps are). Afternoon walk to Kakombe waterfall or swimming in the lake."
+        },
+        {
+          "day": 3,
+          "title": "Optional second trek, return to Kigoma",
+          "description": "Optional early trek, then boat back to Kigoma for your onward flight."
+        }
+      ],
+      "inclusions": [
+        "Kigoma airport transfers",
+        "Return boat transfers Kigoma - Gombe",
+        "Accommodation as listed",
+        "Meals during the stay",
+        "Park entry fees and chimpanzee trekking fees",
+        "Park guide for treks",
+        "Drinking water"
+      ],
+      "exclusions": [
+        "Domestic flights to and from Kigoma (quoted on request)",
+        "Porter fees",
+        "International flights and Tanzanian visa",
+        "Travel and medical insurance",
+        "Tips and gratuities for guides and staff",
+        "Drinks and personal expenses unless stated",
+        "Optional activities not listed in the itinerary"
+      ]
+    },
+    {
+      "slug": "katavi-fly-in-safari",
+      "name": "Katavi National Park Fly-in Safari",
+      "destination": "Katavi National Park",
+      "circuit": "Western",
+      "duration_days": 4,
+      "duration_nights": 3,
+      "duration_label": "4 Days / 3 Nights",
+      "departure_point": "Arusha (shared charter flights; connections from Zanzibar or Dar es Salaam on request)",
+      "transport": "Fly-in: shared or private light-aircraft charter to Katavi airstrip; game drives in camp vehicles. Charter flights quoted separately",
+      "transport_included": false,
+      "accommodation": "Luxury or upper mid-range seasonal tented camp, full board",
+      "category_slugs": [
+        "luxury-safaris",
+        "western-circuit-packages"
+      ],
+      "current_website_price_usd": 365,
+      "suggested_min_usd": 900,
+      "suggested_max_usd": 1400,
+      "short_description": "One of Africa's wildest parks: huge buffalo herds, crowded hippo pools and very few other visitors.",
+      "description": "Katavi, in far western Tanzania, is one of the country's most remote and least visited parks. In the dry season the Katuma River shrinks to a trickle and the floodplains draw huge herds of buffalo, sometimes over a thousand strong, along with elephant, giraffe, lion and other predators. Hundreds of hippos crowd into the remaining mud pools, and the territorial fights between males are a Katavi signature. Most visitors fly in on shared charters that often link Katavi with Mahale, and the few seasonal camps mean you may have sightings to yourself. Flight costs make up a large part of the price, so final rates must be confirmed per departure.",
+      "highlights": [
+        "Large buffalo herds on the floodplains",
+        "Hippo pools packed in the late dry season",
+        "Lion and other predators with very few vehicles around",
+        "Walking safaris (where offered by the camp)",
+        "Remote western wilderness reached by light aircraft",
+        "Easy to combine with Mahale chimpanzee trekking"
+      ],
+      "best_time": "June to October (dry season), peaking August to October when animals concentrate along the Katuma River. Many camps close in the long rains (roughly March to May).",
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Fly to Katavi",
+          "description": "Charter flight from Arusha to Katavi. Transfer to camp, lunch and an afternoon game drive on the floodplains."
+        },
+        {
+          "day": 2,
+          "title": "Katavi game drives",
+          "description": "Full day exploring the Katuma River, Lake Katavi area and the floodplains for buffalo, hippo pools and predators."
+        },
+        {
+          "day": 3,
+          "title": "Game drive or walking safari",
+          "description": "Morning walking safari (where offered) or game drive, afternoon drive and sundowner."
+        },
+        {
+          "day": 4,
+          "title": "Fly out",
+          "description": "Final early game drive, then charter flight back to Arusha or onward to Mahale."
+        }
+      ],
+      "inclusions": [
+        "Airstrip transfers",
+        "Full-board accommodation as listed",
+        "Game drives with a professional guide",
+        "National park entry and camping/concession fees",
+        "Drinking water"
+      ],
+      "exclusions": [
+        "Charter flights to and from Katavi (quoted per departure)",
+        "Walking safari ranger fee where charged separately",
+        "International flights and Tanzanian visa",
+        "Travel and medical insurance",
+        "Tips and gratuities for guides and staff",
+        "Drinks and personal expenses unless stated",
+        "Optional activities not listed in the itinerary"
+      ]
+    },
+    {
+      "slug": "kilimanjaro-national-park-day-hike",
+      "name": "Kilimanjaro National Park Day Hike to Mandara Hut",
+      "destination": "Kilimanjaro National Park",
+      "circuit": "Northern",
+      "duration_days": 1,
+      "duration_nights": 0,
+      "duration_label": "1 Day",
+      "departure_point": "Arusha (or Moshi)",
+      "transport": "Road: private transfer from Arusha/Moshi to Marangu Gate and back",
+      "transport_included": true,
+      "accommodation": "None (day trip)",
+      "category_slugs": [
+        "mid-range-safaris",
+        "northern-circuit-packages"
+      ],
+      "current_website_price_usd": 610,
+      "suggested_min_usd": 610,
+      "suggested_max_usd": 750,
+      "short_description": "Walk through Kilimanjaro's rainforest from Marangu Gate to Mandara Hut and Maundi Crater, without climbing to the summit.",
+      "description": "This day hike lets you set foot on Africa's highest mountain without a multi-day climb. From Marangu Gate (about 1,880 m) a certified mountain guide leads you up the Marangu route through montane rainforest, home to blue monkeys and black-and-white colobus, to Mandara Hut at about 2,700 m. After lunch there is a short walk to Maundi Crater for views over the plains towards Kenya when the weather is clear, then you walk back down. Marangu is the only route where short day treks are allowed, and park rules require a certified guide.",
+      "highlights": [
+        "Rainforest trail on the Marangu route",
+        "Mandara Hut (about 2,700 m)",
+        "Maundi Crater viewpoint",
+        "Blue monkeys and black-and-white colobus",
+        "No summit climb or overnight on the mountain needed"
+      ],
+      "best_time": "Year-round, but the drier months (late June to October and January to early March) give firmer trails and better views. April and May are the wettest.",
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Marangu Gate to Mandara Hut",
+          "description": "Early pickup in Arusha or Moshi and drive to Marangu Gate. Register with the park, then hike about 8 km through rainforest to Mandara Hut. Lunch, short walk to Maundi Crater, descend to the gate and drive back in the evening."
+        }
+      ],
+      "inclusions": [
+        "Return road transfer from Arusha or Moshi",
+        "Kilimanjaro National Park entry fees",
+        "Certified mountain guide",
+        "Packed or hot lunch and drinking water"
+      ],
+      "exclusions": [
+        "Flights between Zanzibar and Kilimanjaro/Arusha",
+        "Hiking gear (boots, rain jacket) unless arranged",
+        "International flights and Tanzanian visa",
+        "Travel and medical insurance",
+        "Tips and gratuities for guides and staff",
+        "Drinks and personal expenses unless stated",
+        "Optional activities not listed in the itinerary"
+      ]
+    },
+    {
+      "slug": "kitulo-plateau-explorer",
+      "name": "Kitulo Plateau Wildflower Safari",
+      "destination": "Kitulo National Park",
+      "circuit": "Southern",
+      "duration_days": 3,
+      "duration_nights": 2,
+      "duration_label": "3 Days / 2 Nights",
+      "departure_point": "Mbeya (Songwe Airport; domestic flights from Zanzibar or Dar es Salaam quoted separately)",
+      "transport": "Road: 4x4 vehicle from Mbeya/Songwe Airport to the park (last stretch needs 4x4). Road transport included; domestic flights quoted separately",
+      "transport_included": true,
+      "accommodation": "Basic: park bandas or a simple guesthouse/lodge in Matamba or Mbeya area",
+      "category_slugs": [
+        "budget-safaris",
+        "southern-circuit-packages"
+      ],
+      "current_website_price_usd": 295,
+      "suggested_min_usd": 450,
+      "suggested_max_usd": 650,
+      "short_description": "Hike East Africa's 'Garden of God', a high montane grassland that blooms with wild orchids and flowers in the rainy season.",
+      "description": "Kitulo National Park protects a high plateau of montane grassland in the Southern Highlands near Mbeya, sometimes called the 'Garden of God'. It is a botanical park rather than a big-game one: in the rainy season the plateau is covered with wildflowers, including dozens of terrestrial orchid species, with orchids at their best around February. Guided walks and hikes cross open grassland, streams and waterfalls, and the plateau is known for highland birds. The park is reached by road from Mbeya via Matamba, with the final section requiring a 4x4. Accommodation nearby is limited and simple, so this is a package for hikers and nature lovers.",
+      "highlights": [
+        "Wild orchids and wildflower displays (peak around February)",
+        "Guided hikes across the high plateau",
+        "Waterfalls and mountain streams",
+        "Highland birding",
+        "Very few visitors"
+      ],
+      "best_time": "December to April for flowers (orchids peak around February), but trails are muddy. May to October is drier and clearer for hiking with fewer flowers.",
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Mbeya to Kitulo",
+          "description": "Pickup at Songwe Airport or in Mbeya and drive via Matamba to the plateau. Check in and take a short afternoon walk."
+        },
+        {
+          "day": 2,
+          "title": "Plateau hike",
+          "description": "Full day of guided walking across the plateau's grasslands, flower meadows and waterfalls, with a picnic lunch."
+        },
+        {
+          "day": 3,
+          "title": "Return to Mbeya",
+          "description": "Morning walk, then drive back to Mbeya/Songwe for your onward journey."
+        }
+      ],
+      "inclusions": [
+        "Road transfers from Mbeya/Songwe Airport by 4x4",
+        "Accommodation as listed",
+        "Meals during the trip",
+        "Park entry fees",
+        "Park or naturalist guide for walks",
+        "Drinking water"
+      ],
+      "exclusions": [
+        "Domestic flights to and from Songwe/Mbeya (quoted on request)",
+        "International flights and Tanzanian visa",
+        "Travel and medical insurance",
+        "Tips and gratuities for guides and staff",
+        "Drinks and personal expenses unless stated",
+        "Optional activities not listed in the itinerary"
+      ]
+    },
+    {
+      "slug": "lake-manyara-day-safari",
+      "name": "Lake Manyara National Park Day Safari",
+      "destination": "Lake Manyara National Park",
+      "circuit": "Northern",
+      "duration_days": 1,
+      "duration_nights": 0,
+      "duration_label": "1 Day",
+      "departure_point": "Arusha",
+      "transport": "Road: 4x4 safari vehicle with pop-up roof, Arusha hotel pickup and drop-off",
+      "transport_included": true,
+      "accommodation": "None (day trip)",
+      "category_slugs": [
+        "budget-safaris",
+        "northern-circuit-packages"
+      ],
+      "current_website_price_usd": 400,
+      "suggested_min_usd": 450,
+      "suggested_max_usd": 550,
+      "short_description": "Groundwater forest, the Rift Valley escarpment and a soda lake known for flamingos and tree-climbing lions.",
+      "description": "Lake Manyara National Park sits at the foot of the Great Rift Valley escarpment, about two hours' drive from Arusha. In a small area it moves from lush groundwater forest with large baboon troops and blue monkeys to acacia woodland, hot springs and the shores of a shallow soda lake that attracts flamingos and many other water birds. Elephant, giraffe, buffalo, zebra and hippo are regular sightings, and the park is famous for lions that rest in trees, although sightings are rare. It makes an easy day trip from Arusha or a first stop on the way to Ngorongoro and the Serengeti.",
+      "highlights": [
+        "Rift Valley escarpment scenery",
+        "Groundwater forest with baboons and blue monkeys",
+        "Flamingos and water birds on the lake",
+        "Chance of tree-climbing lions (rare)",
+        "Elephants, giraffe and hippo pool"
+      ],
+      "best_time": "Year-round. Dry season (July to October) for large mammals; November to June for birdlife and green scenery. April and May are the wettest.",
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Lake Manyara full day",
+          "description": "Morning pickup in Arusha and drive to Mto wa Mbu and the park gate. Game drive through the forest, woodland and lakeshore, picnic lunch, afternoon drive, return to Arusha in the evening."
+        }
+      ],
+      "inclusions": [
+        "Hotel pickup and drop-off in Arusha",
+        "4x4 safari vehicle with pop-up roof",
+        "Professional English-speaking driver-guide",
+        "National park entry fees",
+        "Lunch and drinking water"
+      ],
+      "exclusions": [
+        "Flights between Zanzibar and Arusha",
+        "International flights and Tanzanian visa",
+        "Travel and medical insurance",
+        "Tips and gratuities for guides and staff",
+        "Drinks and personal expenses unless stated",
+        "Optional activities not listed in the itinerary"
+      ]
+    },
+    {
+      "slug": "mahale-mountains-chimpanzee-fly-in",
+      "name": "Mahale Mountains Chimpanzee Fly-in Safari",
+      "destination": "Mahale Mountains National Park",
+      "circuit": "Western",
+      "duration_days": 4,
+      "duration_nights": 3,
+      "duration_label": "4 Days / 3 Nights",
+      "departure_point": "Arusha (shared charter flights; connections from Zanzibar or Dar es Salaam on request)",
+      "transport": "Fly-in: light-aircraft charter to Mahale airstrip, then boat transfer along Lake Tanganyika to camp. Charter flights quoted separately",
+      "transport_included": false,
+      "accommodation": "Luxury or upper mid-range lakeshore camp, full board",
+      "category_slugs": [
+        "luxury-safaris",
+        "western-circuit-packages"
+      ],
+      "current_website_price_usd": 495,
+      "suggested_min_usd": 2000,
+      "suggested_max_usd": 3500,
+      "short_description": "Chimpanzee trekking in forested mountains that rise straight from the beaches of Lake Tanganyika, reachable only by air and boat.",
+      "description": "Mahale Mountains National Park is one of the most remote parks in Africa, a range of forested mountains on the eastern shore of Lake Tanganyika with no road access. It is home to a large population of wild chimpanzees, including a habituated community that has been studied for decades, and trekking with a guide through the forest is the main activity. Between treks you can relax on white-sand beaches, kayak or take a dhow trip on the lake. Shared charter flights commonly link Arusha, Katavi and Mahale on fixed days (often Mondays and Thursdays), so stays are usually three or four nights and pair well with Katavi. Flight costs are significant and final prices must be confirmed by the Admin.",
+      "highlights": [
+        "Trekking with habituated wild chimpanzees",
+        "Forested mountains rising from Lake Tanganyika",
+        "White-sand beaches and clear lake water",
+        "Kayaking and dhow trips on the lake",
+        "One of Africa's most remote parks",
+        "Combines well with Katavi"
+      ],
+      "best_time": "July to October (dry season), when chimpanzees are often lower on the slopes and trails are drier. Many camps close during the long rains (roughly March to May).",
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Fly to Mahale",
+          "description": "Charter flight from Arusha (often via Katavi) to Mahale airstrip, then boat along the lakeshore to camp. Afternoon at leisure on the beach."
+        },
+        {
+          "day": 2,
+          "title": "Chimpanzee trek",
+          "description": "Morning trek with a park guide to find the habituated chimpanzee community. Afternoon kayaking or swimming."
+        },
+        {
+          "day": 3,
+          "title": "Second chimpanzee trek",
+          "description": "Another trek for a different view of chimp behaviour, or a forest walk. Sunset dhow trip on the lake."
+        },
+        {
+          "day": 4,
+          "title": "Fly out",
+          "description": "Boat to the airstrip and charter flight back to Arusha or onward."
+        }
+      ],
+      "inclusions": [
+        "Airstrip boat transfers",
+        "Full-board accommodation as listed",
+        "Chimpanzee trekking with park guides",
+        "National park entry and concession fees",
+        "Lake activities offered by the camp",
+        "Drinking water"
+      ],
+      "exclusions": [
+        "Charter flights to and from Mahale (quoted per departure)",
+        "International flights and Tanzanian visa",
+        "Travel and medical insurance",
+        "Tips and gratuities for guides and staff",
+        "Drinks and personal expenses unless stated",
+        "Optional activities not listed in the itinerary"
+      ]
+    },
+    {
+      "slug": "mikumi-safari-from-dar-es-salaam",
+      "name": "Mikumi National Park Safari from Dar es Salaam",
+      "destination": "Mikumi National Park",
+      "circuit": "Southern",
+      "duration_days": 2,
+      "duration_nights": 1,
+      "duration_label": "2 Days / 1 Night",
+      "departure_point": "Dar es Salaam",
+      "transport": "Road: safari vehicle from Dar es Salaam (about 4-6 hours each way depending on traffic). Zanzibar guests connect by ferry or flight to Dar; a 1-day fly-in from Zanzibar is available on request at a different price",
+      "transport_included": true,
+      "accommodation": "Budget to mid-range lodge or tented camp near or inside the park",
+      "category_slugs": [
+        "budget-safaris",
+        "southern-circuit-packages",
+        "safari-packages-from-dar-es-salaam"
+      ],
+      "current_website_price_usd": 480,
+      "suggested_min_usd": 450,
+      "suggested_max_usd": 550,
+      "short_description": "Open grasslands with elephant, lion, giraffe and buffalo, the easiest big-game park to reach by road from Dar es Salaam.",
+      "description": "Mikumi National Park lies on the main highway west of Morogoro, making it the most accessible big-game park from Dar es Salaam. Its open Mkata floodplain is often compared to the Serengeti: elephant, giraffe, zebra, buffalo, wildebeest and lion are regularly seen, along with hippo pools and a wide variety of birds. Two days gives you an afternoon and a morning game drive at the best times of day. A one-day version from Dar es Salaam or a one-day fly-in from Zanzibar is possible, but it is priced differently from this overnight package (see the brief's note that a 1-day Mikumi trip cannot use the same price as a 3-day one).",
+      "highlights": [
+        "Mkata floodplain game viewing",
+        "Elephant, giraffe, zebra and buffalo",
+        "Lion and hippo pools",
+        "Easy road access from Dar es Salaam",
+        "Can be combined with Udzungwa Mountains or Nyerere"
+      ],
+      "best_time": "June to October (dry season) for the best game viewing. The park is open year-round; the long rains are roughly March to May.",
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Dar es Salaam to Mikumi",
+          "description": "Early pickup in Dar es Salaam and drive west via Morogoro. Check in, lunch and an afternoon game drive on the Mkata floodplain."
+        },
+        {
+          "day": 2,
+          "title": "Morning game drive, return to Dar",
+          "description": "Early morning game drive, breakfast, then drive back to Dar es Salaam, arriving in the evening."
+        }
+      ],
+      "inclusions": [
+        "Hotel pickup and drop-off in Dar es Salaam",
+        "Safari vehicle and professional driver-guide",
+        "Accommodation as listed",
+        "Meals as per itinerary",
+        "National park entry fees",
+        "Game drives",
+        "Drinking water"
+      ],
+      "exclusions": [
+        "Ferry or flights between Zanzibar and Dar es Salaam",
+        "International flights and Tanzanian visa",
+        "Travel and medical insurance",
+        "Tips and gratuities for guides and staff",
+        "Drinks and personal expenses unless stated",
+        "Optional activities not listed in the itinerary"
+      ]
+    },
+    {
+      "slug": "mkomazi-rhino-safari",
+      "name": "Mkomazi National Park Rhino Safari",
+      "destination": "Mkomazi National Park",
+      "circuit": "Northern",
+      "duration_days": 2,
+      "duration_nights": 1,
+      "duration_label": "2 Days / 1 Night",
+      "departure_point": "Arusha",
+      "transport": "Road: 4x4 safari vehicle from Arusha (about 3-4 hours each way)",
+      "transport_included": true,
+      "accommodation": "Budget to mid-range lodge or tented camp near the park",
+      "category_slugs": [
+        "budget-safaris",
+        "northern-circuit-packages"
+      ],
+      "current_website_price_usd": 270,
+      "suggested_min_usd": 400,
+      "suggested_max_usd": 550,
+      "short_description": "Semi-arid wilderness on the Kenyan border with a black rhino sanctuary, a wild dog programme and almost no crowds.",
+      "description": "Mkomazi National Park is a semi-arid landscape of dry bush and hills below the Usambara and Pare mountains, bordering Kenya's Tsavo West. It is best known for its fenced black rhino sanctuary, where guided visits give a good chance of seeing this endangered species, and for an African wild dog breeding and reintroduction programme. Game drives can also turn up giraffe, zebra, eland, oryx, gerenuk and lesser kudu, species of drier country that are less common elsewhere on the northern circuit. It sees very few visitors, so it suits travellers looking for something different from the main northern parks.",
+      "highlights": [
+        "Black rhino sanctuary visit",
+        "African wild dog conservation programme",
+        "Dry-country species such as gerenuk, oryx and lesser kudu",
+        "Views of the Pare and Usambara mountains",
+        "Very few other vehicles"
+      ],
+      "best_time": "Late June to October (dry season) for wildlife; January to February is a shorter drier window.",
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Arusha to Mkomazi",
+          "description": "Morning drive from Arusha past Moshi and the Pare Mountains to Mkomazi. Afternoon game drive and overnight near the park."
+        },
+        {
+          "day": 2,
+          "title": "Rhino sanctuary and return",
+          "description": "Morning visit to the rhino sanctuary area and game drive, lunch, then drive back to Arusha."
+        }
+      ],
+      "inclusions": [
+        "Hotel pickup and drop-off in Arusha",
+        "4x4 safari vehicle and professional driver-guide",
+        "Accommodation as listed",
+        "Meals as per itinerary",
+        "National park entry fees",
+        "Game drives",
+        "Drinking water"
+      ],
+      "exclusions": [
+        "Rhino sanctuary entry or visit fee if charged separately",
+        "Flights between Zanzibar and Arusha/Kilimanjaro",
+        "International flights and Tanzanian visa",
+        "Travel and medical insurance",
+        "Tips and gratuities for guides and staff",
+        "Drinks and personal expenses unless stated",
+        "Optional activities not listed in the itinerary"
+      ]
+    },
+    {
+      "slug": "ngorongoro-crater-safari",
+      "name": "Ngorongoro Crater Safari",
+      "destination": "Ngorongoro Crater (Ngorongoro Conservation Area)",
+      "circuit": "Northern",
+      "duration_days": 2,
+      "duration_nights": 1,
+      "duration_label": "2 Days / 1 Night",
+      "departure_point": "Arusha",
+      "transport": "Road: 4x4 safari vehicle with pop-up roof from Arusha (about 3-4 hours to the crater rim)",
+      "transport_included": true,
+      "accommodation": "Mid-range lodge in the Karatu area or on the crater rim",
+      "category_slugs": [
+        "mid-range-safaris",
+        "northern-circuit-packages"
+      ],
+      "current_website_price_usd": 550,
+      "suggested_min_usd": 650,
+      "suggested_max_usd": 750,
+      "short_description": "Descend into the world's largest intact volcanic caldera for a full game drive among the Big Five.",
+      "description": "The Ngorongoro Crater is a collapsed volcano about 20 km across, with steep walls enclosing grassland, a soda lake, swamps and forest. It holds a dense, year-round population of wildlife: lion, elephant, buffalo, large herds of wildebeest and zebra, hippo, flamingo and one of the best chances in Tanzania of seeing the rare black rhino. The crater is part of the Ngorongoro Conservation Area, a UNESCO World Heritage Site where Maasai communities still live and graze their cattle. Staying overnight in Karatu or on the rim lets you enter the crater early, before the busiest hours. Crater descent fees are charged per vehicle and change periodically, so the Admin should check current rates.",
+      "highlights": [
+        "Full game drive on the crater floor",
+        "Black rhino (one of the best chances in Tanzania)",
+        "Lion, elephant, buffalo, wildebeest and zebra",
+        "Flamingos on Lake Magadi",
+        "Crater rim viewpoints",
+        "Maasai culture in the Conservation Area"
+      ],
+      "best_time": "Year-round, as wildlife stays in the crater. June to October is dry and clear; November to May is greener and quieter outside holiday periods.",
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Arusha to Karatu",
+          "description": "Morning drive from Arusha through Mto wa Mbu and up the Rift Valley escarpment to Karatu. Afternoon at leisure, optional coffee farm or village walk."
+        },
+        {
+          "day": 2,
+          "title": "Crater game drive, return to Arusha",
+          "description": "Early start to the crater rim and descend for a game drive with a picnic lunch on the crater floor. Ascend in the afternoon and drive back to Arusha."
+        }
+      ],
+      "inclusions": [
+        "Hotel pickup and drop-off in Arusha",
+        "4x4 safari vehicle with pop-up roof",
+        "Professional English-speaking driver-guide",
+        "Accommodation as listed",
+        "Meals as per itinerary",
+        "Ngorongoro Conservation Area fees and crater service fee",
+        "Drinking water"
+      ],
+      "exclusions": [
+        "Flights between Zanzibar and Arusha",
+        "Optional cultural visits",
+        "International flights and Tanzanian visa",
+        "Travel and medical insurance",
+        "Tips and gratuities for guides and staff",
+        "Drinks and personal expenses unless stated",
+        "Optional activities not listed in the itinerary"
+      ]
+    },
+    {
+      "slug": "nyerere-fly-in-day-safari-from-zanzibar",
+      "name": "Nyerere National Park Fly-in Day Safari from Zanzibar",
+      "destination": "Nyerere National Park",
+      "circuit": "Southern",
+      "duration_days": 1,
+      "duration_nights": 0,
+      "duration_label": "1 Day",
+      "departure_point": "Zanzibar",
+      "transport": "Fly-in: return light-aircraft flight Zanzibar - Nyerere airstrip (seats often shared); game drive in a safari vehicle. Flights included",
+      "transport_included": true,
+      "accommodation": "None (day trip)",
+      "category_slugs": [
+        "mid-range-safaris",
+        "fly-in-safaris-from-zanzibar",
+        "southern-circuit-packages"
+      ],
+      "current_website_price_usd": 355,
+      "suggested_min_usd": 550,
+      "suggested_max_usd": 750,
+      "short_description": "Fly from Zanzibar in the morning, spend the day on game drive along the Rufiji River and be back on the island by evening.",
+      "description": "Nyerere National Park, created in 2019 from the northern photographic area of the former Selous Game Reserve, is one of the largest protected areas in Africa. The Rufiji River and its chain of lakes attract elephant, hippo, crocodile, giraffe, buffalo, lion and the endangered African wild dog, along with rich birdlife. Its main advantage for Zanzibar guests is access: a short light-aircraft flight lands you in the park the same morning, so you can fit a real safari into a beach holiday without a long road journey. Flight seats are often shared while the game drive can be shared or private.",
+      "highlights": [
+        "Short scenic flight from Zanzibar",
+        "Game drive along the Rufiji River and lakes",
+        "Elephant, hippo, crocodile, giraffe and lion",
+        "Chance of African wild dog",
+        "Back on Zanzibar the same evening"
+      ],
+      "best_time": "June to October (dry season) is best. Many camps and some flights reduce in the long rains (roughly March to May).",
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Zanzibar - Nyerere - Zanzibar",
+          "description": "Early transfer to Zanzibar airport and a morning flight to Nyerere. Full-day game drive around the Rufiji River and lakes with lunch in the bush or at a camp, then the afternoon flight back to Zanzibar and transfer to your hotel."
+        }
+      ],
+      "inclusions": [
+        "Hotel - airport transfers on Zanzibar",
+        "Return flights Zanzibar - Nyerere",
+        "Game drive in a safari vehicle with a guide",
+        "National park entry fees",
+        "Lunch and drinking water"
+      ],
+      "exclusions": [
+        "Boat safari (optional add-on where available)",
+        "Excess baggage on light aircraft (soft bags, strict weight limits)",
+        "International flights and Tanzanian visa",
+        "Travel and medical insurance",
+        "Tips and gratuities for guides and staff",
+        "Drinks and personal expenses unless stated",
+        "Optional activities not listed in the itinerary"
+      ]
+    },
+    {
+      "slug": "ruaha-fly-in-safari",
+      "name": "Ruaha National Park Fly-in Safari",
+      "destination": "Ruaha National Park",
+      "circuit": "Southern",
+      "duration_days": 3,
+      "duration_nights": 2,
+      "duration_label": "3 Days / 2 Nights",
+      "departure_point": "Dar es Salaam (connections from Zanzibar on request)",
+      "transport": "Fly-in: scheduled light-aircraft flight Dar es Salaam - Ruaha (Msembe) airstrip, about 1 hour 10 minutes; game drives in camp vehicles. Flights quoted separately",
+      "transport_included": false,
+      "accommodation": "Mid-range tented camp or lodge, full board",
+      "category_slugs": [
+        "mid-range-safaris",
+        "southern-circuit-packages",
+        "safari-packages-from-dar-es-salaam"
+      ],
+      "current_website_price_usd": 430,
+      "suggested_min_usd": 750,
+      "suggested_max_usd": 1000,
+      "short_description": "Big lion prides, large elephant herds and baobab-studded wilderness along the Great Ruaha River, with few other vehicles.",
+      "description": "Ruaha is one of Tanzania's largest national parks and a highlight of the southern circuit. Its rugged landscape of baobabs, rocky hills and sand rivers is crossed by the Great Ruaha River, which draws large herds of elephant and buffalo in the dry season. The park is known for its very large lion prides, and leopard, cheetah and wild dog are also found, together with greater and lesser kudu and sable and roan antelope that are hard to see in the north. Ruaha is far from Dar es Salaam by road, so most guests fly in. The low number of visitors makes it a strong choice for a quieter safari.",
+      "highlights": [
+        "Large lion prides",
+        "Elephant and buffalo herds along the Great Ruaha River",
+        "Baobab landscapes",
+        "Greater and lesser kudu, sable and roan antelope",
+        "Chance of leopard, cheetah and wild dog",
+        "Few other vehicles"
+      ],
+      "best_time": "June to October (dry season), when wildlife gathers along the river. Some camps close in the heavy rains of March and April.",
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Fly to Ruaha",
+          "description": "Morning flight from Dar es Salaam to Ruaha. Transfer to camp, lunch and an afternoon game drive along the Great Ruaha River."
+        },
+        {
+          "day": 2,
+          "title": "Full day in Ruaha",
+          "description": "Morning and afternoon game drives (or a full day with picnic lunch) searching for lion prides, elephants and kudu."
+        },
+        {
+          "day": 3,
+          "title": "Morning drive, fly out",
+          "description": "Early game drive, brunch and flight back to Dar es Salaam (connection to Zanzibar on request)."
+        }
+      ],
+      "inclusions": [
+        "Airstrip transfers",
+        "Full-board accommodation as listed",
+        "Game drives with a professional guide",
+        "National park entry and concession fees",
+        "Drinking water"
+      ],
+      "exclusions": [
+        "Flights Dar es Salaam - Ruaha return (quoted per departure)",
+        "Walking safari ranger fee where charged separately",
+        "International flights and Tanzanian visa",
+        "Travel and medical insurance",
+        "Tips and gratuities for guides and staff",
+        "Drinks and personal expenses unless stated",
+        "Optional activities not listed in the itinerary"
+      ]
+    },
+    {
+      "slug": "rubondo-island-chimpanzee-safari",
+      "name": "Rubondo Island Chimpanzee & Lake Victoria Safari",
+      "destination": "Rubondo Island National Park",
+      "circuit": "Western",
+      "duration_days": 3,
+      "duration_nights": 2,
+      "duration_label": "3 Days / 2 Nights",
+      "departure_point": "Mwanza (domestic flights from Zanzibar, Dar es Salaam or Arusha quoted separately)",
+      "transport": "Fly-in or boat: charter flight from Mwanza to the island airstrip (about 30 minutes) or road and boat transfer via the mainland. Island transfers included; domestic flights to Mwanza quoted separately",
+      "transport_included": false,
+      "accommodation": "Mid-range island camp or park bandas, full board",
+      "category_slugs": [
+        "mid-range-safaris",
+        "western-circuit-packages"
+      ],
+      "current_website_price_usd": 320,
+      "suggested_min_usd": 800,
+      "suggested_max_usd": 1200,
+      "short_description": "An island park on Lake Victoria with semi-habituated chimpanzees, sitatunga, boat trips and excellent birdlife.",
+      "description": "Rubondo Island National Park covers a forested island and smaller islets in the south-west of Lake Victoria. It is a quiet, unusual park with no big predators: the highlights are trekking to find its semi-habituated chimpanzees (sightings are not guaranteed and treks can be demanding), the shy sitatunga antelope, hippos and crocodiles, and boat trips along the shoreline for fish eagles and many water birds. Fishing and forest walks are also possible. The island is remote and best reached by light aircraft from Mwanza, so it is usually sold as a multi-day trip and often combined with the Serengeti.",
+      "highlights": [
+        "Chimpanzee trekking (semi-habituated, sightings not guaranteed)",
+        "Sitatunga antelope",
+        "Boat trips on Lake Victoria",
+        "Fish eagles and rich birdlife",
+        "Forest walks on a car-free island",
+        "Combines with the western Serengeti"
+      ],
+      "best_time": "Year-round access; the drier spells (June to August and December to February) are best for walking and chimp trekking.",
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Mwanza to Rubondo",
+          "description": "Meet in Mwanza and transfer by charter flight (or road and boat) to Rubondo Island. Afternoon boat trip along the shoreline."
+        },
+        {
+          "day": 2,
+          "title": "Chimpanzee trek and forest walk",
+          "description": "Morning chimpanzee trek with a park guide, afternoon forest walk or boat trip for sitatunga and birds."
+        },
+        {
+          "day": 3,
+          "title": "Return to Mwanza",
+          "description": "Morning activity, then transfer back to Mwanza for your onward flight."
+        }
+      ],
+      "inclusions": [
+        "Transfers between Mwanza and Rubondo Island",
+        "Full-board accommodation as listed",
+        "Park entry fees",
+        "Chimpanzee trekking and guided walks",
+        "Boat excursions as per itinerary",
+        "Drinking water"
+      ],
+      "exclusions": [
+        "Domestic flights to and from Mwanza (quoted on request)",
+        "Sport fishing permits",
+        "International flights and Tanzanian visa",
+        "Travel and medical insurance",
+        "Tips and gratuities for guides and staff",
+        "Drinks and personal expenses unless stated",
+        "Optional activities not listed in the itinerary"
+      ]
+    },
+    {
+      "slug": "saadani-fly-in-day-safari-from-zanzibar",
+      "name": "Saadani National Park Fly-in Day Safari from Zanzibar",
+      "destination": "Saadani National Park",
+      "circuit": "Southern (coastal)",
+      "duration_days": 1,
+      "duration_nights": 0,
+      "duration_label": "1 Day",
+      "departure_point": "Zanzibar",
+      "transport": "Fly-in: short light-aircraft flight Zanzibar - Saadani (about 15-20 minutes); a speedboat transfer is an alternative on some departures. Transport included",
+      "transport_included": true,
+      "accommodation": "None (day trip)",
+      "category_slugs": [
+        "budget-safaris",
+        "fly-in-safaris-from-zanzibar",
+        "southern-circuit-packages"
+      ],
+      "current_website_price_usd": 350,
+      "suggested_min_usd": 450,
+      "suggested_max_usd": 600,
+      "short_description": "Where the bush meets the beach: a game drive and Wami River boat safari just across the channel from Zanzibar.",
+      "description": "Saadani National Park, directly opposite Zanzibar on the mainland coast, is often described as the only wildlife park in East Africa with an Indian Ocean beachfront. Game drives cross coastal savannah and woodland with giraffe, buffalo, warthog, waterbuck and elephant, and the Wami River boat safari is a highlight, with hippos, crocodiles and mangrove birdlife. Its main appeal for Zanzibar guests is how close it is: a flight of only around 15-20 minutes means a full day of safari and back to the island for dinner. Wildlife is less dense than in the big southern or northern parks, so it is sold as a beach-and-bush experience rather than a Big Five safari.",
+      "highlights": [
+        "Beach meets bush on the Indian Ocean",
+        "Wami River boat safari with hippos and crocodiles",
+        "Giraffe, buffalo and elephant on coastal savannah",
+        "Mangrove and coastal birdlife",
+        "Very short flight from Zanzibar"
+      ],
+      "best_time": "June to October (dry season); January and February are also good. Avoid the long rains (roughly March to May).",
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Zanzibar - Saadani - Zanzibar",
+          "description": "Morning flight from Zanzibar to Saadani. Game drive across the coastal savannah, lunch, then a boat safari on the Wami River. Afternoon flight back to Zanzibar and hotel transfer."
+        }
+      ],
+      "inclusions": [
+        "Hotel - airport transfers on Zanzibar",
+        "Return flight (or boat) Zanzibar - Saadani",
+        "Game drive with a guide",
+        "Wami River boat safari",
+        "National park entry fees",
+        "Lunch and drinking water"
+      ],
+      "exclusions": [
+        "Excess baggage on light aircraft",
+        "International flights and Tanzanian visa",
+        "Travel and medical insurance",
+        "Tips and gratuities for guides and staff",
+        "Drinks and personal expenses unless stated",
+        "Optional activities not listed in the itinerary"
+      ]
+    },
+    {
+      "slug": "selous-safari-from-dar-es-salaam",
+      "name": "Selous Safari from Dar es Salaam (Rufiji River)",
+      "destination": "Selous Game Reserve / Nyerere ecosystem",
+      "circuit": "Southern",
+      "duration_days": 2,
+      "duration_nights": 1,
+      "duration_label": "2 Days / 1 Night",
+      "departure_point": "Dar es Salaam",
+      "transport": "Road: safari vehicle from Dar es Salaam to the Mtemere side of the reserve (about 5-6 hours). Zanzibar guests connect by ferry or flight to Dar; fly-in options on request",
+      "transport_included": true,
+      "accommodation": "Mid-range tented camp or lodge near the Rufiji River",
+      "category_slugs": [
+        "mid-range-safaris",
+        "southern-circuit-packages",
+        "safari-packages-from-dar-es-salaam"
+      ],
+      "current_website_price_usd": 450,
+      "suggested_min_usd": 550,
+      "suggested_max_usd": 750,
+      "short_description": "Game drive and a boat safari on the Rufiji River in the vast Selous ecosystem, by road from Dar es Salaam.",
+      "description": "The Selous is one of Africa's largest wilderness areas. Since 2019 its northern photographic section has been Nyerere National Park, while the remaining Selous Game Reserve lies around it; most tourist camps and activities are on the Rufiji River in the photographic area. This overnight package combines a game drive with a boat safari among hippos, crocodiles and water birds on the river and its lakes, with chances of elephant, giraffe, buffalo, lion and wild dog. Travelling by road from Dar es Salaam keeps the price lower than a fly-in. The Admin may wish to present this package and the Nyerere fly-in as the 'road' and 'fly-in' options for the same area.",
+      "highlights": [
+        "Boat safari on the Rufiji River",
+        "Hippos, crocodiles and water birds",
+        "Elephant, giraffe, buffalo and lion",
+        "Chance of African wild dog",
+        "Overnight in the bush, by road from Dar"
+      ],
+      "best_time": "June to October (dry season). Many camps close during the long rains (roughly March to May).",
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Dar es Salaam to Selous",
+          "description": "Early pickup in Dar es Salaam and drive south to the reserve. Check in at camp, lunch and an afternoon boat safari on the Rufiji River."
+        },
+        {
+          "day": 2,
+          "title": "Game drive, return to Dar",
+          "description": "Morning game drive, brunch and drive back to Dar es Salaam, arriving in the evening."
+        }
+      ],
+      "inclusions": [
+        "Hotel pickup and drop-off in Dar es Salaam",
+        "Safari vehicle and professional driver-guide",
+        "Accommodation as listed",
+        "Meals as per itinerary",
+        "Park/reserve entry fees",
+        "Game drive and boat safari",
+        "Drinking water"
+      ],
+      "exclusions": [
+        "Ferry or flights between Zanzibar and Dar es Salaam",
+        "Walking safari (optional add-on)",
+        "International flights and Tanzanian visa",
+        "Travel and medical insurance",
+        "Tips and gratuities for guides and staff",
+        "Drinks and personal expenses unless stated",
+        "Optional activities not listed in the itinerary"
+      ]
+    },
+    {
+      "slug": "serengeti-safari",
+      "name": "Serengeti National Park Safari",
+      "destination": "Serengeti National Park",
+      "circuit": "Northern",
+      "duration_days": 3,
+      "duration_nights": 2,
+      "duration_label": "3 Days / 2 Nights",
+      "departure_point": "Arusha (fly-in from Zanzibar to Seronera available on request at a higher price)",
+      "transport": "Road: 4x4 safari vehicle with pop-up roof from Arusha (long drive via the Ngorongoro highlands). Road transport included; flights from Zanzibar quoted separately",
+      "transport_included": true,
+      "accommodation": "Mid-range tented camp or lodge in central Serengeti",
+      "category_slugs": [
+        "mid-range-safaris",
+        "northern-circuit-packages"
+      ],
+      "current_website_price_usd": 590,
+      "suggested_min_usd": 900,
+      "suggested_max_usd": 1300,
+      "short_description": "Endless plains, big cats and, in season, the Great Migration in Tanzania's most famous park.",
+      "description": "The Serengeti is Tanzania's best-known park: vast grassland plains, kopjes and riverine woodland supporting one of the greatest concentrations of large mammals on earth. The central Seronera area is known for lion, leopard and cheetah year-round, and the annual Great Migration of wildebeest and zebra moves through different parts of the ecosystem through the year, from calving in the south around January to March to river crossings in the north around July to October. This short package from Arusha spends two nights in the central Serengeti. Guests coming from Zanzibar can fly to Seronera instead, which saves the long drive but adds flight costs.",
+      "highlights": [
+        "Big cats around Seronera (lion, leopard, cheetah)",
+        "Great Migration (location depends on season)",
+        "Kopjes and endless plains",
+        "Elephant, giraffe, buffalo and hippo",
+        "Drive through the Ngorongoro highlands"
+      ],
+      "best_time": "Year-round. June to October is dry with good general game viewing; January to March for calving in the southern plains; July to October for northern river crossings.",
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Arusha to Serengeti",
+          "description": "Early departure from Arusha, drive through the Ngorongoro highlands into the Serengeti with a game drive en route to camp."
+        },
+        {
+          "day": 2,
+          "title": "Full day in the Serengeti",
+          "description": "Morning and afternoon game drives around Seronera and the surrounding plains, following the season's wildlife movements."
+        },
+        {
+          "day": 3,
+          "title": "Serengeti to Arusha",
+          "description": "Morning game drive, then drive back to Arusha via the highlands, arriving in the evening."
+        }
+      ],
+      "inclusions": [
+        "Hotel pickup and drop-off in Arusha",
+        "4x4 safari vehicle with pop-up roof",
+        "Professional English-speaking driver-guide",
+        "Accommodation as listed",
+        "Full board on safari",
+        "National park entry and concession fees",
+        "Drinking water"
+      ],
+      "exclusions": [
+        "Flights from Zanzibar to Arusha or Seronera",
+        "Ngorongoro Conservation Area transit fee if charged separately",
+        "Hot-air balloon safari (optional)",
+        "International flights and Tanzanian visa",
+        "Travel and medical insurance",
+        "Tips and gratuities for guides and staff",
+        "Drinks and personal expenses unless stated",
+        "Optional activities not listed in the itinerary"
+      ]
+    },
+    {
+      "slug": "tarangire-day-safari",
+      "name": "Tarangire National Park Day Safari",
+      "destination": "Tarangire National Park",
+      "circuit": "Northern",
+      "duration_days": 1,
+      "duration_nights": 0,
+      "duration_label": "1 Day",
+      "departure_point": "Arusha",
+      "transport": "Road: 4x4 safari vehicle with pop-up roof, Arusha hotel pickup and drop-off (about 2-2.5 hours each way)",
+      "transport_included": true,
+      "accommodation": "None (day trip)",
+      "category_slugs": [
+        "budget-safaris",
+        "northern-circuit-packages"
+      ],
+      "current_website_price_usd": 430,
+      "suggested_min_usd": 450,
+      "suggested_max_usd": 600,
+      "short_description": "Baobab country and some of Tanzania's largest elephant herds, an easy day trip from Arusha.",
+      "description": "Tarangire National Park is known for its giant baobab trees and its large elephant population, which gathers along the Tarangire River in the dry season. As the surrounding land dries out, wildebeest, zebra, buffalo, giraffe and eland move into the park, followed by lion and other predators, and the swamps and woodland support a rich bird list. Its closeness to Arusha makes it an easy day trip or a natural first stop on a northern circuit safari. Zanzibar guests can fly to Arusha and start here.",
+      "highlights": [
+        "Large elephant herds",
+        "Ancient baobab trees",
+        "Tarangire River wildlife in the dry season",
+        "Lion, giraffe, zebra and buffalo",
+        "Excellent birdlife"
+      ],
+      "best_time": "June to November (dry season) for the biggest concentrations along the river. Wet-season months are greener and good for birds; April and May are the wettest.",
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Tarangire full day",
+          "description": "Early pickup in Arusha and drive to Tarangire. Morning game drive along the river, picnic lunch, afternoon game drive and return to Arusha in the evening."
+        }
+      ],
+      "inclusions": [
+        "Hotel pickup and drop-off in Arusha",
+        "4x4 safari vehicle with pop-up roof",
+        "Professional English-speaking driver-guide",
+        "National park entry fees",
+        "Lunch and drinking water"
+      ],
+      "exclusions": [
+        "Flights between Zanzibar and Arusha",
+        "International flights and Tanzanian visa",
+        "Travel and medical insurance",
+        "Tips and gratuities for guides and staff",
+        "Drinks and personal expenses unless stated",
+        "Optional activities not listed in the itinerary"
+      ]
+    },
+    {
+      "slug": "udzungwa-mountains-hiking-safari",
+      "name": "Udzungwa Mountains Hiking Safari",
+      "destination": "Udzungwa Mountains National Park",
+      "circuit": "Southern",
+      "duration_days": 3,
+      "duration_nights": 2,
+      "duration_label": "3 Days / 2 Nights",
+      "departure_point": "Dar es Salaam",
+      "transport": "Road: vehicle from Dar es Salaam to Mang'ula park headquarters (about 5-6.5 hours each way)",
+      "transport_included": true,
+      "accommodation": "Budget lodge or guesthouse near the park entrance",
+      "category_slugs": [
+        "budget-safaris",
+        "southern-circuit-packages",
+        "safari-packages-from-dar-es-salaam"
+      ],
+      "current_website_price_usd": 350,
+      "suggested_min_usd": 400,
+      "suggested_max_usd": 550,
+      "short_description": "Rainforest hiking to the Sanje waterfall and endemic primates found nowhere else on earth.",
+      "description": "Udzungwa Mountains National Park protects part of the Eastern Arc mountains, a range of ancient rainforest known for very high numbers of endemic plants and animals. There are no roads inside the park; it is explored on foot with a park guide. The most popular trail climbs to the Sanje waterfall, often described as one of the highest in Tanzania's national parks, with a natural pool for swimming and views over the Kilombero valley. Along the way you may see the endemic Udzungwa red colobus and Sanje mangabey, among several primate species, plus forest birds and butterflies. It combines well with Mikumi, about 1.5 hours' drive away.",
+      "highlights": [
+        "Sanje waterfall hike with swimming pool",
+        "Endemic Udzungwa red colobus and Sanje mangabey",
+        "Eastern Arc rainforest",
+        "Views over the Kilombero valley",
+        "Easy to add Mikumi for a game drive"
+      ],
+      "best_time": "June to October (dry season) for easier trails. Hiking is not recommended in the long rains (roughly March to May).",
+      "itinerary": [
+        {
+          "day": 1,
+          "title": "Dar es Salaam to Udzungwa",
+          "description": "Drive from Dar es Salaam via Morogoro and Mikumi to Mang'ula. Check in and, if time allows, a short forest walk near the park headquarters."
+        },
+        {
+          "day": 2,
+          "title": "Sanje waterfall hike",
+          "description": "Guided hike of about 4-5 hours return to the Sanje waterfall through rainforest, looking for primates and birds; swim in the pool below the falls."
+        },
+        {
+          "day": 3,
+          "title": "Return to Dar es Salaam",
+          "description": "Optional early short walk, then drive back to Dar es Salaam, arriving in the afternoon or evening."
+        }
+      ],
+      "inclusions": [
+        "Hotel pickup and drop-off in Dar es Salaam",
+        "Vehicle and driver",
+        "Accommodation as listed",
+        "Meals as per itinerary",
+        "National park entry fees",
+        "Park guide for hikes",
+        "Drinking water"
+      ],
+      "exclusions": [
+        "Ferry or flights between Zanzibar and Dar es Salaam",
+        "Porter fees",
+        "International flights and Tanzanian visa",
+        "Travel and medical insurance",
+        "Tips and gratuities for guides and staff",
+        "Drinks and personal expenses unless stated",
+        "Optional activities not listed in the itinerary"
+      ]
+    }
+  ]
+}

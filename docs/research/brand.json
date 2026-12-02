@@ -1,0 +1,50 @@
+{
+  "name": "Wise Travel Africa",
+  "tagline": "Zanzibar Tours & Tanzania Safaris",
+  "taglineAlternates": [
+    "Memories don't live like people do…travel wisely.",
+    "Explore more. Carry less. (Bag-Free Zanzibar / Hanaia House sub-brand)"
+  ],
+  "colors": {
+    "logoNavy": "#011656",
+    "logoGold": "#FCC301",
+    "uiNavy": "#062A46",
+    "uiGold": "#F7C457",
+    "uiGoldAlt": "#F3BD56",
+    "whatsappGreen": "#128C45",
+    "bagFreeGreen": "#247353",
+    "_notes": "logoNavy/logoGold sampled from the logo PNG pixels. uiNavy/uiGold from the site's custom inline CSS (wta-insider-style, wta-hanaia-welcome-style). The Flatsome theme's --fs-color-primary #446084 / secondary #C05530 are unmodified theme defaults, not brand colours."
+  },
+  "fonts": ["Lato", "Dancing Script", "Inter", "Urbanist", "Meow Script", "Jost"],
+  "logoUrls": [
+    "https://wisetravelafrica.com/tix/wp-content/uploads/2026/11/Wise-Travel-Africa-Lion-Blue-Yellow-Transparent-800x800.png",
+    "https://wisetravelafrica.com/tix/wp-content/uploads/2026/11/Wise-Travel-Africa-Lion-Blue-Yellow-Transparent-280x280.png",
+    "https://wisetravelafrica.com/tix/wp-content/uploads/2026/11/Wise-Travel-Africa-Lion-Blue-Yellow-Transparent-200x200.png",
+    "https://wisetravelafrica.com/tix/wp-content/uploads/2026/11/Wise-Travel-Africa-Lion-Blue-Yellow-Transparent-100x100.png",
+    "https://wisetravelafrica.com/wp-content/uploads/2026/11/Lion-logo-candidate-7250.png",
+    "https://wisetravelafrica.com/wp-content/uploads/2026/11/Lion-logo-candidate-7251-300x300.png",
+    "https://wisetravelafrica.com/wp-content/uploads/2026/11/Lion-logo-candidate-7251-100x100.png"
+  ],
+  "contacts": {
+    "phone": "+1 888 359 1510",
+    "whatsapp": "+1 888 359 1510",
+    "email": "buzz@wisetravelafrica.com",
+    "address": "Zanzibar & Arusha, Tanzania",
+    "officeHours": null,
+    "otherEmails": ["info@wisetravelafrica.com", "daybag@wisetravelafrica.com"],
+    "otherWhatsapp": {
+      "hanaiaHouseLuggage": "+255 776 266 056",
+      "transportEddie": "+255 779 503 747"
+    }
+  },
+  "socials": {
+    "instagram": "https://www.instagram.com/wiseonetravels/",
+    "whatsapp": "https://wa.me/18883591510",
+    "facebook": null,
+    "tiktok": null,
+    "youtube": null,
+    "tripadvisor": null,
+    "x": null,
+    "linkedin": null
+  }
+}

@@ -1,0 +1,786 @@
+{
+  "categories": [
+    {
+      "slug": "ocean-boat-tours",
+      "name": "Ocean & Boat Tours",
+      "description": "Boat trips across Zanzibar's turquoise waters: sandbanks, coral reefs, snorkelling, dolphin spotting and traditional dhow sailing.",
+      "sort": 1
+    },
+    {
+      "slug": "cultural-historical-tours",
+      "name": "Cultural & Historical Tours",
+      "description": "Discover Zanzibar's Swahili heritage, spice trade history, island life and cuisine with local guides.",
+      "sort": 2
+    },
+    {
+      "slug": "nature-wildlife-tours",
+      "name": "Nature & Wildlife Tours",
+      "description": "Forests, mangroves, caves and wildlife, from the endemic red colobus monkey to sea turtles.",
+      "sort": 3
+    },
+    {
+      "slug": "beach-leisure-tours",
+      "name": "Beach & Leisure Tours",
+      "description": "Relaxed outings to Zanzibar's best-known beaches, sunset spots and the iconic restaurant on the rock.",
+      "sort": 4
+    },
+    {
+      "slug": "adventure-activities",
+      "name": "Adventure Activities",
+      "description": "Active and adrenaline experiences on land, in the air and on the water.",
+      "sort": 5
+    },
+    {
+      "slug": "combination-packages",
+      "name": "Combination Packages",
+      "description": "Popular tours combined into one well-paced day for better value and less time in transit.",
+      "sort": 6
+    }
+  ],
+  "tours": [
+    {
+      "slug": "nakupenda-sandbank-tour",
+      "name": "Nakupenda Sandbank Tour",
+      "category_slug": "ocean-boat-tours",
+      "price_per_person_usd": 55.00,
+      "duration": "Half day (about 4–5 hours)",
+      "short_description": "Sail out from Stone Town to Nakupenda, a dazzling white sandbank that appears in the middle of the ocean, for swimming, snorkelling and sunshine.",
+      "description": "Nakupenda (Swahili for 'I love you') is a strip of pure white sand that rises out of the Indian Ocean a short boat ride from Stone Town. After a pickup and transfer to the Stone Town beachfront, you board a local boat and cruise out to the sandbank, where you can swim in clear shallow water, snorkel nearby, walk the sand and relax. Many versions of this trip include fresh tropical fruit or a seafood lunch on the sandbank. The size of the sandbank changes with the tide, so departure times are planned around tide tables.",
+      "inclusions": [
+        "Return boat trip from Stone Town to the sandbank",
+        "Local boat crew / guide",
+        "Fresh tropical fruit and bottled water (to be confirmed)",
+        "Snorkelling mask and fins (to be confirmed)"
+      ],
+      "exclusions": [
+        "Seafood lunch unless stated in the package",
+        "Alcoholic and soft drinks beyond water",
+        "Tips and gratuities",
+        "Personal expenses"
+      ],
+      "what_to_bring": ["Swimwear", "Towel", "Reef-safe sunscreen", "Sunglasses and hat", "Water shoes", "Waterproof bag or phone pouch", "Cash for drinks and tips"],
+      "pickup": "Hotel pickup (Stone Town area typically 8:30–9:30 am; earlier from beach resorts). Exact time depends on tides.",
+      "needs_confirmation_notes": "Confirm whether hotel transfer, boat, guide, snorkelling gear and lunch are included at this price, and whether any sandbank or conservation fee applies. Confirm transfer surcharge for hotels outside Stone Town."
+    },
+    {
+      "slug": "mnemba-island-snorkeling",
+      "name": "Mnemba Island Snorkeling",
+      "category_slug": "ocean-boat-tours",
+      "price_per_person_usd": 71.50,
+      "duration": "Half day (about 4–5 hours including transfers)",
+      "short_description": "Snorkel the vivid coral reefs of the Mnemba Atoll marine conservation area, home to tropical fish, turtles and often dolphins.",
+      "description": "Mnemba Atoll, off Zanzibar's north-east coast, is one of the island's top snorkelling spots and a protected marine conservation area. Boats typically depart from Matemwe or the Muyuni area and reach the reef in around 30–40 minutes. Your guide leads you to the best snorkelling points around the atoll, where clear water reveals coral gardens, reef fish, starfish and sometimes green turtles. Dolphins are often seen on the way, though sightings are never guaranteed. The private island itself cannot be visited; snorkelling takes place in the surrounding waters. Morning departures usually offer the calmest sea.",
+      "inclusions": [
+        "Return boat trip to Mnemba Atoll",
+        "Snorkelling guide",
+        "Snorkelling mask and fins",
+        "Bottled water and fresh fruit (to be confirmed)"
+      ],
+      "exclusions": [
+        "Lunch unless stated",
+        "Drinks other than water",
+        "Tips and gratuities",
+        "Underwater camera"
+      ],
+      "what_to_bring": ["Swimwear", "Towel", "Reef-safe sunscreen", "Rash guard or T-shirt for sun protection", "Hat and sunglasses", "Waterproof bag", "Motion-sickness tablets if prone", "Cash for marine fee (if not included) and tips"],
+      "pickup": "Early morning hotel pickup (typically 6:30–8:00 am depending on hotel location) for transfer to Matemwe/Muyuni.",
+      "needs_confirmation_notes": "Mnemba marine conservation area fee is charged per person and has been quoted variously (about USD 3–25 depending on zone and source). Confirm whether it is included in the price. Also confirm hotel transfers and whether lunch is provided."
+    },
+    {
+      "slug": "dolphin-watching-tour",
+      "name": "Dolphin Watching Tour",
+      "category_slug": "ocean-boat-tours",
+      "price_per_person_usd": 49.50,
+      "duration": "Half day (about 3–5 hours including transfers; 2–3 hours on the water)",
+      "short_description": "An early-morning boat trip off Kizimkazi in the south of Zanzibar to look for bottlenose and humpback dolphins in their natural habitat.",
+      "description": "Kizimkazi, a fishing village on Zanzibar's southern tip, is the island's best-known dolphin-watching area. Trips leave early in the morning, when the sea is calmer and dolphins are more active near the surface. A local boat takes you out to where pods are commonly found; when conditions allow, you may be able to slip into the water to snorkel. Good operators keep a respectful distance and avoid chasing the animals. Many tours finish with snorkelling on a nearby reef. Sightings are likely but cannot be guaranteed, as these are wild animals.",
+      "inclusions": [
+        "Return boat trip from Kizimkazi",
+        "Local boat captain / guide",
+        "Snorkelling mask and fins (to be confirmed)",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Breakfast or lunch unless stated",
+        "Tips and gratuities",
+        "Personal expenses"
+      ],
+      "what_to_bring": ["Swimwear", "Towel", "Reef-safe sunscreen", "Light jacket for the early start", "Hat and sunglasses", "Waterproof bag", "Camera"],
+      "pickup": "Very early hotel pickup (typically 5:30–7:00 am) for a 6:00–7:30 am departure from Kizimkazi; travel time depends on hotel location.",
+      "needs_confirmation_notes": "Confirm whether hotel transfers, boat and any village/conservation fee at Kizimkazi are included. Dolphin sightings are not guaranteed; the website should say so. Confirm the company's dolphin-welfare guidelines (distance, no chasing)."
+    },
+    {
+      "slug": "safari-blue-tour",
+      "name": "Safari Blue Tour",
+      "category_slug": "ocean-boat-tours",
+      "price_per_person_usd": 82.50,
+      "duration": "Full day (7–8 hours)",
+      "short_description": "Zanzibar's classic full-day dhow adventure in the Menai Bay Conservation Area: sandbanks, snorkelling, a seafood lunch on Kwale Island and a mangrove lagoon.",
+      "description": "Safari Blue is a full-day sailing excursion from Fumba in the south-west of Zanzibar into the protected Menai Bay Conservation Area. Traditional wooden dhows take you to snorkelling reefs and a sandbank, often with dolphins seen along the way. Lunch is typically a seafood barbecue with rice, salads and fresh fruit on Kwale Island, where you can swim in a mangrove-fringed lagoon or see a giant baobab tree. In the afternoon the crew raises the sails for the return trip to Fumba. The route and order of stops depend on the tide and weather.",
+      "inclusions": [
+        "Return dhow trip in Menai Bay",
+        "Guide and crew",
+        "Snorkelling mask and fins",
+        "Seafood lunch with fresh fruit (to be confirmed)",
+        "Soft drinks or water with lunch (to be confirmed)"
+      ],
+      "exclusions": [
+        "Alcoholic drinks",
+        "Tips and gratuities",
+        "Personal expenses"
+      ],
+      "what_to_bring": ["Swimwear", "Towel", "Reef-safe sunscreen", "Hat and sunglasses", "Water shoes", "Change of clothes", "Waterproof bag", "Cash for drinks and tips"],
+      "pickup": "Morning hotel pickup (typically 8:00–9:30 am) for transfer to Fumba.",
+      "needs_confirmation_notes": "Menai Bay Conservation Area fee is often included by operators but must be confirmed. Confirm hotel transfers, lunch and drinks are included at this price, and whether the tour is with the 'Safari Blue' brand operator or a similar Menai Bay dhow trip (do not use the brand name if it is not)."
+    },
+    {
+      "slug": "prison-island-boat-tour",
+      "name": "Prison Island Boat Tour",
+      "category_slug": "ocean-boat-tours",
+      "price_per_person_usd": 44.00,
+      "duration": "Half day (about 3–4 hours)",
+      "short_description": "A short boat ride from Stone Town to Changuu (Prison) Island to meet the giant Aldabra tortoises, followed by swimming and snorkelling in the clear surrounding water.",
+      "description": "This ocean-focused trip leaves from the Stone Town beachfront for the roughly 20–30 minute boat ride to Changuu Island, better known as Prison Island. On the island you can visit the colony of giant Aldabra tortoises, some of which are over 100 years old, and see the old buildings. The highlight of this boat tour is time on the water: swimming off the island's small beach and snorkelling the nearby reef before cruising back to Stone Town with views of the historic waterfront.",
+      "inclusions": [
+        "Return boat trip from Stone Town",
+        "Boat crew / guide",
+        "Snorkelling mask and fins (to be confirmed)",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Lunch and drinks",
+        "Tips and gratuities",
+        "Personal expenses"
+      ],
+      "what_to_bring": ["Swimwear", "Towel", "Reef-safe sunscreen", "Hat and sunglasses", "Waterproof bag", "Cash for entrance fee (if not included) and tips"],
+      "pickup": "Hotel pickup in Stone Town (typically around 9:00 am or 2:00 pm); transfers from other areas may cost extra.",
+      "needs_confirmation_notes": "Prison Island entrance and conservation fees are charged separately at the island (reported around USD 12 entry plus a conservation fee, up to about USD 22 total). Confirm whether these are included. Confirm hotel transfer coverage. Differentiate clearly from the 'Prison Island Tour' (cultural) listing."
+    },
+    {
+      "slug": "blue-lagoon-tour",
+      "name": "Blue Lagoon Tour",
+      "category_slug": "ocean-boat-tours",
+      "price_per_person_usd": 60.50,
+      "duration": "Half day (about 3–4 hours)",
+      "short_description": "Snorkel the sheltered, clear water of the Blue Lagoon near Michamvi Pingwe on Zanzibar's south-east coast, a calm spot for reef fish and starfish.",
+      "description": "The Blue Lagoon on the Michamvi peninsula is a sheltered stretch of turquoise water protected by the reef, making it one of the gentlest snorkelling spots on the island and a good choice for beginners and families. A local boat takes you out to the lagoon, where you can snorkel among coral heads, tropical fish and starfish. Water conditions depend heavily on the tide, so the trip is scheduled around it. Blue Lagoon is often paired with a stop at a starfish area or a visit to The Rock Restaurant nearby.",
+      "inclusions": [
+        "Boat trip to the Blue Lagoon",
+        "Snorkelling guide",
+        "Snorkelling mask and fins",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Meals and drinks",
+        "Tips and gratuities",
+        "Personal expenses"
+      ],
+      "what_to_bring": ["Swimwear", "Towel", "Reef-safe sunscreen", "Water shoes", "Hat and sunglasses", "Waterproof bag"],
+      "pickup": "Hotel pickup, timed to the tide (often mid-morning). East-coast hotels are closest; longer transfer times from Stone Town or the north.",
+      "needs_confirmation_notes": "Confirm whether hotel transfers and any local/conservation fee are included, and whether the price assumes an east-coast hotel. Avoid any 'touch the starfish' messaging; starfish should not be lifted out of the water."
+    },
+    {
+      "slug": "stone-town-city-tour",
+      "name": "Stone Town City Tour",
+      "category_slug": "cultural-historical-tours",
+      "price_per_person_usd": 33.00,
+      "duration": "Half day (about 2–3 hours walking, plus transfers)",
+      "short_description": "A guided walk through the narrow lanes of Stone Town, a UNESCO World Heritage Site, exploring its Swahili, Arab, Indian and European heritage.",
+      "description": "Stone Town is the historic heart of Zanzibar City and a UNESCO World Heritage Site. On foot with a local guide, you wind through its maze of alleys past carved wooden doors, mosques, churches and old merchant houses. Typical stops include Darajani Market, the Old Fort, the waterfront Forodhani Gardens, the Anglican Cathedral and the former slave market memorial, and the outside of the House of Wonders. Your guide brings to life the town's history as a trading port linking Africa, Arabia and India, as well as its darker history in the East African slave trade.",
+      "inclusions": [
+        "Licensed local guide",
+        "Guided walking tour of Stone Town",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Entrance fees to individual sites (e.g. former slave market / Anglican Cathedral, museums) unless confirmed",
+        "Meals and drinks",
+        "Tips and gratuities",
+        "Souvenirs and personal expenses"
+      ],
+      "what_to_bring": ["Comfortable walking shoes", "Modest clothing covering shoulders and knees", "Hat and sunscreen", "Water", "Small cash for entrance fees, purchases and tips"],
+      "pickup": "Hotel pickup or meeting point in Stone Town (commonly 9:00 am or 2:00 pm).",
+      "needs_confirmation_notes": "Confirm whether site entrance fees (e.g. Slave Market Memorial / Anglican Cathedral) are included, and whether transport from beach hotels is included. Some sites (House of Wonders) may be closed for restoration; avoid promising interior visits."
+    },
+    {
+      "slug": "spice-farm-tour",
+      "name": "Spice Farm Tour",
+      "category_slug": "cultural-historical-tours",
+      "price_per_person_usd": 27.50,
+      "duration": "Half day (about 2.5–3 hours)",
+      "short_description": "See, smell and taste the spices that made Zanzibar famous as the 'Spice Island' on a guided walk through a working spice farm.",
+      "description": "Zanzibar's history is closely tied to the spice trade, and a visit to a spice farm in the countryside outside Stone Town is one of the island's most popular experiences. A local guide walks you through the plantation and shows you how cloves, nutmeg, cinnamon, vanilla, black pepper, cardamom, lemongrass and turmeric grow. You can smell and taste fresh spices and seasonal tropical fruits, watch a farmer climb a coconut palm and, at many farms, buy spices, oils and soaps directly from the growers.",
+      "inclusions": [
+        "Guided spice farm walk",
+        "Spice and seasonal tropical fruit tasting"
+      ],
+      "exclusions": [
+        "Lunch unless stated",
+        "Spice and souvenir purchases",
+        "Tips for guide and farm staff"
+      ],
+      "what_to_bring": ["Comfortable walking shoes", "Insect repellent", "Hat and sunscreen", "Water", "Cash for spice purchases and tips"],
+      "pickup": "Hotel pickup (commonly around 9:00 am or 2:00 pm); farms are about 20–30 minutes from Stone Town.",
+      "needs_confirmation_notes": "Confirm whether hotel transfers and the farm entrance fee are included at this price, and whether a farm lunch is offered as an add-on."
+    },
+    {
+      "slug": "zanzibar-cooking-class",
+      "name": "Zanzibar Cooking Class",
+      "category_slug": "cultural-historical-tours",
+      "price_per_person_usd": 49.50,
+      "duration": "Half day (about 4–5 hours)",
+      "short_description": "Learn to cook traditional Swahili dishes with local cooks, using fresh spices and coconut, then sit down to enjoy the meal you prepared.",
+      "description": "Zanzibari cuisine blends African, Arab and Indian influences, and a hands-on cooking class is a great way to understand it. Many classes start with a visit to a local market or spice garden to pick up ingredients, followed by cooking in a local home or outdoor kitchen. You'll prepare dishes such as pilau rice, coconut fish or vegetable curry, chapati and spiced tea, learning how to grate coconut and blend spices the traditional way. The class ends with a shared meal of everything you have cooked.",
+      "inclusions": [
+        "Hands-on cooking lesson with a local cook",
+        "All ingredients",
+        "Meal of the dishes prepared",
+        "Spiced tea / water"
+      ],
+      "exclusions": [
+        "Additional drinks",
+        "Tips and gratuities",
+        "Personal purchases at the market"
+      ],
+      "what_to_bring": ["Comfortable clothes you don't mind getting dirty", "Modest clothing if visiting a family home", "Camera", "Notebook for recipes"],
+      "pickup": "Hotel pickup or meeting point in Stone Town (commonly the Old Fort or near Darajani Market), usually late morning.",
+      "needs_confirmation_notes": "Confirm whether transport, market visit and ingredients are included, and dietary options (vegetarian, allergies)."
+    },
+    {
+      "slug": "prison-island-tour",
+      "name": "Prison Island Tour",
+      "category_slug": "cultural-historical-tours",
+      "price_per_person_usd": 44.00,
+      "duration": "Half day (about 3–4 hours)",
+      "short_description": "Explore the history of Changuu (Prison) Island, built as a prison and later used as a quarantine station, and meet its famous giant tortoises.",
+      "description": "Changuu Island lies a short boat ride from Stone Town. Its buildings were built in the 1890s as a prison, though they were never used as one, and the island later served as a quarantine station for yellow fever. On this history-focused visit, a guide walks you through the remains of the old buildings and explains the island's role in Zanzibar's colonial past. You will also visit the sanctuary of giant Aldabra tortoises, first brought from the Seychelles in the 19th century. There is usually time for a short swim before returning to Stone Town.",
+      "inclusions": [
+        "Return boat trip from Stone Town",
+        "Guide",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Lunch and drinks",
+        "Tips and gratuities",
+        "Personal expenses"
+      ],
+      "what_to_bring": ["Comfortable shoes", "Swimwear and towel (optional swim)", "Hat and sunscreen", "Camera", "Cash for entrance fee (if not included) and tips"],
+      "pickup": "Hotel pickup in Stone Town (typically around 9:00 am or 2:00 pm); transfers from other areas may cost extra.",
+      "needs_confirmation_notes": "Prison Island entrance and conservation fees are charged at the island (reported around USD 12 entry plus a conservation fee, up to about USD 22 total). Confirm whether these are included. This tour is listed separately from 'Prison Island Boat Tour' at the same price; WiseAfrica should confirm how the two products differ (this file treats this one as the history/tortoise-focused version and the other as the boat/snorkel version)."
+    },
+    {
+      "slug": "jambiani-village-tour",
+      "name": "Jambiani Village Tour",
+      "category_slug": "cultural-historical-tours",
+      "price_per_person_usd": 38.50,
+      "duration": "Half day (about 2–4 hours)",
+      "short_description": "Walk through the coastal village of Jambiani with a local guide to see everyday Swahili life, seaweed farming and traditional crafts.",
+      "description": "Jambiani is a long, laid-back fishing village on Zanzibar's south-east coast. On this community-based walk a local guide introduces you to village life: you may see women tending seaweed farms on the tidal flats, learn how coconut fibre is turned into rope, watch coconut milk being made, visit a local school or healer, and stop at small community projects. The tour gives a respectful, authentic look at how people live and work outside the tourist areas.",
+      "inclusions": [
+        "Local village guide",
+        "Guided walking tour",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Meals and drinks",
+        "Donations to community projects",
+        "Tips and gratuities",
+        "Souvenir purchases"
+      ],
+      "what_to_bring": ["Comfortable walking shoes or sandals that can get wet", "Modest clothing covering shoulders and knees", "Hat and sunscreen", "Water", "Small cash for purchases and tips"],
+      "pickup": "Hotel pickup (south-east coast) or meeting point in Jambiani; longer transfer from Stone Town or the north.",
+      "needs_confirmation_notes": "Confirm whether transport is included and from which areas, whether any community/village fee applies, and photography etiquette (always ask before photographing people)."
+    },
+    {
+      "slug": "jozani-forest-tour",
+      "name": "Jozani Forest Tour",
+      "category_slug": "nature-wildlife-tours",
+      "price_per_person_usd": 44.00,
+      "duration": "Half day (about 3–4 hours including transfers)",
+      "short_description": "Visit Jozani Chwaka Bay National Park, Zanzibar's only national park, to see the endemic Zanzibar red colobus monkey and walk the mangrove boardwalk.",
+      "description": "Jozani Chwaka Bay National Park protects the largest remaining area of indigenous forest on Zanzibar. A park guide leads you along forest trails where you can watch the rare Zanzibar red colobus monkey, found nowhere else in the world, as well as Sykes' monkeys, birds and butterflies. The visit usually includes the mangrove boardwalk, a raised wooden path above the swamp where you learn about the role mangroves play in protecting the coast. The park is in the centre-south of the island, so it is easy to combine with other south-coast activities.",
+      "inclusions": [
+        "Guided forest walk with park guide",
+        "Mangrove boardwalk visit",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Meals and drinks",
+        "Tips and gratuities",
+        "Personal expenses"
+      ],
+      "what_to_bring": ["Comfortable walking shoes", "Insect repellent", "Light long trousers", "Hat and sunscreen", "Camera", "Water"],
+      "pickup": "Hotel pickup, morning or afternoon (commonly 8:30–9:30 am or 2:00 pm).",
+      "needs_confirmation_notes": "Jozani Chwaka Bay National Park entrance fee (reported around USD 25 per adult, subject to change) must be confirmed as included or paid separately. Confirm hotel transfers. Do not touch or feed the monkeys."
+    },
+    {
+      "slug": "salaam-cave-tour",
+      "name": "Salaam Cave Tour",
+      "category_slug": "nature-wildlife-tours",
+      "price_per_person_usd": 38.50,
+      "duration": "Half day (about 3–4 hours including transfers)",
+      "short_description": "Swim in the natural cave pool at Salaam Cave near Kizimkazi, where sea turtles live in clear, sheltered water.",
+      "description": "Salaam Cave, in the Kizimkazi area in the south of Zanzibar, is a natural coral-rock cave with a pool of clear water that is home to sea turtles. Visitors can swim gently alongside the turtles, and the site staff explain local conservation efforts. The setting is small and peaceful, so visits are short and calm, and it is easy to combine with dolphin watching, Jozani Forest or a south-coast beach. Swimming conditions can vary with the tide.",
+      "inclusions": [
+        "Guided visit to Salaam Cave",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Meals and drinks",
+        "Tips and gratuities",
+        "Personal expenses"
+      ],
+      "what_to_bring": ["Swimwear", "Towel", "Water shoes", "Change of clothes", "Waterproof camera or phone pouch"],
+      "pickup": "Hotel pickup; travel time to Kizimkazi is about 1–1.5 hours from Stone Town, shorter from the south and east coasts.",
+      "needs_confirmation_notes": "Confirm whether the cave entrance fee is included and whether hotel transfers are included. Check the site's turtle-welfare rules (feeding, touching) before promoting turtle feeding."
+    },
+    {
+      "slug": "jozani-and-the-rock-tour",
+      "name": "Jozani & The Rock Tour",
+      "category_slug": "nature-wildlife-tours",
+      "price_per_person_usd": 82.50,
+      "duration": "Full day (about 6–8 hours)",
+      "short_description": "Combine red colobus monkeys and mangroves at Jozani Forest with a visit to The Rock, the famous restaurant built on a rock in the ocean at Michamvi Pingwe.",
+      "description": "Start the day in Jozani Chwaka Bay National Park, walking forest trails with a park guide to see the endemic Zanzibar red colobus monkey, then cross the mangrove boardwalk. Continue to the south-east coast and the Michamvi Pingwe area, home to The Rock, a restaurant perched on a coral outcrop just offshore. Depending on the tide you can wade out or take a short boat ride across. Time at the beach nearby lets you swim and relax before the return transfer.",
+      "inclusions": [
+        "Hotel transfers by private or shared vehicle (to be confirmed)",
+        "Guided walk at Jozani Forest",
+        "Visit to The Rock and nearby beach",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Meals and drinks at The Rock Restaurant (paid separately)",
+        "Tips and gratuities",
+        "Personal expenses"
+      ],
+      "what_to_bring": ["Comfortable walking shoes", "Swimwear and towel", "Insect repellent", "Hat and sunscreen", "Smart-casual outfit for The Rock", "Cash or card for meals and tips"],
+      "pickup": "Morning hotel pickup (typically 8:00–9:00 am).",
+      "needs_confirmation_notes": "Confirm Jozani park entrance fee is included. Meals and drinks at The Rock are paid separately unless the package specifically includes them. Restaurant tables usually need advance booking (some reports mention a deposit); confirm who makes the reservation."
+    },
+    {
+      "slug": "mangrove-forest-tour",
+      "name": "Mangrove Forest Tour",
+      "category_slug": "nature-wildlife-tours",
+      "price_per_person_usd": 38.50,
+      "duration": "Half day (about 2–4 hours)",
+      "short_description": "Paddle or walk through Zanzibar's quiet mangrove channels to learn how these coastal forests protect the shoreline and shelter marine life.",
+      "description": "Mangroves line many of Zanzibar's sheltered bays and are vital nurseries for fish, crabs and birds. This guided tour takes you into the mangroves, typically by traditional canoe or kayak (for example around Uzi Island in the south) or along a boardwalk, with a local guide explaining the ecosystem and how communities use and protect it. Trips are timed to the tide, since some channels are only navigable at certain water levels. Many versions include a short village walk or fresh fruit afterwards.",
+      "inclusions": [
+        "Local guide",
+        "Canoe or kayak and paddles where applicable (to be confirmed)",
+        "Life jackets for paddling",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Meals and drinks",
+        "Tips and gratuities",
+        "Personal expenses"
+      ],
+      "what_to_bring": ["Water shoes or sandals", "Clothes that can get wet", "Hat and sunscreen", "Insect repellent", "Waterproof bag", "Camera"],
+      "pickup": "Hotel pickup timed to the tide; exact time and location (e.g. Uzi, Jozani boardwalk or another site) to be confirmed.",
+      "needs_confirmation_notes": "Confirm which mangrove site is used, whether the activity is by kayak, canoe or boardwalk, and whether any site/community fee and transfers are included."
+    },
+    {
+      "slug": "nungwi-beach-tour",
+      "name": "Nungwi Beach Tour",
+      "category_slug": "beach-leisure-tours",
+      "price_per_person_usd": 38.50,
+      "duration": "Full day (about 6–8 hours including transfers)",
+      "short_description": "A day on the white sands of Nungwi at Zanzibar's northern tip, known for swimming at most tides, dhow building and sunset views.",
+      "description": "Nungwi, at the northern tip of the island, has some of Zanzibar's most popular beaches, with water deep enough to swim at most states of the tide. This relaxed day trip takes you north to spend time on the beach, swim and soak up the atmosphere. Optional extras nearby include visiting a natural aquarium with sea turtles, watching traditional dhows being built by hand, walking to the lighthouse area, or staying for a sunset dhow cruise.",
+      "inclusions": [
+        "Return transfer to Nungwi (to be confirmed)",
+        "Driver / guide",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Meals and drinks",
+        "Sun lounger fees where charged",
+        "Optional activities (aquarium, sunset cruise, water sports)",
+        "Tips and gratuities"
+      ],
+      "what_to_bring": ["Swimwear", "Towel", "Reef-safe sunscreen", "Hat and sunglasses", "Beach cover-up for walking through the village", "Cash for lunch and extras"],
+      "pickup": "Morning hotel pickup (typically 9:00–10:00 am); about 1–1.5 hours' drive from Stone Town.",
+      "needs_confirmation_notes": "Confirm what the price covers (transport only, or guide/lunch), and whether it is priced for guests staying outside the north coast. Natural aquarium and other activities have their own entrance fees."
+    },
+    {
+      "slug": "kendwa-beach-tour",
+      "name": "Kendwa Beach Tour",
+      "category_slug": "beach-leisure-tours",
+      "price_per_person_usd": 38.50,
+      "duration": "Full day (about 6–8 hours including transfers)",
+      "short_description": "Spend a relaxed day on Kendwa's wide white beach on the north-west coast, with calm water for swimming and beautiful sunsets.",
+      "description": "Kendwa, just south of Nungwi on the north-west coast, is known for its broad, soft white beach and water that stays swimmable through most of the tide cycle. This leisure day trip gives you time to swim, sunbathe and enjoy beachfront restaurants and bars. Water sports such as snorkelling trips, jet skis and parasailing are available locally at extra cost, and the west-facing beach is one of the best places on the island to watch the sunset.",
+      "inclusions": [
+        "Return transfer to Kendwa (to be confirmed)",
+        "Driver / guide",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Meals and drinks",
+        "Sun lounger fees where charged",
+        "Optional water sports",
+        "Tips and gratuities"
+      ],
+      "what_to_bring": ["Swimwear", "Towel", "Reef-safe sunscreen", "Hat and sunglasses", "Beach cover-up", "Cash for lunch and extras"],
+      "pickup": "Morning hotel pickup (typically 9:00–10:00 am); about 1–1.5 hours' drive from Stone Town.",
+      "needs_confirmation_notes": "Confirm what the price covers (transport only, or guide/lunch) and the return time (sunset return is popular)."
+    },
+    {
+      "slug": "paje-beach-experience",
+      "name": "Paje Beach Experience",
+      "category_slug": "beach-leisure-tours",
+      "price_per_person_usd": 33.00,
+      "duration": "Half day to full day (about 4–6 hours including transfers)",
+      "short_description": "Enjoy Paje's powder-white sand and shallow turquoise lagoon on the east coast, Zanzibar's kitesurfing hub.",
+      "description": "Paje, on Zanzibar's south-east coast, has a long beach of fine white sand and a wide, shallow lagoon whose colour changes dramatically with the tide. At low tide you can walk far out across the flats and see seaweed farms; at high tide the lagoon is perfect for a swim. The beach is lively with kitesurfers, especially in the windy seasons, and lined with relaxed cafés. This experience gives you time to enjoy the beach at your own pace.",
+      "inclusions": [
+        "Return transfer to Paje (to be confirmed)",
+        "Driver / guide",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Meals and drinks",
+        "Sun lounger fees where charged",
+        "Kitesurfing or other water sports",
+        "Tips and gratuities"
+      ],
+      "what_to_bring": ["Swimwear", "Towel", "Reef-safe sunscreen", "Hat and sunglasses", "Water shoes for walking on the flats at low tide", "Cash for lunch and extras"],
+      "pickup": "Morning hotel pickup; about 1 hour's drive from Stone Town.",
+      "needs_confirmation_notes": "Confirm what the price covers (transport only or more). Advise guests that swimming depends on the tide; check tide tables when scheduling."
+    },
+    {
+      "slug": "michamvi-sunset-tour",
+      "name": "Michamvi Sunset Tour",
+      "category_slug": "beach-leisure-tours",
+      "price_per_person_usd": 44.00,
+      "duration": "Half day (about 3–4 hours, afternoon to evening)",
+      "short_description": "Watch the sun set over Chwaka Bay from the Michamvi peninsula, one of the few spots on Zanzibar's east coast with west-facing sunset views.",
+      "description": "Most of Zanzibar's east coast faces sunrise, but the Michamvi peninsula curves around so its western shore looks across Chwaka Bay toward the sunset. This late-afternoon outing takes you to the Michamvi Kae area to relax on the beach, swim in calm water and enjoy the colours of the evening sky, often with dhows sailing past. Depending on the package, the sunset may be enjoyed from the beach or from a traditional dhow on the bay.",
+      "inclusions": [
+        "Return transfer to Michamvi (to be confirmed)",
+        "Driver / guide",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Food and drinks at beach bars or restaurants",
+        "Sunset dhow cruise unless stated",
+        "Tips and gratuities"
+      ],
+      "what_to_bring": ["Swimwear", "Towel", "Light layer for the evening", "Insect repellent", "Camera", "Cash for drinks"],
+      "pickup": "Afternoon hotel pickup (typically 3:00–4:00 pm), return after sunset.",
+      "needs_confirmation_notes": "Confirm whether the tour is beach-based or includes a sunset dhow cruise, and whether transfers and any drinks/snacks are included. Night-time return transfer times should be confirmed."
+    },
+    {
+      "slug": "the-rock-restaurant-experience",
+      "name": "The Rock Restaurant Experience",
+      "category_slug": "beach-leisure-tours",
+      "price_per_person_usd": 38.50,
+      "duration": "Half day (about 3–5 hours including transfers)",
+      "short_description": "Visit The Rock, the famous restaurant on a rock in the sea off Michamvi Pingwe, reached on foot at low tide or by a short boat ride at high tide. Meals and drinks are paid separately.",
+      "description": "The Rock is one of Zanzibar's most photographed sights: a small restaurant built on a coral outcrop just offshore at Michamvi Pingwe on the south-east coast. At low tide you can walk across the sand to it; at high tide the sea surrounds the rock and a small boat ferries guests across. This experience covers the trip to The Rock so you can enjoy the view, take photos and dine. Meals and drinks at the restaurant are paid separately unless specifically included in your package. Tables are limited, so reservations should be made well in advance.",
+      "inclusions": [
+        "Return transfer to The Rock, Michamvi Pingwe (to be confirmed)",
+        "Driver / guide",
+        "Assistance with restaurant reservation (to be confirmed)"
+      ],
+      "exclusions": [
+        "Meals and drinks at The Rock Restaurant (paid separately)",
+        "Any restaurant reservation deposit",
+        "Tips and gratuities"
+      ],
+      "what_to_bring": ["Smart-casual outfit", "Sandals you can wade in at low tide", "Camera", "Card or cash for the meal", "Sunscreen and hat"],
+      "pickup": "Hotel pickup timed to the reservation (lunch or early dinner/sunset slots are popular).",
+      "needs_confirmation_notes": "Per the brief: meals and drinks are paid separately unless specifically included. Confirm what the USD 38.50 covers (transport + reservation only?). Confirm who books the table, any deposit, and the high-tide boat crossing arrangement."
+    },
+    {
+      "slug": "quad-bike-adventure",
+      "name": "Quad Bike Adventure",
+      "category_slug": "adventure-activities",
+      "price_per_person_usd": 132.00,
+      "duration": "Half day (about 2–4 hours including transfers)",
+      "short_description": "Ride a quad bike along dirt tracks through villages, farmland and coastal scenery with a guide leading the way.",
+      "description": "This guided off-road ride takes you away from the resorts and onto Zanzibar's rural tracks. After a safety briefing and a short practice session, you follow your guide through local villages, rice fields, palm groves and bush to scenic viewpoints or a quiet beach. Stops along the way give you a chance to meet local people and learn about rural life. Routes vary by base (for example the north or east coast), and the ride is suitable for beginners.",
+      "inclusions": [
+        "Quad bike and fuel (to be confirmed)",
+        "Helmet and safety briefing",
+        "Riding guide",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Meals and drinks",
+        "Tips and gratuities",
+        "Personal travel insurance"
+      ],
+      "what_to_bring": ["Closed shoes", "Sunglasses or goggles", "Light clothes you don't mind getting dusty", "Bandana or buff for dust", "Sunscreen", "Driving licence if required"],
+      "pickup": "Hotel pickup (morning or afternoon) to the operator's base; transfers may not be included for all areas.",
+      "needs_confirmation_notes": "Confirm whether hotel transfers are included, whether the price is per rider or per quad (and passenger price), driving-licence and minimum-age rules (some operators require 18+ drivers), and insurance coverage."
+    },
+    {
+      "slug": "horse-riding",
+      "name": "Horse Riding",
+      "category_slug": "adventure-activities",
+      "price_per_person_usd": 77.00,
+      "duration": "About 1–2 hours of riding (2–3 hours including transfers)",
+      "short_description": "Ride along the beach and through coastal villages on horseback, with the option to swim with the horses when the tide allows.",
+      "description": "A guided horse ride along Zanzibar's beaches is a memorable way to see the coast. After being matched to a suitable horse and receiving a short briefing, you ride with an experienced guide along the sand and, depending on the route, through nearby villages and palm groves. Beginners are welcome and experienced riders may be able to trot or canter. Some rides include a swim with the horses in the shallows when tide conditions allow. Early morning and late afternoon rides are the most comfortable.",
+      "inclusions": [
+        "Guided horse ride",
+        "Riding helmet",
+        "Safety briefing",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Hotel transfers unless confirmed",
+        "Photos and video",
+        "Tips and gratuities"
+      ],
+      "what_to_bring": ["Long trousers or leggings", "Closed shoes or secure sandals", "Swimwear if swimming with horses", "Sunscreen", "Camera"],
+      "pickup": "Meeting at the stables or hotel pickup; morning and late-afternoon slots.",
+      "needs_confirmation_notes": "Confirm ride length at this price, location (north or east coast), hotel transfers, rider weight limit and minimum age, and horse-welfare standards of the stable."
+    },
+    {
+      "slug": "jet-ski",
+      "name": "Jet Ski",
+      "category_slug": "adventure-activities",
+      "price_per_person_usd": 99.00,
+      "duration": "About 30–60 minutes on the water",
+      "short_description": "Speed across the turquoise water off Nungwi or Kendwa on a jet ski, with a safety briefing and guide.",
+      "description": "Jet skiing is available from Zanzibar's northern beaches such as Nungwi and Kendwa, where the water is deep enough at most tides. After a safety briefing and fitting your life jacket, you head out with a guide or instructor who sets the route and keeps you within safe areas. Experienced riders can enjoy speed and open water, while first-timers can ride with an instructor. Some rides follow the coastline for views of the beaches and resorts.",
+      "inclusions": [
+        "Jet ski rental and fuel (to be confirmed)",
+        "Life jacket",
+        "Safety briefing",
+        "Guide / instructor"
+      ],
+      "exclusions": [
+        "Hotel transfers unless confirmed",
+        "Photos and video",
+        "Damage deposit where applicable",
+        "Tips and gratuities"
+      ],
+      "what_to_bring": ["Swimwear", "Sunglasses with strap", "Reef-safe sunscreen", "Towel", "ID if requested"],
+      "pickup": "Meeting point on Nungwi or Kendwa beach; hotel transfer on request.",
+      "needs_confirmation_notes": "Confirm session length at USD 99 (30 vs 60 minutes), whether price is per person or per jet ski (and passenger rules), transfers, minimum age, and operator licensing/insurance. Not suitable for pregnant guests."
+    },
+    {
+      "slug": "scuba-diving",
+      "name": "Scuba Diving",
+      "category_slug": "adventure-activities",
+      "price_per_person_usd": 110.00,
+      "duration": "Half day (about 3–5 hours)",
+      "short_description": "Dive Zanzibar's coral reefs with a certified dive centre, either as a beginner try-dive or a guided dive for certified divers.",
+      "description": "Zanzibar's reefs offer warm water, good visibility and rich marine life, from colourful reef fish and turtles to the occasional dolphin. Dives are run by professional dive centres, typically from the north and north-east coasts, with sites around Mnemba Atoll, Tumbatu and reefs near Nungwi. Certified divers join guided boat dives; beginners can take an introductory programme that starts with a briefing and shallow-water practice before an instructor-led dive. All equipment and instruction are provided by the dive centre.",
+      "inclusions": [
+        "Guided dive(s) with certified dive professional (number of dives to be confirmed)",
+        "Scuba equipment rental",
+        "Boat to the dive site",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Marine park / conservation fees unless confirmed",
+        "Dive certification courses",
+        "Hotel transfers unless confirmed",
+        "Tips and gratuities"
+      ],
+      "what_to_bring": ["Swimwear", "Towel", "Dive certification card and logbook (certified divers)", "Reef-safe sunscreen", "Completed medical questionnaire", "Warm layer for the boat ride back"],
+      "pickup": "Meeting at the dive centre (often 7:30–8:30 am) or hotel pickup on request.",
+      "needs_confirmation_notes": "Confirm what USD 110 covers (one or two dives; certified vs Discover Scuba), the partner dive centre's certification (e.g. PADI/SSI), dive site, Mnemba marine park fee, equipment, transfers and medical requirements. Market prices for Mnemba dives often exceed this figure, so confirm supplier rates."
+    },
+    {
+      "slug": "kite-surfing",
+      "name": "Kite Surfing",
+      "category_slug": "adventure-activities",
+      "price_per_person_usd": 88.00,
+      "duration": "About 2 hours (one lesson)",
+      "short_description": "Learn to kitesurf or ride the steady trade winds on Paje's shallow lagoon, one of East Africa's best-known kitesurfing spots.",
+      "description": "Paje and the surrounding south-east coast are known for consistent trade winds and a wide, shallow lagoon, ideal for learning to kitesurf. Lessons are run by kitesurfing schools with certified instructors (many are IKO-affiliated). A typical beginner lesson covers safety, wind theory and kite control on the beach before moving into the water; most beginners need several lessons to get up on the board. Experienced riders can rent equipment or join supervised sessions. The best wind seasons are roughly June to October and December to March.",
+      "inclusions": [
+        "Kitesurfing lesson with certified instructor (to be confirmed)",
+        "Kite, board, harness and safety equipment",
+        "Helmet and impact vest where required"
+      ],
+      "exclusions": [
+        "Hotel transfers unless confirmed",
+        "Additional lessons or full courses",
+        "Equipment damage",
+        "Tips and gratuities"
+      ],
+      "what_to_bring": ["Swimwear", "Rash guard", "Reef-safe sunscreen", "Sunglasses with strap", "Water shoes", "Water"],
+      "pickup": "Meeting at a kitesurf school in Paje; hotel transfer on request.",
+      "needs_confirmation_notes": "Confirm lesson length and format (private vs group) at USD 88, partner school and instructor certification, transfers, and the fact that lessons depend on wind and tide (rescheduling policy)."
+    },
+    {
+      "slug": "parasailing",
+      "name": "Parasailing",
+      "category_slug": "adventure-activities",
+      "price_per_person_usd": 82.50,
+      "duration": "About 30–60 minutes (about 10–15 minutes in the air)",
+      "short_description": "Soar above the turquoise water of Zanzibar's north coast for bird's-eye views of the reefs and beaches.",
+      "description": "Parasailing on Zanzibar is usually based on the north coast around Nungwi and Kendwa. After a safety briefing you board the boat, are clipped into the harness and lifted gently from the back of the boat to fly high above the sea. Flights usually last about 10–15 minutes and offer sweeping views of the coastline, reefs and beaches before a gentle landing back on the boat. Single, tandem and sometimes triple flights are available, subject to weight limits and weather.",
+      "inclusions": [
+        "Parasailing flight",
+        "Boat ride",
+        "Safety equipment and life jacket",
+        "Crew / instructor"
+      ],
+      "exclusions": [
+        "Hotel transfers unless confirmed",
+        "Photos and video",
+        "Tips and gratuities"
+      ],
+      "what_to_bring": ["Swimwear", "Sunglasses with strap", "Reef-safe sunscreen", "Towel"],
+      "pickup": "Meeting point on Nungwi or Kendwa beach; hotel transfer on request.",
+      "needs_confirmation_notes": "Confirm flight time, solo vs tandem pricing, weight limits (often around 140–160 kg combined for tandem), minimum age, transfers and weather policy. Market prices are often higher than this figure; confirm supplier rate."
+    },
+    {
+      "slug": "prison-island-nakupenda",
+      "name": "Prison Island + Nakupenda",
+      "category_slug": "combination-packages",
+      "price_per_person_usd": 82.50,
+      "duration": "Full day (about 6–8 hours)",
+      "short_description": "Two of Stone Town's favourite boat trips in one day: meet the giant tortoises on Prison Island, then swim and relax on the Nakupenda sandbank.",
+      "description": "This combination trip leaves from the Stone Town waterfront. First you visit Changuu (Prison) Island to see the giant Aldabra tortoises and the historic buildings, with time to snorkel nearby. The boat then continues to the Nakupenda sandbank, a strip of white sand surrounded by clear water, where you can swim, snorkel and relax. Many versions include a seafood lunch or fresh fruit on the sandbank. Timing depends on the tide.",
+      "inclusions": [
+        "Boat trip to Prison Island and Nakupenda sandbank",
+        "Guide and crew",
+        "Snorkelling mask and fins (to be confirmed)",
+        "Fresh fruit and bottled water (to be confirmed)"
+      ],
+      "exclusions": [
+        "Seafood lunch unless stated",
+        "Drinks beyond water",
+        "Tips and gratuities",
+        "Personal expenses"
+      ],
+      "what_to_bring": ["Swimwear", "Towel", "Reef-safe sunscreen", "Hat and sunglasses", "Water shoes", "Waterproof bag", "Cash for fees (if not included) and tips"],
+      "pickup": "Hotel pickup in Stone Town (typically 8:30–9:30 am); surcharge may apply for beach-resort areas.",
+      "needs_confirmation_notes": "Prison Island entrance and conservation fees (reported up to about USD 22 total) must be confirmed as included or excluded. Confirm transfers, lunch and snorkelling gear."
+    },
+    {
+      "slug": "stone-town-spice-farm",
+      "name": "Stone Town + Spice Farm",
+      "category_slug": "combination-packages",
+      "price_per_person_usd": 49.50,
+      "duration": "Full day (6–7 hours)",
+      "short_description": "Discover Zanzibar's history and flavours in one day: a guided walk through Stone Town plus a tour of a working spice farm.",
+      "description": "Begin with a guided walking tour of Stone Town, a UNESCO World Heritage Site, exploring its narrow lanes, carved doors, markets and landmarks such as the Old Fort, Darajani Market, Forodhani Gardens and the former slave market memorial. Then drive into the countryside to a spice farm, where a guide shows you how cloves, nutmeg, cinnamon, vanilla and pepper are grown, with a tasting of fresh spices and tropical fruit. The order of the two parts may be swapped to avoid midday heat.",
+      "inclusions": [
+        "Transfers between Stone Town and the spice farm (to be confirmed)",
+        "Licensed local guide",
+        "Guided Stone Town walking tour",
+        "Guided spice farm walk with spice and fruit tasting",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Site entrance fees in Stone Town unless confirmed",
+        "Lunch unless stated",
+        "Spice and souvenir purchases",
+        "Tips and gratuities"
+      ],
+      "what_to_bring": ["Comfortable walking shoes", "Modest clothing covering shoulders and knees", "Insect repellent", "Hat and sunscreen", "Water", "Cash for purchases and tips"],
+      "pickup": "Morning hotel pickup (typically 8:30–9:30 am).",
+      "needs_confirmation_notes": "Confirm whether transfers, Stone Town site entrance fees (e.g. Slave Market Memorial) and the spice farm fee are included, and whether lunch is provided."
+    },
+    {
+      "slug": "jozani-salaam-cave",
+      "name": "Jozani + Salaam Cave",
+      "category_slug": "combination-packages",
+      "price_per_person_usd": 71.50,
+      "duration": "Full day (about 6–7 hours)",
+      "short_description": "See red colobus monkeys in Jozani Forest, then swim with sea turtles in the natural pool at Salaam Cave near Kizimkazi.",
+      "description": "This southern Zanzibar nature day combines two highlights. In Jozani Chwaka Bay National Park, a park guide leads you through the forest to see the endemic Zanzibar red colobus monkey and along the mangrove boardwalk. You then continue south to the Kizimkazi area and Salaam Cave, a natural coral-rock cave pool where you can swim gently with sea turtles. There may be time for a beach stop on the way back.",
+      "inclusions": [
+        "Hotel transfers (to be confirmed)",
+        "Guided walk in Jozani Forest",
+        "Visit to Salaam Cave",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Meals and drinks",
+        "Tips and gratuities",
+        "Personal expenses"
+      ],
+      "what_to_bring": ["Comfortable walking shoes", "Swimwear and towel", "Water shoes", "Insect repellent", "Hat and sunscreen", "Change of clothes", "Camera"],
+      "pickup": "Morning hotel pickup (typically 8:00–9:00 am).",
+      "needs_confirmation_notes": "Confirm Jozani National Park entrance fee (reported around USD 25) and Salaam Cave entrance fee are included. Confirm transfers and lunch."
+    },
+    {
+      "slug": "spice-farm-cooking-class-stone-town",
+      "name": "Spice Farm + Cooking Class + Stone Town",
+      "category_slug": "combination-packages",
+      "price_per_person_usd": 93.50,
+      "duration": "Full day (about 8–9 hours)",
+      "short_description": "A full cultural day: explore a spice farm, cook a traditional Swahili meal with local cooks, and walk the historic lanes of Stone Town.",
+      "description": "Start at a spice farm outside Stone Town, learning how Zanzibar's famous spices grow and tasting fresh spices and fruit. Next, join a hands-on cooking class where you prepare traditional Swahili dishes such as pilau, coconut curry and chapati, then enjoy the meal you made for lunch. In the afternoon, a guided walk through Stone Town takes in its markets, carved doors, historic buildings and waterfront. It is a full but rewarding day that covers Zanzibar's history, culture and food.",
+      "inclusions": [
+        "Transfers between sites (to be confirmed)",
+        "Licensed local guide",
+        "Guided spice farm walk with tasting",
+        "Hands-on cooking class with ingredients",
+        "Lunch (the meal you cook)",
+        "Guided Stone Town walking tour",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Site entrance fees in Stone Town unless confirmed",
+        "Additional drinks",
+        "Spice and souvenir purchases",
+        "Tips and gratuities"
+      ],
+      "what_to_bring": ["Comfortable walking shoes", "Modest clothing covering shoulders and knees", "Insect repellent", "Hat and sunscreen", "Water", "Cash for purchases and tips"],
+      "pickup": "Morning hotel pickup (typically 8:00–9:00 am).",
+      "needs_confirmation_notes": "Confirm transfers, spice farm fee, Stone Town site entrance fees, and cooking-class ingredients/meal are included. Confirm dietary options."
+    },
+    {
+      "slug": "mnemba-dolphin-snorkeling",
+      "name": "Mnemba Dolphin + Snorkeling",
+      "category_slug": "combination-packages",
+      "price_per_person_usd": 82.50,
+      "duration": "Half day to full day (about 5–7 hours including transfers)",
+      "short_description": "Look for wild dolphins in the waters off Mnemba Atoll, then snorkel the coral reefs of the protected marine conservation area.",
+      "description": "Departing early from Matemwe or the Muyuni area on the north-east coast, your boat heads to the waters around Mnemba Atoll, where pods of dolphins are often seen in the morning. If conditions allow, you can slip into the water to observe them, with a guide ensuring a respectful distance. The trip continues with snorkelling on Mnemba's reefs, among coral gardens, reef fish, starfish and sometimes turtles. Some versions finish with lunch or fruit on the beach. Dolphin sightings are common but cannot be guaranteed.",
+      "inclusions": [
+        "Return boat trip to Mnemba Atoll",
+        "Guide and boat crew",
+        "Snorkelling mask and fins",
+        "Fresh fruit and bottled water (to be confirmed)"
+      ],
+      "exclusions": [
+        "Lunch unless stated",
+        "Drinks beyond water",
+        "Tips and gratuities",
+        "Underwater camera"
+      ],
+      "what_to_bring": ["Swimwear", "Towel", "Reef-safe sunscreen", "Rash guard", "Hat and sunglasses", "Waterproof bag", "Motion-sickness tablets if prone"],
+      "pickup": "Early hotel pickup (typically 6:30–7:30 am) for transfer to Matemwe/Muyuni.",
+      "needs_confirmation_notes": "Mnemba marine conservation area fee (quoted variously around USD 3–25 depending on zone and source) must be confirmed as included or excluded. Confirm transfers and lunch. Dolphin sightings are not guaranteed."
+    },
+    {
+      "slug": "prison-island-spice-farm-stone-town",
+      "name": "Prison Island + Spice Farm + Stone Town",
+      "category_slug": "combination-packages",
+      "price_per_person_usd": 82.50,
+      "duration": "Full day (about 8–9 hours)",
+      "short_description": "Zanzibar's classic highlights in one day: giant tortoises on Prison Island, a spice farm tasting, and a guided walk through historic Stone Town.",
+      "description": "This full-day package covers three of Zanzibar's most popular experiences. Take a short boat ride from Stone Town to Changuu (Prison) Island to see the giant Aldabra tortoises and the island's historic buildings. Back on the main island, explore a working spice farm and taste fresh spices and tropical fruit. Finish with a guided walk through Stone Town's lanes, markets and landmarks. The order of the stops may change depending on the tide and timing.",
+      "inclusions": [
+        "Hotel and between-site transfers (to be confirmed)",
+        "Licensed local guide",
+        "Return boat trip to Prison Island",
+        "Guided spice farm walk with tasting",
+        "Guided Stone Town walking tour",
+        "Bottled water"
+      ],
+      "exclusions": [
+        "Lunch unless stated",
+        "Stone Town site entrance fees unless confirmed",
+        "Spice and souvenir purchases",
+        "Tips and gratuities"
+      ],
+      "what_to_bring": ["Comfortable walking shoes", "Modest clothing covering shoulders and knees", "Swimwear and towel (optional swim)", "Insect repellent", "Hat and sunscreen", "Cash for fees (if not included), purchases and tips"],
+      "pickup": "Morning hotel pickup (typically 8:00–9:00 am).",
+      "needs_confirmation_notes": "Confirm Prison Island entrance and conservation fees (reported up to about USD 22 total), spice farm fee, Stone Town site fees, transfers and lunch."
+    }
+  ]
+}

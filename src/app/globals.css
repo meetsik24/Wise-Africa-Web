@@ -1,0 +1,68 @@
+@import "tailwindcss";
+
+/* WiseAfrica brand tokens (from live-site logo: navy #011656, gold #FCC301) */
+@theme {
+  --color-navy-950: #000b2e;
+  --color-navy-900: #011656;
+  --color-navy-800: #062a6e;
+  --color-navy-700: #0b3a8a;
+  --color-navy-600: #1d4fa3;
+  --color-navy-100: #e3e9f6;
+  --color-navy-50: #f2f5fb;
+  --color-gold-600: #d9a400;
+  --color-gold-500: #fcc301;
+  --color-gold-400: #fdd44a;
+  --color-gold-100: #fff4cc;
+  --color-ocean-600: #0e7c86;
+  --color-ocean-500: #12a3ae;
+  --color-ocean-100: #d9f3f4;
+  --color-sand-50: #fbf8f2;
+  --color-sand-100: #f4eee2;
+  --color-whatsapp: #128c45;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-urbanist), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-script: var(--font-dancing), cursive;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-white text-slate-800 antialiased;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy-600 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-navy-900 text-white hover:bg-navy-800;
+  }
+  .btn-gold {
+    @apply bg-gold-500 text-navy-900 hover:bg-gold-400;
+  }
+  .btn-outline {
+    @apply border border-slate-300 bg-white text-slate-700 hover:bg-slate-50;
+  }
+  .btn-danger {
+    @apply bg-red-600 text-white hover:bg-red-700;
+  }
+  .btn-ghost {
+    @apply text-slate-600 hover:bg-slate-100;
+  }
+  .input {
+    @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-navy-600 focus:outline-none focus:ring-2 focus:ring-navy-600/20 disabled:bg-slate-50;
+  }
+  .label {
+    @apply mb-1 block text-sm font-medium text-slate-700;
+  }
+  .card {
+    @apply rounded-xl border border-slate-200 bg-white shadow-sm;
+  }
+}

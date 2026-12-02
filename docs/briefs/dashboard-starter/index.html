@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WiseAfrica | Booking Management</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">W</div>
+        <div><strong>WISEAFRICA</strong><small>TRAVEL & TOURS</small></div>
+      </div>
+      <div class="workspace-label">WORKSPACE</div>
+      <nav class="nav">
+        <a class="nav-link active" href="#dashboard" data-page="dashboard"><span>▦</span> Dashboard</a>
+        <a class="nav-link" href="#bookings" data-page="bookings"><span>▤</span> Bookings <b class="nav-count">12</b></a>
+        <a class="nav-link" href="#payments" data-page="payments"><span>◈</span> Payments</a>
+        <a class="nav-link" href="#customers" data-page="customers"><span>♙</span> Customers</a>
+        <a class="nav-link" href="#tours" data-page="tours"><span>⌖</span> Tours & Activities</a>
+        <a class="nav-link" href="#calendar" data-page="calendar"><span>▦</span> Calendar</a>
+        <a class="nav-link" href="#reports" data-page="reports"><span>▥</span> Reports & Analytics</a>
+      </nav>
+      <div class="workspace-label lower-label">ADMINISTRATION</div>
+      <nav class="nav">
+        <a class="nav-link" href="#staff" data-page="staff"><span>♧</span> Staff Management</a>
+        <a class="nav-link" href="#notifications" data-page="notifications"><span>♧</span> Notifications</a>
+        <a class="nav-link" href="#settings" data-page="settings"><span>⚙</span> Settings</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-icon">?</div>
+        <div><strong>Need help?</strong><small>Contact system support</small></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button>
+        <div class="breadcrumb">WiseAfrica <span>/</span> <strong id="crumb">Dashboard</strong></div>
+        <div class="top-actions">
+          <button class="icon-btn" title="Notifications" id="notificationBtn">♧<i></i></button>
+          <div class="profile">
+            <div class="avatar">EL</div>
+            <div><strong>Administrator</strong><small>Super Admin</small></div>
+            <span>⌄</span>
+          </div>
+        </div>
+      </header>
+
+      <section class="page-content" id="dashboardPage">
+        <div class="page-heading">
+          <div><p class="eyebrow">BUSINESS OVERVIEW</p><h1>Dashboard</h1><p class="muted">Welcome back. Here's what's happening with your business today.</p></div>
+          <div class="heading-actions"><select id="dateFilter"><option>Last 30 days</option><option>Today</option><option>This week</option><option>This month</option><option>This year</option></select><button class="btn btn-primary" id="newBookingBtn">＋ New booking</button></div>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Total bookings</span><span class="stat-icon blue">▤</span></div><strong id="statBookings">248</strong><small class="positive">↑ 12.8% <em>vs previous period</em></small></article>
+          <article class="stat-card"><div class="stat-top"><span>Confirmed bookings</span><span class="stat-icon green">✓</span></div><strong>186</strong><small class="positive">↑ 8.2% <em>vs previous period</em></small></article>
+          <article class="stat-card"><div class="stat-top"><span>Pending payments</span><span class="stat-icon orange">◷</span></div><strong>32</strong><small class="warning-text">Needs follow-up</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Revenue received</span><span class="stat-icon teal">$</span></div><strong>$28,450</strong><small class="positive">↑ 18.4% <em>vs previous period</em></small></article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel revenue-panel">
+            <div class="panel-heading"><div><h2>Revenue overview</h2><p class="muted">Payments received over time</p></div><select><option>Last 7 months</option><option>Last 30 days</option></select></div>
+            <div class="chart-wrap"><canvas id="revenueChart"></canvas></div>
+          </article>
+          <article class="panel status-panel">
+            <div class="panel-heading"><div><h2>Booking status</h2><p class="muted">Current booking distribution</p></div><button class="more-btn">•••</button></div>
+            <div class="status-chart-wrap"><canvas id="statusChart"></canvas><div class="chart-center"><strong>248</strong><small>Total</small></div></div>
+            <div class="legend">
+              <div><i class="dot paid"></i>Confirmed <b>186</b></div>
+              <div><i class="dot pending"></i>Pending <b>32</b></div>
+              <div><i class="dot cancelled"></i>Cancelled <b>30</b></div>
+            </div>
+          </article>
+        </div>
+
+        <article class="panel table-panel">
+          <div class="panel-heading"><div><h2>Recent bookings</h2><p class="muted">Latest customer reservations and payment progress</p></div><a class="text-link" href="#bookings" data-page="bookings">View all bookings →</a></div>
+          <div class="table-tools"><input id="bookingSearch" type="search" placeholder="Search customer, reference or tour..." /><select id="statusFilter"><option value="">All statuses</option><option>New Inquiry</option><option>Awaiting Payment</option><option>Partially Paid</option><option>Confirmed</option><option>Completed</option><option>Cancelled</option></select></div>
+          <div class="table-scroll"><table><thead><tr><th>BOOKING</th><th>CUSTOMER</th><th>TOUR / SERVICE</th><th>TRAVEL DATE</th><th>TOTAL</th><th>PAYMENT</th><th>STATUS</th><th></th></tr></thead><tbody id="bookingRows"></tbody></table></div>
+        </article>
+        <p class="demo-note">Demo interface with sample data. Connect to the live booking database and payment gateway before production use.</p>
+      </section>
+
+      <section class="page-content hidden" id="genericPage">
+        <div class="page-heading"><div><p class="eyebrow">WISEAFRICA MANAGEMENT</p><h1 id="genericTitle">Bookings</h1><p class="muted" id="genericDescription">Manage your business operations.</p></div></div>
+        <article class="panel placeholder-panel"><div class="placeholder-symbol">▦</div><h2 id="placeholderTitle">Bookings module</h2><p>This navigation module is a development placeholder. Implement its database operations, permissions and API connections as described in README.md.</p><button class="btn btn-primary" id="backDashboard">Back to dashboard</button></article>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-backdrop hidden" id="bookingModal">
+    <div class="modal">
+      <div class="modal-head"><div><p class="eyebrow">BOOKING MANAGEMENT</p><h2>Create booking</h2></div><button class="close-btn" id="closeModal">×</button></div>
+      <form id="bookingForm">
+        <label>Customer name<input required name="customer" placeholder="Full name" /></label>
+        <div class="form-row"><label>Email<input type="email" name="email" placeholder="customer@email.com" /></label><label>Phone / WhatsApp<input name="phone" placeholder="+255..." /></label></div>
+        <label>Tour / Service<input required name="tour" placeholder="e.g. Nakupenda Sandbank" /></label>
+        <div class="form-row"><label>Travel date<input required type="date" name="date" /></label><label>Total price (USD)<input required type="number" min="0" step="0.01" name="amount" placeholder="0.00" /></label></div>
+        <label>Booking status<select name="status"><option>New Inquiry</option><option>Awaiting Payment</option><option>Partially Paid</option><option>Confirmed</option></select></label>
+        <div class="modal-actions"><button type="button" class="btn btn-light" id="cancelModal">Cancel</button><button type="submit" class="btn btn-primary">Save booking</button></div>
+      </form>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
