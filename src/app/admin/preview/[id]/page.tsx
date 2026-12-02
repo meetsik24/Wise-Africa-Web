@@ -8,7 +8,7 @@ import { getSettings } from "@/lib/server/common";
 import { SiteHeader } from "@/components/site/site-header";
 import { SiteFooter } from "@/components/site/site-footer";
 import { packageHref } from "@/components/site/package-card";
-import { PackageDetailView } from "@/components/admin/catalog/package-detail-view";
+import { PackageDetail } from "@/components/site/package-detail";
 import { STATUS_LABEL } from "@/components/admin/catalog/schemas";
 
 export const dynamic = "force-dynamic";
@@ -50,7 +50,17 @@ export default async function PreviewPage({ params }: PageProps<"/admin/preview/
       </div>
       <SiteHeader phone={settings.phone} email={settings.email} />
       <main className="flex-1">
-        <PackageDetailView pkg={pkg} bookingTerms={settings.bookingTerms} />
+        {/* Same component as the public detail page, so the preview matches exactly */}
+        <PackageDetail
+          pkg={pkg}
+          related={[]}
+          settings={settings}
+          crumbs={[
+            { label: "Home", href: "/" },
+            pkg.kind === "safari" ? { label: "Safaris", href: "/safaris" } : { label: "Zanzibar Tours", href: "/zanzibar-tours" },
+            { label: pkg.name },
+          ]}
+        />
       </main>
       <SiteFooter s={settings} />
     </>
