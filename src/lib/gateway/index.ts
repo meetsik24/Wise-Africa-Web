@@ -16,11 +16,14 @@ export type GatewayMode =
 
 /**
  * PayGrid when PAYGRID_API_KEY is set; otherwise the local simulator outside production.
- * In production without credentials online payments are refused with a clear error.
+ * In production without credentials online payments are refused with a clear error, unless
+ * PAYMENTS_TEST_MODE=1 is set explicitly (client review deployments): then the simulator runs
+ * and every pay page shows the TEST MODE banner. Never set it on the live site.
  */
 export function resolveGateway(): GatewayMode {
   if (paygridConfigured()) return { mode: "live", gateway: paygridGateway };
-  if (process.env.NODE_ENV !== "production") return { mode: "test", gateway: simulatorGateway };
+  if (process.env.NODE_ENV !== "production" || process.env.PAYMENTS_TEST_MODE === "1")
+    return { mode: "test", gateway: simulatorGateway };
   return { mode: "unconfigured", reason: "PAYGRID_API_KEY is not set." };
 }
 
