@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
-/* WiseAfrica brand tokens (from live-site logo: navy #011656, gold #FCC301) */
+/* WiseAfrica brand tokens, from the logo: black Africa mark + gold W (#F9B107).
+   The "navy" scale is kept as the token name for the dark/ink colour. */
 @theme {
-  --color-navy-950: #000b2e;
-  --color-navy-900: #011656;
-  --color-navy-800: #062a6e;
-  --color-navy-700: #0b3a8a;
-  --color-navy-600: #1d4fa3;
-  --color-navy-100: #e3e9f6;
-  --color-navy-50: #f2f5fb;
-  --color-gold-600: #d9a400;
-  --color-gold-500: #fcc301;
-  --color-gold-400: #fdd44a;
-  --color-gold-100: #fff4cc;
+  --color-navy-950: #0b0b0c;
+  --color-navy-900: #151517;
+  --color-navy-800: #232326;
+  --color-navy-700: #34343a;
+  --color-navy-600: #4a4a52;
+  --color-navy-100: #e8e6e1;
+  --color-navy-50: #f6f5f2;
+  --color-gold-600: #d99600;
+  --color-gold-500: #f9b107;
+  --color-gold-400: #fbc544;
+  --color-gold-100: #fef1cc;
   --color-ocean-600: #0e7c86;
   --color-ocean-500: #12a3ae;
   --color-ocean-100: #d9f3f4;

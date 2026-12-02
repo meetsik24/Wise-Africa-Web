@@ -7,6 +7,7 @@ import { whatsappLink } from "@/lib/format";
 import type { FullPackage } from "@/lib/server/catalog";
 import { PackageCard } from "@/components/site/package-card";
 import { SectionHeading } from "@/components/site/section-heading";
+import { HeroVideo, type HeroClip } from "@/components/site/hero-video";
 import { JsonLd } from "@/components/site/json-ld";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { getSettingsCached, groupByCategory, listCategoriesCached, listPackagesCached } from "@/components/site/data";
@@ -22,9 +23,15 @@ export const metadata: Metadata = {
     description: "Zanzibar day tours and Tanzania safaris. Send a request and we confirm the final price before you pay.",
     url: "/",
     type: "website",
-    images: ["/images/legacy/carousel-3.jpg"],
+    images: ["/images/site/stone-town-dhow.webp"],
   },
 };
+
+// Hero background clips, played in order. Dolphins: WiseAfrica's own footage (Mnemba).
+const HERO_CLIPS: HeroClip[] = [
+  { src: "/video/hero-dhow.mp4", poster: "/video/hero-dhow-poster.jpg", label: "Dhow off Stone Town" },
+  { src: "/video/hero-dolphins.mp4", poster: "/video/hero-dolphins-poster.jpg", label: "Dolphins off Mnemba" },
+];
 
 function lowestPerPerson(pkgs: FullPackage[]): { amount: number; currency: string } | null {
   let best: { amount: number; currency: string } | null = null;
@@ -59,7 +66,7 @@ export default async function HomePage() {
           "@type": "TravelAgency",
           name: settings.companyName,
           url: absoluteUrl("/"),
-          logo: absoluteUrl("/brand/logo.png"),
+          logo: absoluteUrl("/brand/logo-mark.png"),
           description: "Zanzibar tours and Tanzania safaris.",
           areaServed: ["Zanzibar", "Tanzania"],
           address: { "@type": "PostalAddress", streetAddress: "Old Custom House, Mizingani Road", addressLocality: "Stone Town, Zanzibar", postalCode: "71101", addressCountry: "TZ" },
@@ -71,15 +78,8 @@ export default async function HomePage() {
 
       {/* Hero */}
       <section className="relative isolate overflow-hidden bg-navy-950 text-white">
-        <Image
-          src="/images/legacy/carousel-3.jpg"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="-z-10 object-cover opacity-60"
-        />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950/95 via-navy-900/70 to-navy-900/10" />
+        <HeroVideo clips={HERO_CLIPS} />
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950/90 via-navy-950/55 to-navy-950/10" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-navy-950/60 to-transparent" />
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8 lg:py-36">
           <p className="text-sm font-semibold tracking-wide text-gold-400">Stone Town, Zanzibar</p>
@@ -126,7 +126,7 @@ export default async function HomePage() {
         </div>
         <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {groups.map(({ category, packages }) => {
-            const img = category.imageUrl ?? packages[0]?.primaryImage ?? "/images/legacy/packages-1.jpg";
+            const img = category.imageUrl ?? packages[0]?.primaryImage ?? "/images/site/zanzibar.webp";
             const low = lowestPerPerson(packages);
             return (
               <li key={category.id}>

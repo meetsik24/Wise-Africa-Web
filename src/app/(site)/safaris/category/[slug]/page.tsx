@@ -31,7 +31,7 @@ export default async function SafariCategoryPage({ params, searchParams }: PageP
         eyebrow="Tanzania Safaris"
         title={activeCategory.name}
         intro={activeCategory.description}
-        image={activeCategory.imageUrl ?? first?.primaryImage ?? "/images/legacy/carousel-3.jpg"}
+        image={activeCategory.imageUrl ?? first?.primaryImage ?? "/images/site/safari.webp"}
         crumbs={[{ href: "/safaris", label: "Safaris" }, { label: activeCategory.name }]}
       />
       <SafariBrowser

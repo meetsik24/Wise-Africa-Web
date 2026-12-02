@@ -18,7 +18,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/safaris">):
       "Tanzania safaris from Arusha, Dar es Salaam and Zanzibar: budget to luxury, fly-in safaris and the northern, southern and western circuits. Shared and private options.",
     // filtered views point at the canonical category page
     alternates: { canonical: cat ? `/safaris/category/${cat.slug}` : "/safaris" },
-    openGraph: { title, url: "/safaris", images: ["/images/legacy/carousel-3.jpg"] },
+    openGraph: { title, url: "/safaris", images: ["/images/site/safari.webp"] },
   };
 }
 
@@ -42,7 +42,7 @@ export default async function SafarisPage({ searchParams }: PageProps<"/safaris"
         eyebrow="Tanzania wildlife"
         title="Tanzania Safaris"
         intro="From a day in Tarangire to fly-in chimpanzee treks in the far west. Safaris start from Arusha, Dar es Salaam or Zanzibar, shared or private."
-        image="/images/legacy/carousel-3.jpg"
+        image="/images/site/safari.webp"
         crumbs={[{ label: "Safaris" }]}
       />
       <SafariBrowser

@@ -36,7 +36,7 @@ export default async function ZanzibarCategoryPage({ params }: PageProps<"/zanzi
         eyebrow="Zanzibar Tours"
         title={category.name}
         intro={category.description}
-        image={category.imageUrl ?? tours[0]?.primaryImage ?? "/images/legacy/packages-1.jpg"}
+        image={category.imageUrl ?? tours[0]?.primaryImage ?? "/images/site/zanzibar.webp"}
         crumbs={[{ href: "/zanzibar-tours", label: "Zanzibar Tours" }, { label: category.name }]}
       />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">

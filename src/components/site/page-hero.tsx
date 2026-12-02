@@ -11,7 +11,7 @@ export interface Crumb {
 export function PageHero({
   title,
   intro,
-  image = "/images/legacy/carousel-3.jpg",
+  image = "/images/site/stone-town-dhow.webp",
   crumbs = [],
   eyebrow,
   children,

@@ -37,7 +37,7 @@ export default async function TermsPage() {
         title="Booking terms & cancellation policy"
         intro="Please read these terms before sending a booking request."
         crumbs={[{ label: "Terms" }]}
-        image="/images/legacy/breadcrumb-bg.jpg"
+        image="/images/site/stone-town-street.webp"
       />
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:px-8">
         <nav aria-label="On this page" className="lg:sticky lg:top-32 lg:self-start">

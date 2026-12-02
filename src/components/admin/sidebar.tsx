@@ -107,7 +107,7 @@ export function AdminSidebar({
       >
         <div className="flex items-center justify-between px-2">
           <Link href="/admin" className="flex items-center gap-2">
-            <Image src="/brand/logo.png" alt="" width={36} height={36} className="rounded-full bg-white" />
+            <Image src="/brand/logo-mark.png" alt="" width={36} height={36} className="rounded-full bg-white" />
             <div className="leading-tight">
               <div className="text-sm font-bold text-white">WISEAFRICA</div>
               <div className="text-[10px] tracking-widest text-gold-500">TRAVEL & TOURS</div>

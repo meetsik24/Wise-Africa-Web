@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     title: "Zanzibar Tours | WiseAfrica Travel & Tours",
     description: "Ocean & boat tours, cultural tours, nature, beaches, adventure activities and combination packages in Zanzibar.",
     url: "/zanzibar-tours",
-    images: ["/images/legacy/packages-1.jpg"],
+    images: ["/images/site/zanzibar.webp"],
   },
 };
 
@@ -39,7 +39,7 @@ export default async function ZanzibarToursPage() {
         eyebrow="Karibu Zanzibar"
         title="Zanzibar Tours"
         intro="Boat trips to the sandbanks and reefs, Stone Town, spice farms, Jozani Forest, the beaches and activities on land and sea. Prices are per person in USD."
-        image="/images/legacy/packages-1.jpg"
+        image="/images/site/zanzibar.webp"
         crumbs={[{ label: "Zanzibar Tours" }]}
       >
         <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm text-white ring-1 ring-white/20 backdrop-blur">

@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   },
   description:
     "Zanzibar day tours, ocean trips and Tanzania national-park safaris from a Zanzibar-based tour company. Shared and private tours with clear prices.",
-  icons: { icon: "/brand/logo.png" },
+  icons: { icon: [{ url: "/brand/favicon-64.png", type: "image/png" }], apple: "/brand/apple-touch-icon.png" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

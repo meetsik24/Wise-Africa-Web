@@ -75,7 +75,7 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
       <PageHero
         title="Request a booking"
         intro="Tell us what you would like to do. You don't pay now. We check availability, confirm the final price and then send a secure payment link."
-        image="/images/legacy/tour-booking-bg.jpg"
+        image="/images/site/stone-town-dhow.webp"
         crumbs={[{ label: "Book" }]}
       />
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-8">

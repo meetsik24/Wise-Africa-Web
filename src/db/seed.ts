@@ -22,21 +22,21 @@ const readJson = (f: string) => {
   return existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null;
 };
 
-const ZNZ_IMAGES: Record<string, string[]> = {
-  "ocean-boat-tours": ["explore-tour-1", "destination-2", "carousel-2"],
-  "cultural-historical-tours": ["destination-5", "explore-tour-3", "gallery-4"],
-  "nature-wildlife-tours": ["explore-tour-4", "gallery-6", "destination-7"],
-  "beach-leisure-tours": ["destination-1", "carousel-1", "gallery-2"],
-  "adventure-activities": ["explore-tour-5", "gallery-8", "explore-tour-6"],
-  "combination-packages": ["packages-1", "packages-2", "destination-3"],
-};
-const SAFARI_IMAGES = ["packages-3", "packages-4", "destination-4", "destination-6", "destination-8", "destination-9", "explore-tour-2", "carousel-3", "gallery-1", "gallery-3", "gallery-5", "gallery-7", "gallery-9", "gallery-10", "gallery-11", "gallery-12"];
-const img = (n: string) => `/images/legacy/${n}.jpg`;
+// Generated illustrative photos (see docs/IMAGES.md); replace with real photos in Admin.
+const tourImage = (slug: string) => `/images/tours/${slug}.webp`;
+const categoryImage = (slug: string) => `/images/categories/${slug}.webp`;
 
 async function upsertCategory(kind: "safari" | "zanzibar_tour", c: { slug: string; name: string; description?: string; sort?: number }) {
   const [row] = await db
     .insert(s.categories)
-    .values({ kind, slug: c.slug, name: c.name, description: c.description ?? null, sort: c.sort ?? 0 })
+    .values({
+      kind,
+      slug: c.slug,
+      name: c.name,
+      description: c.description ?? null,
+      imageUrl: kind === "zanzibar_tour" ? categoryImage(c.slug) : null,
+      sort: c.sort ?? 0,
+    })
     .onConflictDoUpdate({ target: [s.categories.kind, s.categories.slug], set: { name: c.name } })
     .returning();
   return row;
@@ -153,10 +153,7 @@ async function main() {
         ...(t.exclusions ?? []).map((text: string, sort: number) => ({ packageId: p.id, kind: "exclusion" as const, text, sort })),
       ];
       if (items.length) await db.insert(s.packageItems).values(items);
-      const pics = ZNZ_IMAGES[t.category_slug] ?? ["destination-1"];
-      await db.insert(s.packageImages).values(
-        pics.map((n, sort) => ({ packageId: p.id, url: img(pics[(sort + i) % pics.length]), alt: t.name, sort, isPrimary: sort === 0 })),
-      );
+      await db.insert(s.packageImages).values({ packageId: p.id, url: tourImage(t.slug), alt: t.name, sort: 0, isPrimary: true });
       created++;
     }
     console.log(`✓ zanzibar tours: ${created} created (${znz.tours.length} in source)`);
@@ -229,15 +226,7 @@ async function main() {
         ...(k.exclusions ?? []).map((text: string, sort: number) => ({ packageId: p.id, kind: "exclusion" as const, text, sort })),
       ];
       if (items.length) await db.insert(s.packageItems).values(items);
-      await db.insert(s.packageImages).values(
-        [0, 1, 2].map((sort) => ({
-          packageId: p.id,
-          url: img(SAFARI_IMAGES[(i + sort * 5) % SAFARI_IMAGES.length]),
-          alt: k.name,
-          sort,
-          isPrimary: sort === 0,
-        })),
-      );
+      await db.insert(s.packageImages).values({ packageId: p.id, url: tourImage(k.slug), alt: k.name, sort: 0, isPrimary: true });
       created++;
     }
     console.log(`✓ safaris: ${created} created (${saf.packages.length} in source)`);
