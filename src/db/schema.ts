@@ -56,6 +56,7 @@ export const bookingStatusEnum = pgEnum("booking_status", [
 export const bookingSourceEnum = pgEnum("booking_source", ["website", "admin"]);
 
 export const paymentProviderEnum = pgEnum("payment_provider", [
+  "paygrid",
   "selcom",
   "cash",
   "bank",
