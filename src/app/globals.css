@@ -1,22 +1,22 @@
 @import "tailwindcss";
 
-/* WiseAfrica brand tokens, from the logo: black Africa mark + gold W (#F9B107).
-   The "navy" scale is kept as the token name for the dark/ink colour. */
+/* WiseAfrica brand tokens: Zanzibar ocean blue (#062A46, from the live site) with the logo's gold W (#F9B107)
+   and turquoise accents. */
 @theme {
-  --color-navy-950: #0b0b0c;
-  --color-navy-900: #151517;
-  --color-navy-800: #232326;
-  --color-navy-700: #34343a;
-  --color-navy-600: #4a4a52;
-  --color-navy-100: #e8e6e1;
-  --color-navy-50: #f6f5f2;
+  --color-navy-950: #031a2d;
+  --color-navy-900: #062a46;
+  --color-navy-800: #0a3b60;
+  --color-navy-700: #104e7d;
+  --color-navy-600: #17659e;
+  --color-navy-100: #d8e8f3;
+  --color-navy-50: #eef6fb;
   --color-gold-600: #d99600;
   --color-gold-500: #f9b107;
   --color-gold-400: #fbc544;
   --color-gold-100: #fef1cc;
-  --color-ocean-600: #0e7c86;
-  --color-ocean-500: #12a3ae;
-  --color-ocean-100: #d9f3f4;
+  --color-ocean-600: #087a88;
+  --color-ocean-500: #19b3c4;
+  --color-ocean-100: #d6f4f7;
   --color-sand-50: #fbf8f2;
   --color-sand-100: #f4eee2;
   --color-whatsapp: #128c45;
