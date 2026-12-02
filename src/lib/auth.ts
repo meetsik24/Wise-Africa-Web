@@ -7,7 +7,10 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users, type Role, type User } from "@/db/schema";
 import { can, type Permission } from "@/lib/permissions";
+import { AuthError } from "@/lib/errors";
 import { SESSION_COOKIE, SESSION_TTL_SECONDS, signSession, verifySession } from "@/lib/session";
+
+export { AuthError };
 
 export type CurrentUser = Pick<User, "id" | "name" | "email" | "role" | "active">;
 
@@ -67,13 +70,6 @@ export async function requirePermission(permission: Permission): Promise<Current
   const u = await requireUser();
   if (!can(u.role, permission)) redirect("/admin/forbidden");
   return u;
-}
-
-export class AuthError extends Error {
-  constructor(message = "You do not have permission to do that.") {
-    super(message);
-    this.name = "AuthError";
-  }
 }
 
 /** For server actions / route handlers: throws instead of redirecting. */

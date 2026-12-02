@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { AuthError } from "@/lib/auth";
+import { AuthError } from "@/lib/errors";
 
 /** Standard return shape for server actions used with useActionState. */
 export type ActionResult<T = unknown> =

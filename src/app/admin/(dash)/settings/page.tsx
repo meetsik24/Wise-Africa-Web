@@ -18,19 +18,18 @@ const SOCIALS = [
 ] as const;
 
 /** Presence-only check — never reveal values. */
-function selcomStatus() {
+function gatewayStatus() {
   const set = (k: string) => Boolean(process.env[k]?.trim());
-  const creds = ["SELCOM_API_KEY", "SELCOM_API_SECRET", "SELCOM_VENDOR_ID"];
+  const creds = ["PAYGRID_API_KEY", "PAYGRID_WEBHOOK_SECRET"];
   const present = creds.filter(set);
   return {
     configured: present.length === creds.length,
     partial: present.length > 0 && present.length < creds.length,
     items: [
-      ["SELCOM_BASE_URL", set("SELCOM_BASE_URL")],
-      ["SELCOM_API_KEY", set("SELCOM_API_KEY")],
-      ["SELCOM_API_SECRET", set("SELCOM_API_SECRET")],
-      ["SELCOM_VENDOR_ID", set("SELCOM_VENDOR_ID")],
-      ["SELCOM_WEBHOOK_SECRET", set("SELCOM_WEBHOOK_SECRET")],
+      ["PAYGRID_BASE_URL", set("PAYGRID_BASE_URL")],
+      ["PAYGRID_API_KEY", set("PAYGRID_API_KEY")],
+      ["PAYGRID_WEBHOOK_SECRET", set("PAYGRID_WEBHOOK_SECRET")],
+      ["CRON_SECRET", set("CRON_SECRET")],
     ] as const,
   };
 }
@@ -62,7 +61,7 @@ function Area({ name, label, value, hint }: { name: string; label: string; value
 export default async function SettingsPage() {
   await requirePermission("settings:edit");
   const s = await getSettings();
-  const selcom = selcomStatus();
+  const gateway = gatewayStatus();
 
   return (
     <>
@@ -106,18 +105,18 @@ export default async function SettingsPage() {
         </ActionForm>
 
         <aside className="space-y-4">
-          <Panel title="Selcom payments">
+          <Panel title="PayGrid payments (Briq)">
             <div className="flex items-center gap-2">
-              {selcom.configured ? (
+              {gateway.configured ? (
                 <Badge tone="green">Configured — live credentials present</Badge>
-              ) : selcom.partial ? (
+              ) : gateway.partial ? (
                 <Badge tone="red">Incomplete configuration</Badge>
               ) : (
                 <Badge tone="amber">Test mode — simulated gateway</Badge>
               )}
             </div>
             <ul className="mt-4 space-y-1.5 text-sm">
-              {selcom.items.map(([k, ok]) => (
+              {gateway.items.map(([k, ok]) => (
                 <li key={k} className="flex items-center gap-2">
                   {ok ? <CheckCircle2 className="h-4 w-4 text-emerald-600" /> : <CircleDashed className="h-4 w-4 text-slate-400" />}
                   <code className="text-xs text-slate-700">{k}</code>
@@ -127,8 +126,8 @@ export default async function SettingsPage() {
             </ul>
             <p className="mt-4 flex gap-2 text-xs text-slate-500">
               <FlaskConical className="h-4 w-4 shrink-0" />
-              Credentials are server environment variables and are never shown here. Without API key, secret and vendor ID the site uses the
-              simulated test gateway.
+              Credentials are server environment variables and are never shown here. Without a PayGrid API key the site uses the simulated test
+              gateway (never in production).
             </p>
           </Panel>
         </aside>
