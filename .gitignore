@@ -47,3 +47,6 @@ next-env.d.ts
 
 # agent worktrees
 /.claude/worktrees/
+
+# local copy of review-site admin login (never commit)
+.review-credentials
