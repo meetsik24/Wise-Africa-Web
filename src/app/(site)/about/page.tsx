@@ -1,122 +1,127 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { Check, Compass, HeartHandshake, Leaf, MapPinned, Mountain, Palmtree, Users, Building2, Landmark } from "lucide-react";
 import { PageHero } from "@/components/site/page-hero";
+import { getSettingsCached } from "@/components/site/data";
+import { whatsappLink } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "About Us",
   description:
-    "WiseAfrica Travel & Tours is a locally owned Tanzanian tour company based in Zanzibar and Arusha, arranging Zanzibar tours, wildlife safaris and tailor-made trips.",
+    "WiseAfrica Travel & Tours is a Tanzanian tour company with an office in Stone Town, Zanzibar. We run Zanzibar day tours and arrange safaris across Tanzania.",
   alternates: { canonical: "/about" },
-  openGraph: { title: "About WiseAfrica Travel & Tours", url: "/about", images: ["/images/legacy/carousel-3.jpg"] },
+  openGraph: { title: "About WiseAfrica Travel & Tours", url: "/about" },
 };
 
-const OFFER = [
-  { icon: Palmtree, label: "Zanzibar beach holidays" },
-  { icon: Compass, label: "Tanzania wildlife safaris" },
-  { icon: Mountain, label: "Kilimanjaro & Mount Meru treks" },
-  { icon: Landmark, label: "Cultural & historical tours" },
-  { icon: Building2, label: "Corporate & group travel" },
-  { icon: HeartHandshake, label: "Honeymoon & romantic getaways" },
+const ON_REQUEST = [
+  "Hotels and beach stays in Zanzibar",
+  "Airport and ferry transfers",
+  "Kilimanjaro and Mount Meru treks",
+  "Group, school and corporate trips",
+  "Honeymoon itineraries",
+  "Multi-day trips that combine a safari with the island",
 ];
 
-const WHY = [
-  { icon: MapPinned, title: "Local expertise", text: "Our team is Tanzanian. We live here, and we know the islands and the parks." },
-  { icon: Compass, title: "Tailor-made itineraries", text: "From luxury escapes to adventurous safaris, each trip is shaped around you." },
-  { icon: Leaf, title: "Responsible tourism", text: "We support local communities and favour eco-friendly travel." },
-  {
-    icon: Users,
-    title: "Travellers from around the world",
-    text: "We welcome guests from Europe, the Middle East, North America and beyond, with reliable service and fast communication.",
-  },
-];
-
-export default function AboutPage() {
+export default async function AboutPage() {
+  const s = await getSettingsCached();
+  const wa = whatsappLink(s.whatsapp, "Hello WiseAfrica, I have a question.");
   return (
     <>
       <PageHero
-        eyebrow="Who we are"
         title="About WiseAfrica Travel & Tours"
-        intro="A locally owned and operated travel company in Tanzania, with a passion for sharing East Africa."
+        intro="A Tanzanian tour company with an office in Stone Town, Zanzibar."
         crumbs={[{ label: "About" }]}
       />
 
-      <section className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-2 lg:items-center lg:px-8 lg:py-24">
-        <div>
-          <p className="font-script text-2xl text-ocean-600">Karibu</p>
-          <h2 className="mt-1 text-3xl font-bold text-navy-900 sm:text-4xl">Your gateway to Tanzania and Zanzibar</h2>
-          <div className="mt-5 space-y-4 leading-relaxed text-slate-600">
-            <p>
-              We are based in Zanzibar and Arusha, Tanzania. We specialise in tailor-made safaris, beach escapes and
-              cultural experiences — from Zanzibar&apos;s beaches and sandbanks to the Serengeti and the slopes of
-              Kilimanjaro.
-            </p>
-            <p>
-              Our aim is to create personalised experiences designed to inspire, educate and connect. We handle everything,
-              from airport transfers and accommodation to permits and private guides, so you can simply enjoy the journey.
-            </p>
-          </div>
-          <blockquote className="mt-8 border-l-4 border-gold-500 pl-5">
-            <p className="text-lg font-medium text-navy-900">
-              “To offer meaningful and memorable African travel experiences, built on trust, transparency, and local
-              knowledge — while creating sustainable opportunities for our communities.”
-            </p>
-            <footer className="mt-2 text-sm font-semibold text-slate-500">Our mission</footer>
-          </blockquote>
-        </div>
-        <div className="relative">
-          <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-navy-50 sm:aspect-[4/3] lg:aspect-[4/5]">
-            <Image src="/images/legacy/carousel-3.jpg" alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
-          </div>
-          <div className="absolute -bottom-6 left-6 rounded-2xl bg-navy-900 px-6 py-4 text-white shadow-xl">
-            <p className="text-xs tracking-wider text-navy-100 uppercase">Based in</p>
-            <p className="font-display text-xl font-bold text-gold-500">Zanzibar &amp; Arusha</p>
-          </div>
-        </div>
-      </section>
+      <section className="mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[3fr_2fr] lg:px-8">
+        <div className="max-w-2xl space-y-5 leading-relaxed text-slate-700">
+          <h2 className="text-2xl font-bold text-navy-900">What we do</h2>
+          <p>
+            We run day tours around Zanzibar: boat trips to the sandbanks and reefs, Stone Town walks, spice farms, Jozani
+            Forest and the beaches of the north and east coast. We also arrange safaris on the mainland, from a one-day
+            fly-in to Nyerere to several days in the Serengeti and Ngorongoro.
+          </p>
+          <p>
+            Every tour on this site has its price listed. Zanzibar tour prices are per person. Safari prices are starting
+            prices for two or more guests sharing, because the real cost depends on dates, group size, park fees and
+            flights. We confirm the final price with you before we ask for any payment.
+          </p>
+          <p>
+            Most tours can be done shared, with other travellers, or private, with your own vehicle and guide. Private
+            tours are quoted on request.
+          </p>
 
-      <section className="bg-sand-50 py-16 lg:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-3xl font-bold text-navy-900">Why choose us</h2>
-          <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {WHY.map((w) => (
-              <li key={w.title} className="rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-                <w.icon className="h-7 w-7 text-ocean-600" aria-hidden="true" />
-                <h3 className="mt-4 font-bold text-navy-900">{w.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-600">{w.text}</p>
-              </li>
+          <h2 className="pt-6 text-2xl font-bold text-navy-900">Also on request</h2>
+          <p>Not everything we arrange is listed here. Ask us about:</p>
+          <ul className="list-disc space-y-1 pl-5">
+            {ON_REQUEST.map((o) => (
+              <li key={o}>{o}</li>
             ))}
           </ul>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
-          <div>
-            <h2 className="text-3xl font-bold text-navy-900">What we offer</h2>
-            <p className="mt-3 text-slate-600">
-              Zanzibar day tours and Tanzania safaris are listed on this website with prices. For everything else, tell us
-              what you have in mind and we will put together a quotation.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/zanzibar-tours" className="btn btn-gold">Zanzibar Tours</Link>
-              <Link href="/safaris" className="btn btn-primary">Safaris</Link>
-              <Link href="/contact" className="btn btn-outline">Ask for a quote</Link>
-            </div>
+          <div className="flex flex-wrap gap-3 pt-4">
+            <Link href="/zanzibar-tours" className="btn btn-primary">
+              Zanzibar tours
+            </Link>
+            <Link href="/safaris" className="btn btn-outline">
+              Safaris
+            </Link>
           </div>
-          <ul className="grid gap-3 sm:grid-cols-2">
-            {OFFER.map((o) => (
-              <li key={o.label} className="flex items-center gap-3 rounded-xl border border-slate-200 p-4">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-navy-50 text-navy-800">
-                  <o.icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <span className="font-medium text-slate-800">{o.label}</span>
-                <Check className="ml-auto h-4 w-4 text-emerald-600" aria-hidden="true" />
-              </li>
-            ))}
-          </ul>
         </div>
+
+        <aside className="h-fit rounded-xl border border-slate-200 bg-sand-50 p-6">
+          <h2 className="font-bold text-navy-900">Visit or contact us</h2>
+          <dl className="mt-4 space-y-4 text-sm">
+            {s.address && (
+              <div>
+                <dt className="text-slate-500">Office</dt>
+                <dd className="font-medium text-slate-800">
+                  {s.address}
+                  {s.mapUrl && (
+                    <>
+                      {" "}
+                      <a href={s.mapUrl} target="_blank" rel="noopener noreferrer" className="text-ocean-600 underline">
+                        Map
+                      </a>
+                    </>
+                  )}
+                </dd>
+              </div>
+            )}
+            {s.whatsapp && (
+              <div>
+                <dt className="text-slate-500">Phone and WhatsApp</dt>
+                <dd className="font-medium text-slate-800">
+                  {wa ? (
+                    <a href={wa} target="_blank" rel="noopener noreferrer" className="hover:underline">
+                      {s.whatsapp}
+                    </a>
+                  ) : (
+                    s.whatsapp
+                  )}
+                </dd>
+              </div>
+            )}
+            {s.email && (
+              <div>
+                <dt className="text-slate-500">General questions</dt>
+                <dd>
+                  <a href={`mailto:${s.email}`} className="font-medium text-slate-800 hover:underline">
+                    {s.email}
+                  </a>
+                </dd>
+              </div>
+            )}
+            {s.salesEmail && (
+              <div>
+                <dt className="text-slate-500">Bookings and quotes</dt>
+                <dd>
+                  <a href={`mailto:${s.salesEmail}`} className="font-medium text-slate-800 hover:underline">
+                    {s.salesEmail}
+                  </a>
+                </dd>
+              </div>
+            )}
+          </dl>
+        </aside>
       </section>
     </>
   );

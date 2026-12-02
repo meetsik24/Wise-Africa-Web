@@ -29,7 +29,7 @@ export function PageHero({
       <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950/90 via-navy-900/70 to-navy-900/30" />
       <div className="mx-auto max-w-7xl px-4 pt-8 pb-12 sm:px-6 sm:pt-12 sm:pb-16 lg:px-8">
         {crumbs.length > 0 && <Breadcrumbs crumbs={crumbs} />}
-        {eyebrow && <p className="mt-6 font-script text-2xl text-gold-400">{eyebrow}</p>}
+        {eyebrow && <p className="mt-6 text-sm font-semibold text-gold-400">{eyebrow}</p>}
         <h1 className={`${eyebrow ? "mt-1" : "mt-6"} max-w-3xl text-3xl leading-tight font-extrabold text-balance sm:text-5xl`}>
           {title}
         </h1>

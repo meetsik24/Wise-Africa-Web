@@ -80,7 +80,9 @@ export interface SiteSettings {
   phone: string | null;
   whatsapp: string | null;
   email: string | null;
+  salesEmail: string | null;
   address: string | null;
+  mapUrl: string | null;
   officeHours: string | null;
   socials: Record<string, string | null>;
   currency: string;
@@ -96,7 +98,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   phone: null,
   whatsapp: null,
   email: null,
+  salesEmail: null,
   address: "Zanzibar, Tanzania",
+  mapUrl: null,
   officeHours: null,
   socials: {},
   currency: "USD",

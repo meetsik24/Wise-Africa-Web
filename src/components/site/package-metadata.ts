@@ -13,7 +13,7 @@ export function packageMetadata(pkg: FullPackage): Metadata {
       .join(" "),
     160,
   );
-  const title = pkg.kind === "safari" ? `${pkg.name} — Tanzania Safari` : `${pkg.name} — Zanzibar Tour`;
+  const title = pkg.kind === "safari" ? `${pkg.name} | Tanzania Safari` : `${pkg.name} | Zanzibar Tour`;
   const url = packageHref(pkg);
   return {
     title,

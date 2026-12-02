@@ -74,10 +74,14 @@ export default async function SettingsPage() {
               <Input name="tagline" label="Tagline" value={s.tagline} />
               <Input name="phone" label="Phone" value={s.phone} type="tel" />
               <Input name="whatsapp" label="WhatsApp number" value={s.whatsapp} type="tel" hint="International format, e.g. +255 7xx xxx xxx" />
-              <Input name="email" label="Email" value={s.email} type="email" />
+              <Input name="email" label="General email" value={s.email} type="email" />
+              <Input name="salesEmail" label="Sales / bookings email" value={s.salesEmail} type="email" />
               <Input name="officeHours" label="Office hours" value={s.officeHours} />
               <div className="sm:col-span-2">
-                <Input name="address" label="Address" value={s.address} />
+                <Input name="address" label="Office address" value={s.address} />
+              </div>
+              <div className="sm:col-span-2">
+                <Input name="mapUrl" label="Google Maps link" value={s.mapUrl} type="url" />
               </div>
             </div>
           </Panel>

@@ -8,7 +8,7 @@ import { groupByCategory, listCategoriesCached, listPackagesCached } from "@/com
 import { absoluteUrl } from "@/components/site/site-utils";
 
 export const metadata: Metadata = {
-  title: "Zanzibar Tours — Ocean, Culture, Nature, Beach & Adventure",
+  title: "Zanzibar Tours: Boat Trips, Stone Town, Spice Farms & Beaches",
   description:
     "All Zanzibar tours in one place: boat trips and snorkelling, Stone Town and spice tours, Jozani Forest, beaches, adventure activities and combination days. Prices in USD per person.",
   alternates: { canonical: "/zanzibar-tours" },
@@ -38,7 +38,7 @@ export default async function ZanzibarToursPage() {
       <PageHero
         eyebrow="Karibu Zanzibar"
         title="Zanzibar Tours"
-        intro="Boat trips to sandbanks and reefs, Stone Town and spice farms, forests and caves, famous beaches and adventure on land and sea — every tour with a clear price in USD per person."
+        intro="Boat trips to the sandbanks and reefs, Stone Town, spice farms, Jozani Forest, the beaches and activities on land and sea. Prices are per person in USD."
         image="/images/legacy/packages-1.jpg"
         crumbs={[{ label: "Zanzibar Tours" }]}
       >
@@ -68,7 +68,7 @@ export default async function ZanzibarToursPage() {
         <p className="mt-8 flex items-start gap-2 rounded-xl bg-sand-100 p-4 text-sm text-slate-700">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-navy-800" aria-hidden="true" />
           <span>
-            Listed prices are per person in USD for shared tours. Private tours are <strong>Price on Request</strong> — we send a
+            Listed prices are per person in USD for shared tours. Private tours are <strong>Price on Request</strong>: we send a
             separate quotation. Prices are indicative; WiseAfrica confirms your final price before payment.
           </span>
         </p>

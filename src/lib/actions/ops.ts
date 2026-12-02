@@ -591,7 +591,9 @@ const SettingsSchema = z.object({
   phone: optText(40),
   whatsapp: optText(40),
   email: optEmail,
+  salesEmail: optEmail,
   address: optText(300),
+  mapUrl: optUrl,
   officeHours: optText(200),
   currency: z
     .string()
@@ -623,7 +625,9 @@ export async function saveSettingsAction(_prev: ActionResult, fd: FormData): Pro
       phone: raw.phone,
       whatsapp: raw.whatsapp,
       email: raw.email,
+      salesEmail: raw.salesEmail,
       address: raw.address,
+      mapUrl: raw.mapUrl,
       officeHours: raw.officeHours,
       currency: raw.currency,
       bookingTerms: raw.bookingTerms,

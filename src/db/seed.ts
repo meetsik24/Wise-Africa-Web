@@ -57,14 +57,19 @@ async function main() {
       value: {
         companyName: "WiseAfrica Travel & Tours",
         tagline: brand?.tagline ?? "Zanzibar Tours & Tanzania Safaris",
-        phone: brand?.contacts?.phone ?? null,
-        whatsapp: brand?.contacts?.whatsapp ?? null,
-        email: brand?.contacts?.email ?? null,
-        address: brand?.contacts?.address ?? "Zanzibar, Tanzania",
+        // Official contacts supplied by WiseAfrica (Dec 2026)
+        phone: "+255 652 130 816",
+        whatsapp: "+255 652 130 816",
+        email: "info@wiseafricatravel.com",
+        salesEmail: "sales@wiseafricatravel.com",
+        address: "Old Custom House, Mizingani Road, Stone Town, Zanzibar",
+        mapUrl: "https://maps.app.goo.gl/triPYR93yg7nt5TB6",
         officeHours: brand?.contacts?.officeHours ?? null,
-        socials: Object.fromEntries(
-          Object.entries(brand?.socials ?? {}).filter(([k, v]) => v && k !== "whatsapp"),
-        ),
+        socials: {
+          facebook: "https://www.facebook.com/share/1Cxh3e9NzW/",
+          instagram: "https://www.instagram.com/wiseafrica_travela",
+          tiktok: "https://www.tiktok.com/@wiseafrica_travel",
+        },
         currency: "USD",
         bookingTerms:
           "All prices are indicative starting prices in USD, not a final quotation. WiseAfrica confirms your final price after checking travel dates, number of guests, accommodation, park and marine fees, flights and transport.",

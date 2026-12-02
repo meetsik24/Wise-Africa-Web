@@ -1,17 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ArrowRight,
-  BadgeCheck,
-  CreditCard,
-  Handshake,
-  Leaf,
-  MapPinned,
-  MessageSquareText,
-  Route,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, MapPin } from "lucide-react";
 import { getDisplayPrices, formatMoney } from "@/lib/pricing";
 import { whatsappLink } from "@/lib/format";
 import type { FullPackage } from "@/lib/server/catalog";
@@ -25,11 +15,11 @@ import { absoluteUrl } from "@/components/site/site-utils";
 export const metadata: Metadata = {
   title: { absolute: "WiseAfrica Travel & Tours | Zanzibar Tours & Tanzania Safaris" },
   description:
-    "Zanzibar day tours, ocean trips and Tanzania national-park safaris arranged by a locally owned team based in Zanzibar and Arusha. Shared and private options with clear USD prices.",
+    "Zanzibar day tours and Tanzania safaris from our office in Stone Town. Shared and private tours, with per-person prices in USD.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "WiseAfrica Travel & Tours — Zanzibar Tours & Tanzania Safaris",
-    description: "Zanzibar day tours, ocean trips and Tanzania safaris with clear prices. Request a booking — we confirm your final price before payment.",
+    title: "WiseAfrica Travel & Tours: Zanzibar Tours & Tanzania Safaris",
+    description: "Zanzibar day tours and Tanzania safaris. Send a request and we confirm the final price before you pay.",
     url: "/",
     type: "website",
     images: ["/images/legacy/carousel-3.jpg"],
@@ -48,38 +38,6 @@ function lowestPerPerson(pkgs: FullPackage[]): { amount: number; currency: strin
   return best;
 }
 
-const WHY = [
-  {
-    icon: MapPinned,
-    title: "Local expertise",
-    text: "A locally owned Tanzanian team based in Zanzibar and Arusha — we know the islands, the tides and the parks.",
-  },
-  {
-    icon: Route,
-    title: "Tailor-made trips",
-    text: "From a half-day sandbank trip to a multi-day safari, we shape the plan around your dates, group and budget.",
-  },
-  {
-    icon: Handshake,
-    title: "We handle the details",
-    text: "Airport transfers, accommodation, permits and private guides — arranged for you in one booking.",
-  },
-  {
-    icon: Leaf,
-    title: "Responsible tourism",
-    text: "We support local communities and favour eco-friendly ways to travel.",
-  },
-  {
-    icon: BadgeCheck,
-    title: "Clear, honest prices",
-    text: "Shared and private prices are shown separately in USD, and we confirm your final price before you pay.",
-  },
-  {
-    icon: MessageSquareText,
-    title: "Fast communication",
-    text: "Questions before or during your trip? Reach us quickly by WhatsApp or email.",
-  },
-];
 
 export default async function HomePage() {
   const [categories, tours, safaris, settings] = await Promise.all([
@@ -104,7 +62,7 @@ export default async function HomePage() {
           logo: absoluteUrl("/brand/logo.png"),
           description: "Zanzibar tours and Tanzania safaris.",
           areaServed: ["Zanzibar", "Tanzania"],
-          address: { "@type": "PostalAddress", addressLocality: "Zanzibar", addressCountry: "TZ" },
+          address: { "@type": "PostalAddress", streetAddress: "Old Custom House, Mizingani Road", addressLocality: "Stone Town, Zanzibar", postalCode: "71101", addressCountry: "TZ" },
           ...(settings.email ? { email: settings.email } : {}),
           ...(settings.phone ? { telephone: settings.phone } : {}),
           sameAs: Object.values(settings.socials ?? {}).filter(Boolean),
@@ -124,13 +82,13 @@ export default async function HomePage() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950/95 via-navy-900/70 to-navy-900/10" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-navy-950/60 to-transparent" />
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8 lg:py-36">
-          <p className="font-script text-2xl text-gold-400 sm:text-3xl">Karibu sana</p>
-          <h1 className="mt-2 max-w-3xl text-4xl leading-[1.05] font-extrabold text-balance sm:text-6xl">
-            Zanzibar tours &amp; Tanzania safaris, arranged by a local team
+          <p className="text-sm font-semibold tracking-wide text-gold-400">Stone Town, Zanzibar</p>
+          <h1 className="mt-3 max-w-3xl text-4xl leading-[1.05] font-extrabold text-balance sm:text-6xl">
+            Zanzibar day tours and Tanzania safaris
           </h1>
           <p className="mt-5 max-w-xl text-lg text-navy-100">
-            Sandbanks, reefs and spice farms by day; the Serengeti, Ngorongoro and Nyerere beyond. Choose shared or private,
-            see clear USD prices, and we confirm everything before you pay.
+            Boat trips, Stone Town walks and spice farms on the island. Safaris to Mikumi, Nyerere, Ngorongoro and the
+            Serengeti. Prices are listed up front, and we confirm the final price before you pay.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href="/zanzibar-tours" className="btn btn-gold px-6 py-3 text-base">
@@ -140,20 +98,18 @@ export default async function HomePage() {
               Tanzania Safaris
             </Link>
           </div>
-          <dl className="mt-12 grid max-w-xl grid-cols-3 gap-4 border-t border-white/15 pt-6 text-sm">
-            <div>
-              <dt className="text-navy-100">Zanzibar tours</dt>
-              <dd className="font-display text-2xl font-bold text-white">{tours.length}</dd>
-            </div>
-            <div>
-              <dt className="text-navy-100">Safaris</dt>
-              <dd className="font-display text-2xl font-bold text-white">{safaris.length}</dd>
-            </div>
-            <div>
-              <dt className="text-navy-100">Based in</dt>
-              <dd className="font-display text-lg leading-8 font-bold text-white">Zanzibar &amp; Arusha</dd>
-            </div>
-          </dl>
+          {settings.address && (
+            <p className="mt-10 flex items-center gap-2 text-sm text-navy-100">
+              <MapPin className="h-4 w-4 shrink-0 text-gold-400" aria-hidden="true" />
+              {settings.mapUrl ? (
+                <a href={settings.mapUrl} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">
+                  {settings.address}
+                </a>
+              ) : (
+                settings.address
+              )}
+            </p>
+          )}
         </div>
       </section>
 
@@ -161,9 +117,8 @@ export default async function HomePage() {
       <section aria-label="Zanzibar tour categories" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading
-            eyebrow="Explore the island"
-            title="Zanzibar tours by category"
-            description="Six ways to experience Zanzibar — pick a theme and compare tours side by side."
+            title="Zanzibar tours"
+            description={`${tours.length} tours in six groups. Prices are per person in USD.`}
           />
           <Link href="/zanzibar-tours" className="inline-flex items-center gap-1 text-sm font-semibold text-navy-800 hover:text-navy-600">
             All Zanzibar tours <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -184,7 +139,7 @@ export default async function HomePage() {
                     alt=""
                     fill
                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                    className="object-cover opacity-80 transition duration-700 group-hover:scale-105 group-hover:opacity-70"
+                    className="object-cover opacity-80 transition duration-500 group-hover:opacity-70"
                   />
                   <span className="absolute inset-0 bg-gradient-to-t from-navy-950/90 via-navy-950/30 to-transparent" />
                   <span className="relative mt-auto flex w-full items-end justify-between gap-3 p-5">
@@ -192,11 +147,8 @@ export default async function HomePage() {
                       <span className="block text-xl font-bold">{category.name}</span>
                       <span className="mt-1 block text-sm text-navy-100">
                         {packages.length} tour{packages.length === 1 ? "" : "s"}
-                        {low ? ` · from ${formatMoney(low.amount, low.currency)} pp` : ""}
+                        {low ? ` · from ${formatMoney(low.amount, low.currency)} per person` : ""}
                       </span>
-                    </span>
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-500 text-navy-900 transition group-hover:translate-x-1">
-                      <ArrowRight className="h-5 w-5" aria-hidden="true" />
                     </span>
                   </span>
                 </Link>
@@ -212,11 +164,10 @@ export default async function HomePage() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div className="max-w-2xl">
-                <p className="font-script text-2xl text-ocean-600">Popular in Zanzibar</p>
-                <h2 id="featured-tours" className="mt-1 text-3xl font-bold text-navy-900 sm:text-4xl">
-                  Featured Zanzibar tours
+                <h2 id="featured-tours" className="text-3xl font-bold text-navy-900 sm:text-4xl">
+                  Popular day tours
                 </h2>
-                <p className="mt-3 text-slate-600">Prices in USD per person for shared tours. Private tours on request.</p>
+                <p className="mt-3 text-slate-600">Shared-tour prices per person. Ask us for a private tour quote.</p>
               </div>
               <Link href="/zanzibar-tours" className="btn btn-primary self-start sm:self-auto">
                 View all tours
@@ -236,12 +187,12 @@ export default async function HomePage() {
         <section aria-labelledby="featured-safaris" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
-              <p className="font-script text-2xl text-ocean-600">Beyond the island</p>
-              <h2 id="featured-safaris" className="mt-1 text-3xl font-bold text-navy-900 sm:text-4xl">
-                Featured Tanzania safaris
+              <h2 id="featured-safaris" className="text-3xl font-bold text-navy-900 sm:text-4xl">
+                Safaris
               </h2>
               <p className="mt-3 text-slate-600">
-                Road safaris from Arusha and Dar es Salaam, or fly in straight from Zanzibar.
+                By road from Arusha or Dar es Salaam, or a short flight from Zanzibar. Prices are starting prices for two or
+                more guests sharing.
               </p>
             </div>
             <Link href="/safaris" className="btn btn-primary self-start sm:self-auto">
@@ -273,71 +224,60 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* Why WiseAfrica */}
-      <section aria-labelledby="why" className="relative overflow-hidden bg-navy-900 py-20 text-white">
-        <div className="absolute -top-24 -right-24 h-72 w-72 rounded-full bg-ocean-500/20 blur-3xl" aria-hidden="true" />
-        <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl">
-            <p className="font-script text-2xl text-gold-400">Travel wisely</p>
-            <h2 id="why" className="mt-1 text-3xl font-bold sm:text-4xl">
-              Why travel with WiseAfrica
-            </h2>
-            <p className="mt-3 text-navy-100">
-              Meaningful, memorable African travel built on trust, transparency and local knowledge.
-            </p>
-          </div>
-          <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {WHY.map((w) => (
-              <li key={w.title} className="rounded-2xl border border-white/10 bg-white/5 p-6 transition hover:bg-white/10">
-                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gold-500 text-navy-900">
-                  <w.icon className="h-5 w-5" aria-hidden="true" />
-                </span>
-                <h3 className="mt-4 text-lg font-bold">{w.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-navy-100">{w.text}</p>
-              </li>
-            ))}
-          </ul>
+      {/* About, in three facts */}
+      <section aria-labelledby="why" className="bg-navy-900 py-20 text-white">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_2fr] lg:px-8">
+          <h2 id="why" className="text-3xl font-bold sm:text-4xl">
+            Who you&apos;re booking with
+          </h2>
+          <dl className="grid gap-8 sm:grid-cols-3">
+            <div>
+              <dt className="font-semibold text-gold-400">An office in Stone Town</dt>
+              <dd className="mt-2 text-sm leading-relaxed text-navy-100">
+                We&apos;re at the Old Custom House on Mizingani Road. Drop in, or message us on WhatsApp.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-gold-400">Prices before you book</dt>
+              <dd className="mt-2 text-sm leading-relaxed text-navy-100">
+                Every tour shows its price. For safaris we confirm the total for your dates and group before asking for
+                payment.
+              </dd>
+            </div>
+            <div>
+              <dt className="font-semibold text-gold-400">Shared or private</dt>
+              <dd className="mt-2 text-sm leading-relaxed text-navy-100">
+                Join a shared tour, or ask for a private one with your own vehicle and guide.
+              </dd>
+            </div>
+          </dl>
         </div>
       </section>
 
       {/* How booking works */}
-      <section aria-label="How booking works" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <SectionHeading
-          center
-          eyebrow="Simple and secure"
-          title="How booking works"
-          description="No payment until your price is confirmed."
-        />
-        <ol className="mt-12 grid gap-6 md:grid-cols-3">
+      <section aria-labelledby="how" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+        <SectionHeading title="How booking works" description="You don't pay anything until we've confirmed your price." />
+        <ol className="mt-10 grid gap-8 md:grid-cols-3">
           {[
             {
-              icon: MessageSquareText,
               title: "Send a request",
-              text: "Choose a tour or safari, shared or private, your date and group size. You get a booking reference straight away.",
+              text: "Pick a tour or safari, shared or private, a date and your group size. You get a booking reference straight away.",
             },
             {
-              icon: ShieldCheck,
-              title: "We confirm your final price",
-              text: "Our team checks availability, fees and transport, then confirms the final price by email or WhatsApp.",
+              title: "We confirm the price",
+              text: "We check availability, park and marine fees and transport, then send you the final price by email or WhatsApp.",
             },
             {
-              icon: CreditCard,
-              title: "Pay securely",
-              text: `Pay through a secure online payment link (card or mobile money). A ${settings.depositPercent}% deposit secures your booking.`,
+              title: "Pay online",
+              text: `Pay by card or mobile money through a secure link. A ${settings.depositPercent}% deposit holds your booking.`,
             },
           ].map((s, i) => (
-            <li key={s.title} className="relative rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <span className="absolute top-5 right-6 font-display text-5xl font-extrabold text-navy-50" aria-hidden="true">
-                {i + 1}
-              </span>
-              <span className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-ocean-100 text-ocean-600">
-                <s.icon className="h-6 w-6" aria-hidden="true" />
-              </span>
-              <h3 className="relative mt-4 text-lg font-bold text-navy-900">
-                <span className="sr-only">Step {i + 1}: </span>
+            <li key={s.title} className="border-t-2 border-navy-900 pt-5">
+              <h3 className="text-lg font-bold text-navy-900">
+                <span className="mr-2 text-ocean-600">{i + 1}.</span>
                 {s.title}
               </h3>
-              <p className="relative mt-2 text-sm leading-relaxed text-slate-600">{s.text}</p>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600">{s.text}</p>
             </li>
           ))}
         </ol>
@@ -345,27 +285,22 @@ export default async function HomePage() {
 
       {/* CTA band */}
       <section aria-labelledby="cta" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-ocean-600 via-navy-800 to-navy-900 px-6 py-12 text-white sm:px-12 sm:py-16">
-          <Image src="/images/legacy/packages-1.jpg" alt="" fill sizes="(min-width: 1280px) 1216px, 100vw" className="-z-10 object-cover opacity-20 mix-blend-overlay" />
-          <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-            <div className="max-w-2xl">
-              <h2 id="cta" className="text-3xl font-bold sm:text-4xl">
-                Not sure which trip to choose?
-              </h2>
-              <p className="mt-3 text-lg text-navy-100">
-                Tell us your dates, group and interests — we&apos;ll suggest the right tours or a safari that fits.
-              </p>
-            </div>
-            <div className="flex flex-col gap-3 sm:flex-row">
-              {wa && (
-                <a href={wa} target="_blank" rel="noopener noreferrer" className="btn bg-whatsapp px-6 py-3 text-base text-white hover:brightness-110">
-                  <WhatsAppIcon className="h-5 w-5" /> Chat on WhatsApp
-                </a>
-              )}
-              <Link href="/book" className="btn btn-gold px-6 py-3 text-base">
-                Request a booking
-              </Link>
-            </div>
+        <div className="flex flex-col gap-8 rounded-2xl bg-sand-100 px-6 py-10 sm:px-10 lg:flex-row lg:items-center lg:justify-between">
+          <div className="max-w-2xl">
+            <h2 id="cta" className="text-2xl font-bold text-navy-900 sm:text-3xl">
+              Not sure which trip to choose?
+            </h2>
+            <p className="mt-2 text-slate-600">Send us your dates, group size and what you&apos;d like to see, and we&apos;ll suggest a plan.</p>
+          </div>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            {wa && (
+              <a href={wa} target="_blank" rel="noopener noreferrer" className="btn bg-whatsapp px-6 py-3 text-base text-white hover:brightness-110">
+                <WhatsAppIcon className="h-5 w-5" /> WhatsApp us
+              </a>
+            )}
+            <Link href="/book" className="btn btn-primary px-6 py-3 text-base">
+              Request a booking
+            </Link>
           </div>
         </div>
       </section>

@@ -1,4 +1,4 @@
-import { getDisplayPrices, type PriceDisplay as PriceDisplayData, type PriceOptionLike } from "@/lib/pricing";
+import { formatMoney, getDisplayPrices, type PriceDisplay as PriceDisplayData, type PriceOptionLike } from "@/lib/pricing";
 
 type PackageKind = "safari" | "zanzibar_tour";
 
@@ -35,24 +35,24 @@ export function PriceDisplay({
 
   if (compact) {
     const main = shared && !shared.priceOnRequest ? shared : priv && !priv.priceOnRequest ? priv : null;
-    const secondary = main?.bookingType === "shared" ? privateDisplay : null;
+    // Cards show one price only; the private option is explained on the detail page.
+    const fromPrice = main?.priceText.startsWith("From ");
+    const perGroup = main?.basisText === "price for the group";
+    const meta = [main?.bookingType === "private" ? "private" : null, perGroup ? "per group" : "per person", main?.guestsText?.toLowerCase()]
+      .filter(Boolean)
+      .join(" · ");
     return (
       <div className="min-w-0 leading-tight">
-        {main ? (
+        {main && main.amount !== null ? (
           <>
-            {main.bookingType === "private" && (
-              <div className="text-[11px] font-semibold tracking-wide text-ocean-600 uppercase">{main.heading}</div>
-            )}
-            <div className="text-lg font-bold whitespace-nowrap text-navy-900">{main.priceText}</div>
+            <div className="whitespace-nowrap text-navy-900">
+              {fromPrice && <span className="mr-1 text-xs text-slate-500">from</span>}
+              <span className="text-lg font-bold">{formatMoney(main.amount, main.currency)}</span>
+            </div>
+            <div className="text-xs text-slate-500">{meta}</div>
           </>
         ) : (
-          <div className="text-lg font-bold text-navy-900">Price on Request</div>
-        )}
-        {main?.guestsText && <div className="text-xs text-slate-500">{main.guestsText}</div>}
-        {secondary && (
-          <div className="mt-0.5 text-xs text-slate-500">
-            {secondary.heading}: {secondary.priceText}
-          </div>
+          <div className="text-base font-bold text-navy-900">Price on request</div>
         )}
       </div>
     );
@@ -106,12 +106,12 @@ function PriceBox({
       {d.priceOnRequest ? (
         <p className="mt-1 text-sm text-slate-500">
           {isPrivate
-            ? `Your own ${kind === "safari" ? "vehicle and guide" : "guide and transport"} — we send you a private quotation for your group.`
+            ? `Your own ${kind === "safari" ? "vehicle and guide" : "guide and transport"}. We send you a private quotation for your group.`
             : "We send you a quotation for your dates and group."}
         </p>
       ) : (
         isPrivate &&
-        d.basisText && <p className="mt-1 text-sm text-slate-500">Private booking — {d.basisText}.</p>
+        d.basisText && <p className="mt-1 text-sm text-slate-500">Private booking, {d.basisText}.</p>
       )}
     </div>
   );

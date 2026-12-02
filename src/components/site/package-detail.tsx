@@ -58,7 +58,7 @@ export function PackageDetail({
         pkg.transportIncluded === true ? "Included" : pkg.transportIncluded === false ? "Not included" : null,
       ]
         .filter(Boolean)
-        .join(" — "),
+        .join(". "),
     });
   if (pkg.accommodation) facts.push({ icon: Hotel, label: "Accommodation", value: pkg.accommodation });
   if (pkg.bestTime) facts.push({ icon: Sun, label: "Best time to go", value: pkg.bestTime });
@@ -226,7 +226,7 @@ export function PackageDetail({
               </div>
               <p className="mt-4 flex gap-2 rounded-lg bg-gold-100/70 p-3 text-sm text-navy-900">
                 <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Indicative starting price — WiseAfrica confirms your final price before payment.</span>
+                <span>Starting price. We confirm your final price before you pay.</span>
               </p>
               {unavailable ? (
                 <div className="mt-4">
@@ -234,9 +234,9 @@ export function PackageDetail({
                     Booking unavailable
                   </button>
                   <p className="mt-2 text-center text-sm text-slate-600">
-                    Currently unavailable —{" "}
+                    Currently unavailable.{" "}
                     <Link href="/contact" className="font-semibold text-navy-800 underline underline-offset-2">
-                      contact us
+                      Contact us
                     </Link>{" "}
                     for alternatives.
                   </p>
@@ -262,7 +262,7 @@ export function PackageDetail({
               <ul className="mt-5 space-y-2 border-t border-slate-100 pt-4 text-xs text-slate-500">
                 <li className="flex gap-2">
                   <CalendarRange className="h-4 w-4 shrink-0 text-ocean-600" aria-hidden="true" />
-                  Send a request — no payment needed now.
+                  Send a request. No payment needed now.
                 </li>
                 <li className="flex gap-2">
                   <Check className="h-4 w-4 shrink-0 text-ocean-600" aria-hidden="true" />

@@ -312,7 +312,7 @@ export function BookingForm({
                   : `${formatMoney(option.priceAmount, option.currency)} × ${Math.max(guests, option.minimumGuests)} guest${Math.max(guests, option.minimumGuests) === 1 ? "" : "s"}${
                       guests < option.minimumGuests ? ` (minimum ${option.minimumGuests})` : ""
                     }.`}{" "}
-                This is an estimate only — children&apos;s rates, park and marine fees are confirmed by our team.
+                This is an estimate only. Children&apos;s rates, park and marine fees are confirmed by our team.
               </p>
             )}
             <p className="mt-1 text-slate-700">

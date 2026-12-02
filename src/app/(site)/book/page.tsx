@@ -13,7 +13,7 @@ import { firstParam } from "@/components/site/site-utils";
 export const metadata: Metadata = {
   title: "Request a Booking",
   description:
-    "Send a booking request for a Zanzibar tour or Tanzania safari. No payment now — WiseAfrica confirms availability and your final price first.",
+    "Send a booking request for a Zanzibar tour or Tanzania safari. No payment now: WiseAfrica confirms availability and your final price first.",
   alternates: { canonical: "/book" },
 };
 
@@ -74,7 +74,7 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
     <>
       <PageHero
         title="Request a booking"
-        intro="Tell us what you would like to do. There is no payment now — we check availability, confirm your final price and then send a secure payment link."
+        intro="Tell us what you would like to do. You don't pay now. We check availability, confirm the final price and then send a secure payment link."
         image="/images/legacy/tour-booking-bg.jpg"
         crumbs={[{ label: "Book" }]}
       />
@@ -129,7 +129,7 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
               <li className="flex gap-3">
                 <CreditCard className="h-5 w-5 shrink-0 text-gold-500" aria-hidden="true" />
                 <span>
-                  <strong className="text-white">3. Pay securely</strong> by card or mobile money — a {settings.depositPercent}%
+                  <strong className="text-white">3. Pay securely</strong> by card or mobile money. A {settings.depositPercent}%
                   deposit secures your booking.
                 </span>
               </li>
@@ -150,7 +150,7 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
               </span>
               <span className="text-sm">
                 <strong className="block text-navy-900">Prefer to chat?</strong>
-                <span className="text-slate-600">Message us on WhatsApp — handy for same-day tours.</span>
+                <span className="text-slate-600">Message us on WhatsApp, which is quickest for same-day tours.</span>
               </span>
             </a>
           )}

@@ -58,7 +58,7 @@ export function StatusPoller({
     return (
       <div className="mt-2">
         <CheckCircle2 className="h-10 w-10 text-emerald-600" />
-        <h1 className="mt-3 font-display text-2xl font-bold text-navy-900">Payment confirmed — thank you!</h1>
+        <h1 className="mt-3 font-display text-2xl font-bold text-navy-900">Payment confirmed. Thank you!</h1>
         <p className="mt-2 text-slate-600">
           We received {amountLabel}. Our team will be in touch with your booking confirmation and trip details.
         </p>
@@ -97,11 +97,11 @@ export function StatusPoller({
       <p className="mt-2 text-slate-600">
         {mobile
           ? `Approve the ${amountLabel} request on your phone by entering your mobile money PIN. This page updates automatically.`
-          : "We're confirming your payment directly with PayGrid. This usually takes a few seconds — please keep this page open."}
+          : "We're confirming your payment directly with PayGrid. This usually takes a few seconds, so please keep this page open."}
       </p>
       {gaveUp && (
         <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-          We haven&apos;t received a confirmation yet. If you completed the payment, there&apos;s nothing more to do — we&apos;ll confirm by email or WhatsApp once it
+          We haven&apos;t received a confirmation yet. If you completed the payment, there&apos;s nothing more to do. We&apos;ll confirm by email or WhatsApp once it
           arrives. <Link className="font-semibold underline" href={`/pay/${token}`}>Back to the payment page</Link>
         </p>
       )}

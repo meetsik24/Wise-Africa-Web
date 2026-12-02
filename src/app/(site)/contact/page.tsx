@@ -5,6 +5,7 @@ import { PageHero } from "@/components/site/page-hero";
 import { ContactForm } from "@/components/site/contact-form";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { getSettingsCached } from "@/components/site/data";
+import { socialLabel } from "@/components/site/site-utils";
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -20,9 +21,8 @@ export default async function ContactPage() {
   return (
     <>
       <PageHero
-        eyebrow="Get in touch"
         title="Contact us"
-        intro="Questions about a tour, a safari or a private trip? Send us a message — we reply by email or WhatsApp."
+        intro="Questions about a tour, a safari or a private trip? Send us a message and we'll reply by email or WhatsApp."
         crumbs={[{ label: "Contact" }]}
       />
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:px-8">
@@ -45,18 +45,28 @@ export default async function ContactPage() {
           )}
           <ul className="divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
             {s.email && (
-              <ContactRow icon={Mail} label="Email">
+              <ContactRow icon={Mail} label="General questions">
                 <a href={`mailto:${s.email}`} className="break-all text-navy-800 hover:underline">{s.email}</a>
               </ContactRow>
             )}
-            {s.phone && (
+            {s.salesEmail && (
+              <ContactRow icon={Mail} label="Bookings and quotes">
+                <a href={`mailto:${s.salesEmail}`} className="break-all text-navy-800 hover:underline">{s.salesEmail}</a>
+              </ContactRow>
+            )}
+            {s.phone && s.phone !== s.whatsapp && (
               <ContactRow icon={Phone} label="Phone">
                 <a href={`tel:${s.phone.replace(/\s/g, "")}`} className="text-navy-800 hover:underline">{s.phone}</a>
               </ContactRow>
             )}
             {s.address && (
-              <ContactRow icon={MapPin} label="Location">
+              <ContactRow icon={MapPin} label="Office">
                 {s.address}
+                {s.mapUrl && (
+                  <a href={s.mapUrl} target="_blank" rel="noopener noreferrer" className="mt-1 block font-semibold text-ocean-600 hover:underline">
+                    Open in Google Maps
+                  </a>
+                )}
               </ContactRow>
             )}
             {s.officeHours && (
@@ -65,7 +75,7 @@ export default async function ContactPage() {
               </ContactRow>
             )}
             {socials.map(([k, v]) => (
-              <ContactRow key={k} icon={AtSign} label={k.charAt(0).toUpperCase() + k.slice(1)}>
+              <ContactRow key={k} icon={AtSign} label={socialLabel(k)}>
                 <a href={v} target="_blank" rel="noopener noreferrer" className="break-all text-navy-800 hover:underline">
                   {v.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
                 </a>

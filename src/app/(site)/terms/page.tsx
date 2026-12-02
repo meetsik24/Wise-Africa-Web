@@ -18,7 +18,7 @@ export default async function TermsPage() {
       body: s.bookingTerms,
       extra: [
         "Sending a booking request through this website is not a confirmed booking and no payment is taken at that point.",
-        "Shared and private tours are priced separately. Private tours and safaris may be Price on Request — we send a quotation for your group.",
+        "Shared and private tours are priced separately. Private tours and safaris may be Price on Request, in which case we send a quotation for your group.",
         "Group discounts, where offered, are applied to your quotation and do not change the listed prices.",
       ],
     },

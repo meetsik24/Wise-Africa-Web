@@ -72,9 +72,11 @@ quote); About, Contact, Terms; `/pay/<token>` secure payment page; sitemap, robo
 - **Prices to double-check with suppliers**: Scuba Diving $110 and Parasailing $82.50 look low vs market;
   Katavi $900 looks low; Kilimanjaro $610–750 is far above day-hike rates. All seeded prices are the brief's
   indicative starting prices and can be edited in Admin.
-- **Content**: real Zanzibar/Tanzania photos (current images are template stock), confirm the company name
-  ("WiseAfrica Travel & Tours" vs the live site's "Wise Travel Africa"), contact phone/WhatsApp (live site uses
-  +1 888 359 1510), and the cancellation policy text (Admin → Settings).
+- **Photos**: replace the template stock images (they show places outside Tanzania) with real Zanzibar and
+  Tanzania photos — Admin → Tours & Packages → Images, and the hero/category images in `public/images/`.
+- **Cancellation policy** text in Admin → Settings (carried over from the old site, effective 5 May 2024).
+- Contacts are set: WhatsApp/phone +255 652 130 816, info@ and sales@wiseafricatravel.com, office at the Old
+  Custom House, Mizingani Road, Stone Town; Facebook, Instagram and TikTok (editable in Admin → Settings).
 - Fees/inclusions flagged "to be confirmed" in tour content (marine/conservation/entrance fees) before
   advertising any tour as all-inclusive.
 

@@ -9,7 +9,7 @@ export async function generateMetadata({ params }: PageProps<"/safaris/category/
   const { slug } = await params;
   const cat = (await listCategoriesCached("safari")).find((c) => c.slug === slug);
   if (!cat) return { title: "Category not found" };
-  const title = `${cat.name} — Tanzania Safaris`;
+  const title = `${cat.name}: Tanzania Safaris`;
   return {
     title,
     description: cat.description ?? `${cat.name} in Tanzania with WiseAfrica Travel & Tours.`,

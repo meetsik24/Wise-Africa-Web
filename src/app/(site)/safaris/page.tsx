@@ -10,7 +10,7 @@ export async function generateMetadata({ searchParams }: PageProps<"/safaris">):
   const categorySlug = firstParam(sp.category);
   const categories = await listCategoriesCached("safari");
   const cat = categories.find((c) => c.slug === categorySlug);
-  const title = cat ? `${cat.name} — Tanzania Safaris` : "Tanzania Safaris — Serengeti, Ngorongoro, Nyerere & more";
+  const title = cat ? `${cat.name}: Tanzania Safaris` : "Tanzania Safaris: Serengeti, Ngorongoro, Nyerere and more";
   return {
     title,
     description:
@@ -41,7 +41,7 @@ export default async function SafarisPage({ searchParams }: PageProps<"/safaris"
       <PageHero
         eyebrow="Tanzania wildlife"
         title="Tanzania Safaris"
-        intro="From a day in Tarangire to fly-in chimpanzee treks in the far west — safaris starting from Arusha, Dar es Salaam or straight from Zanzibar. Shared and private options, shown separately."
+        intro="From a day in Tarangire to fly-in chimpanzee treks in the far west. Safaris start from Arusha, Dar es Salaam or Zanzibar, shared or private."
         image="/images/legacy/carousel-3.jpg"
         crumbs={[{ label: "Safaris" }]}
       />

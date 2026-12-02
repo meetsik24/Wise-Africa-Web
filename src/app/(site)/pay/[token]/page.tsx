@@ -54,7 +54,7 @@ export default async function PayPage({ params }: PageProps<"/pay/[token]">) {
       <div className="card p-6 sm:p-8">
         <div className="flex items-center gap-3">
           {done ? <CheckCircle2 className="h-8 w-8 text-emerald-600" /> : <XCircle className="h-8 w-8 text-slate-400" />}
-          <h1 className="font-display text-2xl font-bold text-navy-900">{done ? "Payment received — thank you!" : "This payment link is no longer active"}</h1>
+          <h1 className="font-display text-2xl font-bold text-navy-900">{done ? "Payment received. Thank you!" : "This payment link is no longer active"}</h1>
         </div>
         <p className="mt-3 text-slate-600">
           {done
@@ -89,7 +89,7 @@ export default async function PayPage({ params }: PageProps<"/pay/[token]">) {
 
       {(status === "failed" || status === "cancelled" || status === "expired") && (
         <div role="alert" className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          {status === "failed" ? "Your last payment attempt was declined." : status === "expired" ? "Your last checkout timed out." : "Your last payment attempt was cancelled."} You can try again below — you have not been charged for it.
+          {status === "failed" ? "Your last payment attempt was declined." : status === "expired" ? "Your last checkout timed out." : "Your last payment attempt was cancelled."} You can try again below. You have not been charged for it.
         </div>
       )}
       {status === "pending" && last && (
@@ -107,7 +107,7 @@ export default async function PayPage({ params }: PageProps<"/pay/[token]">) {
           <Lock className="h-4 w-4 text-emerald-600" /> Pay securely with PayGrid
         </h2>
         <p className="mt-1 text-sm text-slate-500">
-          Card details are entered on PayGrid&apos;s secure page — WiseAfrica never sees or stores them.
+          You enter card details on PayGrid&apos;s secure page. WiseAfrica never sees or stores them.
         </p>
         <CheckoutForm
           token={token}

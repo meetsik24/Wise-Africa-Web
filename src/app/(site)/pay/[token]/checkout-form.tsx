@@ -139,7 +139,7 @@ export function CheckoutForm({
 
       <PayButton label={`Pay ${amountLabel} securely`} />
       <p className="text-center text-xs text-slate-500">
-        {method === "card" ? "You'll be redirected to PayGrid's secure card page." : "Keep this page open — we'll confirm automatically."}
+        {method === "card" ? "You'll be redirected to PayGrid's secure card page." : "Keep this page open. We'll confirm automatically."}
       </p>
     </form>
   );

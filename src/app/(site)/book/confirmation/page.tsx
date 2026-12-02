@@ -57,7 +57,7 @@ export default async function ConfirmationPage({ searchParams }: PageProps<"/boo
           <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-700">
             <CheckCircle2 className="h-8 w-8" aria-hidden="true" />
           </div>
-          <h1 className="mt-5 text-3xl font-extrabold text-navy-900 sm:text-4xl">Thank you — we have your request</h1>
+          <h1 className="mt-5 text-3xl font-extrabold text-navy-900 sm:text-4xl">Thanks, we have your request</h1>
           <p className="mt-3 text-slate-600">
             Your booking request has been sent to the WiseAfrica team. This is not yet a confirmed booking and no payment
             has been taken.
@@ -114,7 +114,7 @@ export default async function ConfirmationPage({ searchParams }: PageProps<"/boo
               <Mail className="mt-0.5 h-5 w-5 shrink-0 text-ocean-600" aria-hidden="true" />
               <p className="text-slate-700">
                 <strong className="text-navy-900">We check availability and confirm your final price</strong> by email or
-                WhatsApp — taking into account dates, guests, park or marine fees and transport.
+                WhatsApp, taking into account dates, guests, park or marine fees and transport.
               </p>
             </li>
             <li className="flex gap-3">
