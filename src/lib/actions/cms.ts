@@ -1,8 +1,9 @@
 "use server";
 
-import { and, count, eq, ne } from "drizzle-orm";
+import { and, count, eq, like, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { z } from "zod";
 import { db } from "@/db";
 import { bookings, contentPages, redirects, services } from "@/db/schema";
 import { assertPermission } from "@/lib/auth";
@@ -12,8 +13,9 @@ import { audit, diffObjects, getSettings, saveSettings } from "@/lib/server/comm
 import { getContentPageById, getServiceById, recordAutoRedirect } from "@/lib/server/cms";
 import { deleteImage, uploadImage } from "@/lib/server/storage";
 import { slugify } from "@/lib/format";
-import { formObject, idSchema } from "@/components/admin/catalog/schemas";
+import { copyName, copySlugBase, formObject, idSchema, uniqueSlug } from "@/components/admin/catalog/schemas";
 import {
+  CONTENT_STATUSES,
   CORE_SITE_PAGES,
   RESERVED_LANDING_SLUGS,
   contentPageSchema,
@@ -154,6 +156,9 @@ export async function saveContentPageAction(_prev: ActionResult<{ id: number }>,
   const result = await runAction<{ id: number }>(async () => {
     const user = await assertPermission("content:edit");
     const d = contentPageSchema.parse(formObject(fd));
+    const intent = z.enum(["draft", "save", "publish"]).catch("save").parse(fd.get("intent"));
+    if (intent === "draft") d.status = "draft";
+    if (intent === "publish") d.status = "published";
     const slug = d.slug || slugify(d.title);
     if (!slug) return fail("Enter a title with letters or numbers.", { slug: ["Slug is required."] });
 
@@ -260,6 +265,86 @@ export async function deleteContentPageAction(_prev: ActionResult, fd: FormData)
   });
   if (deleted && redirectTo.startsWith("/admin/content") && !redirectTo.startsWith("//")) redirect(redirectTo);
   return res;
+}
+
+export async function setContentStatusAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  return runAction(async () => {
+    const user = await assertPermission("content:edit");
+    const v = z.object({ id: z.coerce.number().int().positive(), status: z.enum(CONTENT_STATUSES) }).parse(formObject(fd));
+    if (v.status === "published" && !can(user.role, "content:publish")) {
+      return fail("Your role does not have permission to publish content.");
+    }
+    const page = await getContentPageById(v.id);
+    if (!page) return fail("Content page not found.");
+    if (page.status === v.status) return { ok: true, message: "No change." };
+    await db
+      .update(contentPages)
+      .set({ status: v.status, ...(v.status === "published" && !page.publishedAt ? { publishedAt: new Date() } : {}) })
+      .where(eq(contentPages.id, v.id));
+    await audit(user.id, "content.status", "content_page", v.id, { title: page.title, status: [page.status, v.status] });
+    revalidateContent(page.kind, [page.slug]);
+    revalidatePath(`/admin/content/${v.id}`);
+    return { ok: true, message: `"${page.title}" is now ${v.status}.` };
+  });
+}
+
+export async function duplicateContentPageAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  let newId: number | null = null;
+  const res = await runAction(async () => {
+    const user = await assertPermission("content:edit");
+    const { id } = idSchema.parse(formObject(fd));
+    const src = await getContentPageById(id);
+    if (!src) return fail("Content page not found.");
+    if (src.kind === "site_page") return fail("Core website pages cannot be duplicated.");
+
+    const base = copySlugBase(src.slug);
+    const taken = await db
+      .select({ slug: contentPages.slug })
+      .from(contentPages)
+      .where(and(eq(contentPages.kind, src.kind), like(contentPages.slug, `${base}%`)));
+    const slug = uniqueSlug(base, taken.map((t) => t.slug));
+    const title = copyName(src.title);
+
+    const [ins] = await db
+      .insert(contentPages)
+      .values({
+        kind: src.kind,
+        slug,
+        title,
+        heading: src.heading,
+        excerpt: src.excerpt,
+        body: src.body,
+        heroImageUrl: src.heroImageUrl,
+        heroImageAlt: src.heroImageAlt,
+        metaTitle: src.metaTitle,
+        metaDescription: src.metaDescription,
+        ogImageUrl: src.ogImageUrl,
+        authorName: src.authorName,
+        destinationMatch: src.destinationMatch,
+        status: "draft",
+        publishedAt: null,
+        sort: src.sort,
+      })
+      .returning({ id: contentPages.id });
+    newId = ins.id;
+    await audit(user.id, "content.duplicate", "content_page", ins.id, { from: src.id, title, slug });
+    revalidateContent(src.kind);
+    return { ok: true, message: `Duplicated "${src.title}" as a draft.` };
+  });
+  if (res.ok && newId) redirect(`/admin/content/${newId}?created=1`);
+  return res;
+}
+
+/** Upload an inline body image for blog posts, destination pages, or landing pages. */
+export async function uploadContentImageAction(fd: FormData): Promise<ActionResult<{ url: string; alt: string }>> {
+  return runAction<{ url: string; alt: string }>(async () => {
+    await assertPermission("content:edit");
+    const file = fd.get("file");
+    if (!(file instanceof File) || file.size === 0) return fail("Choose an image to upload.");
+    const alt = z.string().trim().max(255).catch("").parse(fd.get("alt") ?? "");
+    const url = await uploadImage(file, "content");
+    return { ok: true, message: "Image uploaded and inserted.", data: { url, alt: alt || file.name.replace(/\.[^.]+$/, "") } };
+  });
 }
 
 // ======================================================================

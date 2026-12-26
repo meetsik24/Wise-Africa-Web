@@ -2,12 +2,24 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useActionState, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { useActionState, useRef, useState } from "react";
+import {
+  Bold,
+  Eye,
+  Heading2,
+  Heading3,
+  ImagePlus,
+  Italic,
+  List,
+  ListOrdered,
+  Pencil,
+  Quote,
+  Trash2,
+} from "lucide-react";
 import type { ContentKind, ContentPage } from "@/db/schema";
 import type { ActionResult } from "@/lib/action-result";
 import type { InternalLinkTarget } from "@/lib/server/cms";
-import { deleteContentPageAction, saveContentPageAction } from "@/lib/actions/cms";
+import { deleteContentPageAction, saveContentPageAction, uploadContentImageAction } from "@/lib/actions/cms";
 import {
   CONTENT_KINDS,
   CONTENT_KIND_LABEL,
@@ -16,11 +28,13 @@ import {
   CORE_SITE_PAGES,
   contentPublicPath,
 } from "@/lib/cms";
+import { stripMarkdown } from "@/lib/markdown";
 import { slugify } from "@/lib/format";
 import { FormMessage } from "@/components/admin/forms";
 import { ActionDialog, useResultEffect } from "@/components/admin/catalog/action-dialog";
 import { toast } from "@/components/admin/catalog/toast";
 import { InternalLinkHelper } from "@/components/admin/internal-link-helper";
+import { RichText } from "@/components/site/rich-text";
 
 const initialSave: ActionResult<{ id: number }> = { ok: true };
 
@@ -52,13 +66,71 @@ export function ContentEditor({
   const [slug, setSlug] = useState(page?.slug ?? defaultSlug);
   const [slugTouched, setSlugTouched] = useState(Boolean(page || defaultSlug));
   const [body, setBody] = useState(page?.body ?? "");
+  const [tab, setTab] = useState<"write" | "preview">("write");
   const [metaTitle, setMetaTitle] = useState(page?.metaTitle ?? "");
   const [metaDescription, setMetaDescription] = useState(page?.metaDescription ?? "");
+  const [status, setStatus] = useState<ContentPage["status"]>(
+    page?.status ?? (kind === "site_page" && canPublish ? "published" : "draft"),
+  );
+  const [showImgUpload, setShowImgUpload] = useState(false);
+  const [inlineAlt, setInlineAlt] = useState("");
+  const [uploadingImg, setUploadingImg] = useState(false);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const inlineFileRef = useRef<HTMLInputElement>(null);
 
   const fe = state.ok ? undefined : state.fieldErrors;
   const err = (k: string) => fe?.[k]?.[0];
 
   const prefix = kind === "blog" ? "/blog/" : kind === "destination" ? "/destinations/" : kind === "landing" ? "/" : "";
+
+  const words = stripMarkdown(body).split(/\s+/).filter(Boolean).length;
+  const readMins = Math.max(1, Math.round(words / 200));
+
+  function insertAtCursor(before: string, after = "", placeholder = "") {
+    const el = textareaRef.current;
+    if (!el) {
+      setBody((cur) => `${cur}${cur ? "\n\n" : ""}${before}${placeholder}${after}`);
+      return;
+    }
+    const start = el.selectionStart ?? body.length;
+    const end = el.selectionEnd ?? body.length;
+    const selected = body.slice(start, end) || placeholder;
+    const next = body.slice(0, start) + before + selected + after + body.slice(end);
+    setBody(next);
+    requestAnimationFrame(() => {
+      el.focus();
+      const cursor = start + before.length + selected.length;
+      el.setSelectionRange(cursor, cursor);
+    });
+  }
+
+  async function handleInlineImageUpload() {
+    const file = inlineFileRef.current?.files?.[0];
+    if (!file) {
+      toast("Choose an image file first.", "error");
+      return;
+    }
+    setUploadingImg(true);
+    try {
+      const fd = new FormData();
+      fd.set("file", file);
+      fd.set("alt", inlineAlt.trim());
+      const res = await uploadContentImageAction(fd);
+      if (!res.ok) {
+        toast(res.error, "error");
+        return;
+      }
+      if (res.data) {
+        insertAtCursor(`\n\n![${res.data.alt}](${res.data.url})\n\n`);
+        setInlineAlt("");
+        if (inlineFileRef.current) inlineFileRef.current.value = "";
+        setShowImgUpload(false);
+        toast("Image uploaded and inserted into content.");
+      }
+    } finally {
+      setUploadingImg(false);
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -220,21 +292,124 @@ export function ContentEditor({
               </div>
 
               <div className="sm:col-span-2 space-y-2">
-                <label className="label" htmlFor="cp-body">
-                  {kind === "site_page" ? "Additional editable content section (Markdown & internal links)" : "Main body content (Markdown & internal links)"}
-                </label>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <label className="label mb-0" htmlFor="cp-body">
+                    {kind === "site_page" ? "Additional editable content section" : "Article / page body"}
+                  </label>
+                  <div className="flex items-center gap-3">
+                    <span className="text-xs text-slate-400">
+                      {words} word{words === 1 ? "" : "s"} · ~{readMins} min read
+                    </span>
+                    <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
+                      <button
+                        type="button"
+                        onClick={() => setTab("write")}
+                        className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-medium ${tab === "write" ? "bg-white text-navy-900 shadow-xs" : "text-slate-600"}`}
+                      >
+                        <Pencil className="h-3 w-3" /> Write
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setTab("preview")}
+                        className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-medium ${tab === "preview" ? "bg-white text-navy-900 shadow-xs" : "text-slate-600"}`}
+                      >
+                        <Eye className="h-3 w-3" /> Preview
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Formatting toolbar */}
+                {tab === "write" && (
+                  <div className="flex flex-wrap items-center gap-1 rounded-t-lg border border-b-0 border-slate-300 bg-slate-50 px-2 py-1.5">
+                    <ToolBtn label="Heading 2" onClick={() => insertAtCursor("\n## ", "\n", "Section heading")}>
+                      <Heading2 className="h-4 w-4" />
+                    </ToolBtn>
+                    <ToolBtn label="Heading 3" onClick={() => insertAtCursor("\n### ", "\n", "Subheading")}>
+                      <Heading3 className="h-4 w-4" />
+                    </ToolBtn>
+                    <span className="mx-1 h-4 w-px bg-slate-200" />
+                    <ToolBtn label="Bold" onClick={() => insertAtCursor("**", "**", "bold text")}>
+                      <Bold className="h-4 w-4" />
+                    </ToolBtn>
+                    <ToolBtn label="Italic" onClick={() => insertAtCursor("*", "*", "italic text")}>
+                      <Italic className="h-4 w-4" />
+                    </ToolBtn>
+                    <span className="mx-1 h-4 w-px bg-slate-200" />
+                    <ToolBtn label="Bullet list" onClick={() => insertAtCursor("\n- ", "\n- Second item\n", "First item")}>
+                      <List className="h-4 w-4" />
+                    </ToolBtn>
+                    <ToolBtn label="Numbered list" onClick={() => insertAtCursor("\n1. ", "\n2. Second step\n", "First step")}>
+                      <ListOrdered className="h-4 w-4" />
+                    </ToolBtn>
+                    <ToolBtn label="Quote" onClick={() => insertAtCursor("\n> ", "\n", "Highlight or travel tip")}>
+                      <Quote className="h-4 w-4" />
+                    </ToolBtn>
+                    <span className="mx-1 h-4 w-px bg-slate-200" />
+                    <button
+                      type="button"
+                      onClick={() => setShowImgUpload((v) => !v)}
+                      className={`inline-flex items-center gap-1 rounded px-2 py-1 text-xs font-medium ${showImgUpload ? "bg-navy-900 text-white" : "text-slate-700 hover:bg-white"}`}
+                    >
+                      <ImagePlus className="h-3.5 w-3.5" /> Add photo
+                    </button>
+                  </div>
+                )}
+
+                {tab === "write" && showImgUpload && (
+                  <div className="space-y-2 border-x border-slate-300 bg-sand-50 p-3 text-xs">
+                    <p className="font-semibold text-navy-900">Upload &amp; insert inline photo</p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <input ref={inlineFileRef} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="input h-8 bg-white text-xs" />
+                      <input
+                        type="text"
+                        value={inlineAlt}
+                        onChange={(e) => setInlineAlt(e.target.value)}
+                        placeholder="Descriptive alt text (for SEO)"
+                        maxLength={255}
+                        className="input h-8 bg-white text-xs"
+                      />
+                    </div>
+                    <div className="flex gap-2">
+                      <button type="button" onClick={handleInlineImageUpload} disabled={uploadingImg} className="btn btn-primary h-7 px-3 text-xs">
+                        {uploadingImg ? "Uploading…" : "Upload & insert"}
+                      </button>
+                      <button type="button" onClick={() => setShowImgUpload(false)} className="btn btn-ghost h-7 px-2 text-xs">
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                )}
+
+                {/* Keep textarea mounted in form so FormData always receives body even on Preview tab */}
                 <textarea
+                  ref={textareaRef}
                   id="cp-body"
                   name="body"
-                  rows={14}
+                  rows={16}
                   value={body}
                   onChange={(e) => setBody(e.target.value)}
-                  className="input font-mono text-sm"
+                  className={
+                    tab === "write"
+                      ? "input rounded-t-none font-mono text-sm"
+                      : "hidden"
+                  }
                   placeholder={"## Why visit\n\nWrite engaging SEO copy and link to [Zanzibar Tours](/zanzibar-tours) or specific packages."}
                 />
+
+                {tab === "preview" && (
+                  <div className="min-h-[340px] rounded-lg border border-slate-200 bg-white p-6">
+                    {body.trim() ? (
+                      <RichText content={body} className="space-y-4 leading-relaxed text-slate-700" />
+                    ) : (
+                      <p className="text-sm text-slate-400">Nothing written yet — switch to Write to compose your article.</p>
+                    )}
+                  </div>
+                )}
+
                 <InternalLinkHelper
                   targets={linkTargets}
-                  onInsert={(md) => setBody((cur) => (cur ? `${cur.trimEnd()} ${md}` : md))}
+                  onInsert={(md) => insertAtCursor(md)}
                 />
               </div>
             </div>
@@ -339,7 +514,8 @@ export function ContentEditor({
               <select
                 id="cp-status"
                 name="status"
-                defaultValue={page?.status ?? (kind === "site_page" && canPublish ? "published" : "draft")}
+                value={status}
+                onChange={(e) => setStatus(e.target.value as ContentPage["status"])}
                 className="input"
               >
                 {CONTENT_STATUSES.map((s) => (
@@ -354,9 +530,19 @@ export function ContentEditor({
               <label className="label" htmlFor="cp-sort">Sort order</label>
               <input id="cp-sort" name="sort" inputMode="numeric" defaultValue={page?.sort ?? 0} className="input" />
             </div>
-            <button type="submit" className="btn btn-primary w-full" disabled={pending}>
-              {pending ? "Saving…" : page ? "Save changes" : "Create page"}
-            </button>
+            <div className="flex flex-col gap-2">
+              <button type="submit" name="intent" value="draft" className="btn btn-outline w-full" disabled={pending}>
+                {pending ? "Saving…" : "Save as draft"}
+              </button>
+              <button type="submit" name="intent" value="save" className="btn btn-primary w-full" disabled={pending}>
+                {pending ? "Saving…" : `Save (${CONTENT_STATUS_LABEL[status]})`}
+              </button>
+              {canPublish && status !== "published" && (
+                <button type="submit" name="intent" value="publish" className="btn btn-gold w-full" disabled={pending}>
+                  Save &amp; publish
+                </button>
+              )}
+            </div>
             {page && page.status === "published" && (
               <Link href={contentPublicPath(page.kind, page.slug)} target="_blank" className="block text-center text-xs text-navy-700 hover:underline">
                 View live page ↗
@@ -386,5 +572,19 @@ export function ContentEditor({
         </div>
       )}
     </div>
+  );
+}
+
+function ToolBtn({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      title={label}
+      aria-label={label}
+      className="rounded p-1.5 text-slate-700 hover:bg-white hover:text-navy-900"
+    >
+      {children}
+    </button>
   );
 }

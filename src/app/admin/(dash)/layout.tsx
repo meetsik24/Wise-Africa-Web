@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { count, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { notifications } from "@/db/schema";
@@ -16,14 +17,16 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     ? (await db.select({ n: count() }).from(notifications).where(eq(notifications.read, false)))[0].n
     : 0;
   return (
-    <div className="min-h-screen bg-slate-50">
-      <AdminSidebar
-        permissions={ROLE_PERMISSIONS[user.role]}
-        user={{ name: user.name, roleLabel: ROLE_LABEL[user.role] }}
-        unread={unread}
-        logout={logoutAction}
-      />
-      <main className="lg:pl-64">
+    <div className="min-h-screen bg-slate-50 lg:flex">
+      <Suspense fallback={<div className="hidden lg:block lg:w-64 lg:shrink-0 lg:bg-navy-900" />}>
+        <AdminSidebar
+          permissions={ROLE_PERMISSIONS[user.role]}
+          user={{ name: user.name, roleLabel: ROLE_LABEL[user.role] }}
+          unread={unread}
+          logout={logoutAction}
+        />
+      </Suspense>
+      <main className="min-w-0 flex-1">
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{children}</div>
       </main>
     </div>
