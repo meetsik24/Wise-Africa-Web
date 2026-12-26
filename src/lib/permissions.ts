@@ -7,6 +7,13 @@ export type Permission =
   | "packages:publish"
   | "packages:delete"
   | "categories:edit"
+  | "content:view"
+  | "content:edit"
+  | "content:publish"
+  | "content:delete"
+  | "services:edit"
+  | "redirects:edit"
+  | "seo:settings"
   | "bookings:view"
   | "bookings:edit"
   | "bookings:confirm_price"
@@ -31,6 +38,13 @@ const ALL: Permission[] = [
   "packages:publish",
   "packages:delete",
   "categories:edit",
+  "content:view",
+  "content:edit",
+  "content:publish",
+  "content:delete",
+  "services:edit",
+  "redirects:edit",
+  "seo:settings",
   "bookings:view",
   "bookings:edit",
   "bookings:confirm_price",
@@ -52,6 +66,19 @@ const ALL: Permission[] = [
 export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
   super_admin: ALL,
   manager: ALL.filter((p) => p !== "staff:manage" && p !== "settings:edit"),
+  seo_editor: [
+    "dashboard:view",
+    "packages:view",
+    "packages:edit",
+    "packages:publish",
+    "categories:edit",
+    "content:view",
+    "content:edit",
+    "content:publish",
+    "services:edit",
+    "redirects:edit",
+    "seo:settings",
+  ],
   sales: [
     "dashboard:view",
     "packages:view",
@@ -93,6 +120,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
 export const ROLE_LABEL: Record<Role, string> = {
   super_admin: "Super Admin",
   manager: "Manager",
+  seo_editor: "SEO Editor",
   sales: "Sales",
   accountant: "Accountant",
   operations: "Operations",

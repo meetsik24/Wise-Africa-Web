@@ -90,6 +90,7 @@ export interface SiteSettings {
   cancellationPolicy: string;
   paymentTerms: string;
   depositPercent: number;
+  googleSiteVerification: string | null;
 }
 
 export const DEFAULT_SETTINGS: SiteSettings = {
@@ -109,6 +110,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   cancellationPolicy: "",
   paymentTerms: "",
   depositPercent: 30,
+  googleSiteVerification: null,
 };
 
 export async function getSettings(): Promise<SiteSettings> {

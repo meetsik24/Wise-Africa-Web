@@ -23,10 +23,13 @@ export const roleEnum = pgEnum("role", [
   "sales",
   "accountant",
   "operations",
+  "seo_editor",
 ]);
 
 export const packageKindEnum = pgEnum("package_kind", ["safari", "zanzibar_tour"]);
 export const categoryKindEnum = pgEnum("category_kind", ["safari", "zanzibar_tour"]);
+export const contentKindEnum = pgEnum("content_kind", ["blog", "destination", "landing", "site_page"]);
+export const contentStatusEnum = pgEnum("content_status", ["draft", "published", "archived"]);
 
 export const packageStatusEnum = pgEnum("package_status", [
   "draft",
@@ -115,6 +118,10 @@ export const categories = pgTable(
     kind: categoryKindEnum("kind").notNull(),
     description: text("description"),
     imageUrl: text("image_url"),
+    imageAlt: varchar("image_alt", { length: 255 }),
+    heading: varchar("heading", { length: 200 }),
+    metaTitle: varchar("meta_title", { length: 160 }),
+    metaDescription: varchar("meta_description", { length: 320 }),
     sort: integer("sort").notNull().default(0),
     ...timestamps,
   },
@@ -154,6 +161,10 @@ export const packages = pgTable(
     suggestedMaxUsd: numeric("suggested_max_usd", { precision: 12, scale: 2 }),
     confirmationNotes: text("confirmation_notes"), // e.g. fees to confirm before "all-inclusive"
     internalNotes: text("internal_notes"),
+    heading: varchar("heading", { length: 200 }),
+    metaTitle: varchar("meta_title", { length: 160 }),
+    metaDescription: varchar("meta_description", { length: 320 }),
+    ogImageUrl: text("og_image_url"),
     sort: integer("sort").notNull().default(0),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     ...timestamps,
@@ -245,6 +256,77 @@ export const groupDiscounts = pgTable("group_discounts", {
   ...timestamps,
 });
 
+// ---------- Services (Transfer, Car Hire, etc.) ----------
+export const services = pgTable(
+  "services",
+  {
+    id: serial("id").primaryKey(),
+    slug: varchar("slug", { length: 200 }).notNull().unique(),
+    name: varchar("name", { length: 200 }).notNull(),
+    heading: varchar("heading", { length: 200 }),
+    shortDescription: text("short_description"),
+    description: text("description"),
+    priceAmount: numeric("price_amount", { precision: 12, scale: 2 }),
+    currency: varchar("currency", { length: 3 }).notNull().default("USD"),
+    priceUnit: varchar("price_unit", { length: 80 }).notNull().default("per service"),
+    vehicleOptions: jsonb("vehicle_options").$type<string[]>().notNull().default([]),
+    highlights: jsonb("highlights").$type<string[]>().notNull().default([]),
+    imageUrl: text("image_url"),
+    imageAlt: varchar("image_alt", { length: 255 }),
+    metaTitle: varchar("meta_title", { length: 160 }),
+    metaDescription: varchar("meta_description", { length: 320 }),
+    status: contentStatusEnum("status").notNull().default("published"),
+    featured: boolean("featured").notNull().default(true),
+    sort: integer("sort").notNull().default(0),
+    ...timestamps,
+  },
+  (t) => [index("services_status_idx").on(t.status)],
+);
+
+// ---------- CMS Content (Blog, Destinations, Landing pages, Core page overrides) ----------
+export const contentPages = pgTable(
+  "content_pages",
+  {
+    id: serial("id").primaryKey(),
+    kind: contentKindEnum("kind").notNull(),
+    slug: varchar("slug", { length: 200 }).notNull(),
+    title: varchar("title", { length: 200 }).notNull(),
+    heading: varchar("heading", { length: 200 }),
+    excerpt: text("excerpt"),
+    body: text("body"),
+    heroImageUrl: text("hero_image_url"),
+    heroImageAlt: varchar("hero_image_alt", { length: 255 }),
+    metaTitle: varchar("meta_title", { length: 160 }),
+    metaDescription: varchar("meta_description", { length: 320 }),
+    ogImageUrl: text("og_image_url"),
+    authorName: varchar("author_name", { length: 120 }),
+    destinationMatch: varchar("destination_match", { length: 160 }),
+    status: contentStatusEnum("status").notNull().default("draft"),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    sort: integer("sort").notNull().default(0),
+    ...timestamps,
+  },
+  (t) => [
+    uniqueIndex("content_pages_kind_slug_uq").on(t.kind, t.slug),
+    index("content_pages_kind_status_idx").on(t.kind, t.status),
+  ],
+);
+
+// ---------- URL Redirects (auto-created on slug change + manual SEO rules) ----------
+export const redirects = pgTable(
+  "redirects",
+  {
+    id: serial("id").primaryKey(),
+    fromPath: varchar("from_path", { length: 300 }).notNull().unique(),
+    toPath: varchar("to_path", { length: 300 }).notNull(),
+    statusCode: integer("status_code").notNull().default(301),
+    active: boolean("active").notNull().default(true),
+    note: varchar("note", { length: 300 }),
+    ...timestamps,
+  },
+  (t) => [index("redirects_active_idx").on(t.active)],
+);
+
 // ---------- CRM / bookings ----------
 export const customers = pgTable(
   "customers",
@@ -270,11 +352,13 @@ export const bookings = pgTable(
       .notNull()
       .references(() => customers.id, { onDelete: "restrict" }),
     packageId: integer("package_id").references(() => packages.id, { onDelete: "set null" }),
+    serviceId: integer("service_id").references(() => services.id, { onDelete: "set null" }),
     priceOptionId: integer("price_option_id").references(() => packagePriceOptions.id, {
       onDelete: "set null",
     }),
     // snapshot fields so history survives catalog edits
     packageName: varchar("package_name", { length: 200 }).notNull(),
+    vehicleOption: varchar("vehicle_option", { length: 120 }),
     bookingType: bookingTypeEnum("booking_type").notNull().default("shared"),
     priceBasis: priceBasisEnum("price_basis"),
     unitPrice: numeric("unit_price", { precision: 12, scale: 2 }),
@@ -446,6 +530,7 @@ export const customersRelations = relations(customers, ({ many }) => ({
 export const bookingsRelations = relations(bookings, ({ one, many }) => ({
   customer: one(customers, { fields: [bookings.customerId], references: [customers.id] }),
   package: one(packages, { fields: [bookings.packageId], references: [packages.id] }),
+  service: one(services, { fields: [bookings.serviceId], references: [services.id] }),
   priceOption: one(packagePriceOptions, {
     fields: [bookings.priceOptionId],
     references: [packagePriceOptions.id],
@@ -467,9 +552,14 @@ export const auditLogsRelations = relations(auditLogs, ({ one }) => ({
 
 export type Package = typeof packages.$inferSelect;
 export type PriceOption = typeof packagePriceOptions.$inferSelect;
+export type Service = typeof services.$inferSelect;
+export type ContentPage = typeof contentPages.$inferSelect;
+export type RedirectRule = typeof redirects.$inferSelect;
 export type Booking = typeof bookings.$inferSelect;
 export type Payment = typeof payments.$inferSelect;
 export type User = typeof users.$inferSelect;
 export type Role = (typeof roleEnum.enumValues)[number];
 export type BookingStatus = (typeof bookingStatusEnum.enumValues)[number];
 export type PackageStatus = (typeof packageStatusEnum.enumValues)[number];
+export type ContentKind = (typeof contentKindEnum.enumValues)[number];
+export type ContentStatus = (typeof contentStatusEnum.enumValues)[number];

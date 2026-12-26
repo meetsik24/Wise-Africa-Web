@@ -232,6 +232,68 @@ async function main() {
     console.log(`✓ safaris: ${created} created (${saf.packages.length} in source)`);
   }
 
+  // ---------- Services (Transfer & Car Hire) ----------
+  const defaultServices = [
+    {
+      slug: "transfer",
+      name: "Transfer",
+      heading: "Airport, Hotel & Destination Transfers in Zanzibar",
+      shortDescription: "Reliable private airport, ferry terminal, hotel and destination transfers across Zanzibar.",
+      description:
+        "Travel comfortably between Abeid Amani Karume International Airport (ZNZ), Zanzibar ferry port, Stone Town, Nungwi, Kendwa, Paje, Jambiani and other island destinations.\n\nOur professional drivers meet you on arrival with a name sign, help with luggage and take you directly to your hotel or destination in an air-conditioned vehicle.\n\nLooking to explore the island after arrival? Browse our [Zanzibar Tours](/zanzibar-tours) or plan a mainland trip with our [Tanzania Safaris](/safaris).",
+      priceAmount: "25.00",
+      currency: "USD",
+      priceUnit: "per transfer",
+      vehicleOptions: [] as string[],
+      highlights: [
+        "Airport, ferry port, hotel and destination pickups",
+        "Private air-conditioned vehicle with professional local driver",
+        "Flight monitoring and meet-and-greet on arrival",
+        "Clear upfront pricing confirmed before travel",
+      ],
+      imageUrl: "/images/site/stone-town-street.webp",
+      imageAlt: "Private airport and hotel transfer service in Zanzibar with WiseAfrica",
+      metaTitle: "Zanzibar Airport & Hotel Transfers (USD 25) | WiseAfrica",
+      metaDescription: "Book reliable airport, hotel and destination transfers in Zanzibar from USD 25 with WiseAfrica Travel & Tours.",
+      status: "published" as const,
+      featured: true,
+      sort: 0,
+    },
+    {
+      slug: "car-hire",
+      name: "Car Hire",
+      heading: "Car Hire in Zanzibar",
+      shortDescription: "Comfortable, well-maintained vehicles for hire in Zanzibar: Toyota Alphard, Toyota Noah and Volkswagen.",
+      description:
+        "Explore Zanzibar at your own pace with WiseAfrica Car Hire. Choose from our well-maintained fleet including **Toyota Alphard**, **Toyota Noah**, and **Volkswagen** models suited for couples, families and small groups.\n\nAvailable for daily hire with flexible pickup and drop-off at Stone Town, the airport or your hotel. Need a driver or guided day trip? Pair your rental with our [Zanzibar Tours](/zanzibar-tours) or [contact our team](/contact) for multi-day rates.",
+      priceAmount: "55.00",
+      currency: "USD",
+      priceUnit: "per day",
+      vehicleOptions: ["Toyota Alphard", "Toyota Noah", "Volkswagen"],
+      highlights: [
+        "Choice of Toyota Alphard, Toyota Noah and Volkswagen",
+        "Clean, air-conditioned and regularly serviced vehicles",
+        "Flexible pickup in Stone Town, airport or your hotel",
+        "Ideal for families, groups and independent island travel",
+      ],
+      imageUrl: "/images/site/zanzibar.webp",
+      imageAlt: "WiseAfrica Zanzibar car hire fleet including Toyota Alphard, Toyota Noah and Volkswagen",
+      metaTitle: "Zanzibar Car Hire (USD 55) — Alphard, Noah & Volkswagen | WiseAfrica",
+      metaDescription: "Hire a car in Zanzibar from USD 55 per day with WiseAfrica. Choose Toyota Alphard, Toyota Noah or Volkswagen.",
+      status: "published" as const,
+      featured: true,
+      sort: 1,
+    },
+  ];
+  let servicesCreated = 0;
+  for (const svc of defaultServices) {
+    const [existing] = await db.select({ id: s.services.id }).from(s.services).where(eq(s.services.slug, svc.slug)).limit(1);
+    if (existing) continue;
+    await db.insert(s.services).values(svc);
+    servicesCreated++;
+  }
+  console.log(`✓ services: ${servicesCreated} created`);
+
   // ---------- Default group discount (separate from chart prices) ----------
   const gd = await db.select().from(s.groupDiscounts).limit(1);
   if (!gd.length) {
