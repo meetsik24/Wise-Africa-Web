@@ -53,6 +53,10 @@ export type EditorState = {
   sort: string;
   internalNotes: string;
   confirmationNotes: string;
+  heading: string;
+  metaTitle: string;
+  metaDescription: string;
+  ogImageUrl: string;
   currentWebsitePriceUsd: string;
   suggestedMinUsd: string;
   suggestedMaxUsd: string;
@@ -88,6 +92,10 @@ export interface PackageForEditor {
   sort: number;
   internalNotes: string | null;
   confirmationNotes: string | null;
+  heading?: string | null;
+  metaTitle?: string | null;
+  metaDescription?: string | null;
+  ogImageUrl?: string | null;
   currentWebsitePriceUsd: string | null;
   suggestedMinUsd: string | null;
   suggestedMaxUsd: string | null;
@@ -142,6 +150,10 @@ export function emptyEditorState(kind: EditorState["kind"] = "zanzibar_tour"): E
     sort: "0",
     internalNotes: "",
     confirmationNotes: "",
+    heading: "",
+    metaTitle: "",
+    metaDescription: "",
+    ogImageUrl: "",
     currentWebsitePriceUsd: "",
     suggestedMinUsd: "",
     suggestedMaxUsd: "",
@@ -178,6 +190,10 @@ export function toEditorState(p: PackageForEditor): EditorState {
     sort: s(p.sort),
     internalNotes: s(p.internalNotes),
     confirmationNotes: s(p.confirmationNotes),
+    heading: s(p.heading),
+    metaTitle: s(p.metaTitle),
+    metaDescription: s(p.metaDescription),
+    ogImageUrl: s(p.ogImageUrl),
     currentWebsitePriceUsd: money(p.currentWebsitePriceUsd),
     suggestedMinUsd: money(p.suggestedMinUsd),
     suggestedMaxUsd: money(p.suggestedMaxUsd),
@@ -230,6 +246,10 @@ export function toPayload(st: EditorState): PackageInput {
     sort: st.sort,
     internalNotes: st.internalNotes,
     confirmationNotes: st.confirmationNotes,
+    heading: st.heading,
+    metaTitle: st.metaTitle,
+    metaDescription: st.metaDescription,
+    ogImageUrl: st.ogImageUrl,
     currentWebsitePriceUsd: st.currentWebsitePriceUsd,
     suggestedMinUsd: st.suggestedMinUsd,
     suggestedMaxUsd: st.suggestedMaxUsd,

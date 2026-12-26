@@ -19,6 +19,7 @@ import { assertPermission, type CurrentUser } from "@/lib/auth";
 import { runAction, type ActionResult } from "@/lib/action-result";
 import { audit, diffObjects } from "@/lib/server/common";
 import { getPackageById, type FullPackage } from "@/lib/server/catalog";
+import { recordAutoRedirect } from "@/lib/server/cms";
 import { deleteImage, uploadImage } from "@/lib/server/storage";
 import { slugify } from "@/lib/format";
 import { can } from "@/lib/permissions";
@@ -112,6 +113,10 @@ function packageRow(d: PackageData) {
     sort: d.sort,
     internalNotes: d.internalNotes,
     confirmationNotes: d.confirmationNotes,
+    heading: d.heading,
+    metaTitle: d.metaTitle,
+    metaDescription: d.metaDescription,
+    ogImageUrl: d.ogImageUrl,
     currentWebsitePriceUsd: d.currentWebsitePriceUsd,
     suggestedMinUsd: d.suggestedMinUsd,
     suggestedMaxUsd: d.suggestedMaxUsd,
@@ -122,14 +127,14 @@ function rowFromFull(p: FullPackage) {
   const {
     kind, name, slug, destination, circuit, durationDays, durationNights, durationLabel, departurePoint, transport,
     transportIncluded, accommodation, pickup, shortDescription, description, highlights, itinerary, whatToBring,
-    bestTime, status, featured, sort, internalNotes, confirmationNotes, currentWebsitePriceUsd, suggestedMinUsd,
-    suggestedMaxUsd,
+    bestTime, status, featured, sort, internalNotes, confirmationNotes, heading, metaTitle, metaDescription,
+    ogImageUrl, currentWebsitePriceUsd, suggestedMinUsd, suggestedMaxUsd,
   } = p;
   return {
     kind, name, slug, destination, circuit, durationDays, durationNights, durationLabel, departurePoint, transport,
     transportIncluded, accommodation, pickup, shortDescription, description, highlights, itinerary, whatToBring,
-    bestTime, status, featured, sort, internalNotes, confirmationNotes, currentWebsitePriceUsd, suggestedMinUsd,
-    suggestedMaxUsd,
+    bestTime, status, featured, sort, internalNotes, confirmationNotes, heading, metaTitle, metaDescription,
+    ogImageUrl, currentWebsitePriceUsd, suggestedMinUsd, suggestedMaxUsd,
   };
 }
 
@@ -288,6 +293,15 @@ export async function savePackage(_prev: ActionResult<{ id: number }>, fd: FormD
         status: data.status,
         prices: priceDiff.added,
       });
+    }
+
+    if (existing && (existing.slug !== data.slug || existing.kind !== data.kind)) {
+      await recordAutoRedirect(
+        publicPathFor(existing.kind, existing.slug),
+        publicPathFor(data.kind, data.slug),
+        `Package "${data.name}" URL updated`,
+      );
+      revalidatePath("/admin/seo");
     }
 
     revalidateCatalog([
@@ -680,10 +694,28 @@ export async function saveCategory(_prev: ActionResult, fd: FormData): Promise<A
     if (file instanceof File && file.size > 0) imageUrl = await uploadImage(file, "categories");
     else if (d.removeImage) imageUrl = null;
 
-    const values = { kind: d.kind, name: d.name, slug, description: d.description, sort: d.sort, imageUrl };
+    const values = {
+      kind: d.kind,
+      name: d.name,
+      slug,
+      description: d.description,
+      imageAlt: d.imageAlt,
+      heading: d.heading,
+      metaTitle: d.metaTitle,
+      metaDescription: d.metaDescription,
+      sort: d.sort,
+      imageUrl,
+    };
     let id = d.id ?? null;
     if (before) await db.update(categories).set(values).where(eq(categories.id, before.id));
     else [{ id }] = await db.insert(categories).values(values).returning({ id: categories.id });
+
+    if (before && (before.slug !== slug || before.kind !== d.kind)) {
+      const oldPath = before.kind === "safari" ? `/safaris/category/${before.slug}` : `/zanzibar-tours/${before.slug}`;
+      const newPath = d.kind === "safari" ? `/safaris/category/${slug}` : `/zanzibar-tours/${slug}`;
+      await recordAutoRedirect(oldPath, newPath, `Category "${d.name}" URL updated`);
+      revalidatePath("/admin/seo");
+    }
 
     if (before?.imageUrl && before.imageUrl !== imageUrl) await deleteImageIfUnused(before.imageUrl);
     await audit(

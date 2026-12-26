@@ -1,0 +1,343 @@
+"use server";
+
+import { and, count, eq, ne } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
+import { db } from "@/db";
+import { bookings, contentPages, redirects, services } from "@/db/schema";
+import { assertPermission } from "@/lib/auth";
+import { can } from "@/lib/permissions";
+import { runAction, type ActionResult } from "@/lib/action-result";
+import { audit, diffObjects, getSettings, saveSettings } from "@/lib/server/common";
+import { getContentPageById, getServiceById, recordAutoRedirect } from "@/lib/server/cms";
+import { deleteImage, uploadImage } from "@/lib/server/storage";
+import { slugify } from "@/lib/format";
+import { formObject, idSchema } from "@/components/admin/catalog/schemas";
+import {
+  CORE_SITE_PAGES,
+  RESERVED_LANDING_SLUGS,
+  contentPageSchema,
+  contentPublicPath,
+  linesToArray,
+  redirectSchema,
+  seoSettingsSchema,
+  servicePublicPath,
+  serviceSchema,
+} from "@/lib/cms";
+
+function fail(error: string, fieldErrors?: Record<string, string[]>): ActionResult<never> {
+  return { ok: false, error, fieldErrors };
+}
+
+function revalidateServices(slugs: string[] = []) {
+  revalidatePath("/admin/services");
+  revalidatePath("/services");
+  revalidatePath("/book");
+  revalidatePath("/");
+  for (const s of slugs) revalidatePath(servicePublicPath(s));
+}
+
+function revalidateContent(kind: "blog" | "destination" | "landing" | "site_page", slugs: string[] = []) {
+  revalidatePath("/admin/content");
+  revalidatePath("/");
+  if (kind === "blog") revalidatePath("/blog");
+  if (kind === "destination") revalidatePath("/destinations");
+  for (const s of slugs) revalidatePath(contentPublicPath(kind, s));
+}
+
+// ======================================================================
+// Services (Transfer, Car Hire, etc.)
+// ======================================================================
+
+export async function saveServiceAction(_prev: ActionResult<{ id: number }>, fd: FormData): Promise<ActionResult<{ id: number }>> {
+  let createdId: number | null = null;
+  const result = await runAction<{ id: number }>(async () => {
+    const user = await assertPermission("services:edit");
+    const d = serviceSchema.parse(formObject(fd));
+    const slug = d.slug || slugify(d.name);
+    if (!slug) return fail("Enter a service name with letters or numbers.", { slug: ["Slug is required."] });
+
+    const before = d.id ? await getServiceById(d.id) : null;
+    if (d.id && !before) return fail("Service not found.");
+
+    const [clash] = await db
+      .select({ id: services.id, name: services.name })
+      .from(services)
+      .where(and(eq(services.slug, slug), before ? ne(services.id, before.id) : undefined))
+      .limit(1);
+    if (clash) return fail(`The slug "${slug}" is already used by "${clash.name}".`, { slug: ["Slug already in use."] });
+
+    let imageUrl = before?.imageUrl ?? null;
+    const file = fd.get("image");
+    if (file instanceof File && file.size > 0) imageUrl = await uploadImage(file, "services");
+    else if (d.removeImage) imageUrl = null;
+
+    const values = {
+      slug,
+      name: d.name,
+      heading: d.heading,
+      shortDescription: d.shortDescription,
+      description: d.description,
+      priceAmount: d.priceAmount,
+      currency: d.currency,
+      priceUnit: d.priceUnit,
+      vehicleOptions: linesToArray(d.vehicleOptionsText, 30, 120),
+      highlights: linesToArray(d.highlightsText, 30, 240),
+      imageUrl,
+      imageAlt: d.imageAlt,
+      metaTitle: d.metaTitle,
+      metaDescription: d.metaDescription,
+      status: d.status,
+      featured: d.featured,
+      sort: d.sort,
+    };
+
+    let id: number;
+    if (before) {
+      id = before.id;
+      await db.update(services).set(values).where(eq(services.id, id));
+      if (before.slug !== slug) {
+        await recordAutoRedirect(servicePublicPath(before.slug), servicePublicPath(slug), `Service "${d.name}" slug updated`);
+        revalidatePath("/admin/seo");
+      }
+      if (before.imageUrl && before.imageUrl !== imageUrl) await deleteImage(before.imageUrl).catch(() => {});
+      await audit(user.id, "service.update", "service", id, diffObjects(before as unknown as Record<string, unknown>, values));
+    } else {
+      const [ins] = await db.insert(services).values(values).returning({ id: services.id });
+      id = ins.id;
+      createdId = id;
+      await audit(user.id, "service.create", "service", id, { name: d.name, slug, priceAmount: d.priceAmount });
+    }
+
+    revalidateServices([slug, ...(before && before.slug !== slug ? [before.slug] : [])]);
+    return { ok: true, message: before ? "Service saved." : "Service created.", data: { id } };
+  });
+
+  if (result.ok && createdId) redirect(`/admin/services/${createdId}?created=1`);
+  return result;
+}
+
+export async function deleteServiceAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  const redirectTo = String(fd.get("redirectTo") ?? "");
+  let deleted = false;
+  const res = await runAction(async () => {
+    const user = await assertPermission("services:edit");
+    const { id } = idSchema.parse(formObject(fd));
+    const svc = await getServiceById(id);
+    if (!svc) return fail("Service not found.");
+
+    const [{ n }] = await db.select({ n: count() }).from(bookings).where(eq(bookings.serviceId, id));
+    if (n > 0) {
+      await db.update(services).set({ status: "archived" }).where(eq(services.id, id));
+      await audit(user.id, "service.archive", "service", id, { name: svc.name, bookings: n });
+      revalidateServices([svc.slug]);
+      return { ok: true, message: `"${svc.name}" has ${n} booking(s), so it was archived instead of deleted.` };
+    }
+
+    await db.delete(services).where(eq(services.id, id));
+    if (svc.imageUrl) await deleteImage(svc.imageUrl).catch(() => {});
+    await audit(user.id, "service.delete", "service", id, { name: svc.name, slug: svc.slug });
+    revalidateServices([svc.slug]);
+    deleted = true;
+    return { ok: true, message: `"${svc.name}" deleted.` };
+  });
+  if (deleted && redirectTo.startsWith("/admin/services") && !redirectTo.startsWith("//")) redirect(redirectTo);
+  return res;
+}
+
+// ======================================================================
+// Content Pages (Blog, Destinations, Landing Pages, Core Site Pages)
+// ======================================================================
+
+export async function saveContentPageAction(_prev: ActionResult<{ id: number }>, fd: FormData): Promise<ActionResult<{ id: number }>> {
+  let createdId: number | null = null;
+  const result = await runAction<{ id: number }>(async () => {
+    const user = await assertPermission("content:edit");
+    const d = contentPageSchema.parse(formObject(fd));
+    const slug = d.slug || slugify(d.title);
+    if (!slug) return fail("Enter a title with letters or numbers.", { slug: ["Slug is required."] });
+
+    if (d.kind === "landing" && RESERVED_LANDING_SLUGS.has(slug)) {
+      return fail(`"${slug}" is reserved for a built-in route. Choose a different URL slug.`, { slug: ["Reserved slug."] });
+    }
+    if (d.kind === "site_page" && !CORE_SITE_PAGES.some((p) => p.slug === slug)) {
+      return fail("Select one of the core website pages.", { slug: ["Invalid core page."] });
+    }
+
+    const before = d.id ? await getContentPageById(d.id) : null;
+    if (d.id && !before) return fail("Content page not found.");
+
+    const statusChanged = (before?.status ?? "draft") !== d.status;
+    if (statusChanged && d.status === "published" && !can(user.role, "content:publish")) {
+      return fail("Your role does not have permission to publish content.");
+    }
+
+    const [clash] = await db
+      .select({ id: contentPages.id, title: contentPages.title })
+      .from(contentPages)
+      .where(and(eq(contentPages.kind, d.kind), eq(contentPages.slug, slug), before ? ne(contentPages.id, before.id) : undefined))
+      .limit(1);
+    if (clash) return fail(`The slug "${slug}" is already used by "${clash.title}".`, { slug: ["Slug already in use."] });
+
+    let heroImageUrl = before?.heroImageUrl ?? null;
+    const file = fd.get("heroImage");
+    if (file instanceof File && file.size > 0) heroImageUrl = await uploadImage(file, "content");
+    else if (d.removeImage) heroImageUrl = null;
+
+    const becamePublished = d.status === "published" && before?.status !== "published";
+    const values = {
+      kind: d.kind,
+      slug,
+      title: d.title,
+      heading: d.heading,
+      excerpt: d.excerpt,
+      body: d.body,
+      heroImageUrl,
+      heroImageAlt: d.heroImageAlt,
+      metaTitle: d.metaTitle,
+      metaDescription: d.metaDescription,
+      ogImageUrl: d.ogImageUrl,
+      authorName: d.authorName,
+      destinationMatch: d.destinationMatch,
+      status: d.status,
+      sort: d.sort,
+      ...(becamePublished ? { publishedAt: new Date() } : {}),
+    };
+
+    let id: number;
+    if (before) {
+      id = before.id;
+      await db.update(contentPages).set(values).where(eq(contentPages.id, id));
+      if ((before.slug !== slug || before.kind !== d.kind) && before.kind !== "site_page") {
+        await recordAutoRedirect(
+          contentPublicPath(before.kind, before.slug),
+          contentPublicPath(d.kind, slug),
+          `Content "${d.title}" URL updated`,
+        );
+        revalidatePath("/admin/seo");
+      }
+      if (before.heroImageUrl && before.heroImageUrl !== heroImageUrl) await deleteImage(before.heroImageUrl).catch(() => {});
+      await audit(user.id, "content.update", "content_page", id, diffObjects(before as unknown as Record<string, unknown>, values));
+    } else {
+      const [ins] = await db
+        .insert(contentPages)
+        .values({ ...values, publishedAt: d.status === "published" ? new Date() : null })
+        .returning({ id: contentPages.id });
+      id = ins.id;
+      createdId = id;
+      await audit(user.id, "content.create", "content_page", id, { kind: d.kind, title: d.title, slug, status: d.status });
+    }
+
+    revalidateContent(d.kind, [slug, ...(before && before.slug !== slug ? [before.slug] : [])]);
+    if (before && before.kind !== d.kind) revalidateContent(before.kind, [before.slug]);
+    revalidatePath(`/admin/content/${id}`);
+    return {
+      ok: true,
+      message: d.status === "published" ? "Saved and published." : "Saved.",
+      data: { id },
+    };
+  });
+
+  if (result.ok && createdId) redirect(`/admin/content/${createdId}?created=1`);
+  return result;
+}
+
+export async function deleteContentPageAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  const redirectTo = String(fd.get("redirectTo") ?? "");
+  let deleted = false;
+  const res = await runAction(async () => {
+    const user = await assertPermission("content:delete");
+    const { id } = idSchema.parse(formObject(fd));
+    const page = await getContentPageById(id);
+    if (!page) return fail("Content page not found.");
+
+    await db.delete(contentPages).where(eq(contentPages.id, id));
+    if (page.heroImageUrl) await deleteImage(page.heroImageUrl).catch(() => {});
+    await audit(user.id, "content.delete", "content_page", id, { kind: page.kind, title: page.title, slug: page.slug });
+    revalidateContent(page.kind, [page.slug]);
+    deleted = true;
+    return { ok: true, message: `"${page.title}" deleted.` };
+  });
+  if (deleted && redirectTo.startsWith("/admin/content") && !redirectTo.startsWith("//")) redirect(redirectTo);
+  return res;
+}
+
+// ======================================================================
+// URL Redirects
+// ======================================================================
+
+export async function saveRedirectAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  return runAction(async () => {
+    const user = await assertPermission("redirects:edit");
+    const d = redirectSchema.parse(formObject(fd));
+
+    const [clash] = await db
+      .select({ id: redirects.id })
+      .from(redirects)
+      .where(and(eq(redirects.fromPath, d.fromPath), d.id ? ne(redirects.id, d.id) : undefined))
+      .limit(1);
+    if (clash) return fail(`A redirect from "${d.fromPath}" already exists.`, { fromPath: ["Already exists."] });
+
+    const values = {
+      fromPath: d.fromPath,
+      toPath: d.toPath,
+      statusCode: d.statusCode,
+      active: d.active,
+      note: d.note,
+    };
+
+    if (d.id) {
+      const [before] = await db.select().from(redirects).where(eq(redirects.id, d.id)).limit(1);
+      if (!before) return fail("Redirect not found.");
+      await db.update(redirects).set(values).where(eq(redirects.id, d.id));
+      await audit(user.id, "redirect.update", "redirect", d.id, diffObjects(before as unknown as Record<string, unknown>, values));
+    } else {
+      const [ins] = await db.insert(redirects).values(values).returning({ id: redirects.id });
+      await audit(user.id, "redirect.create", "redirect", ins.id, values);
+    }
+
+    revalidatePath("/admin/seo");
+    return { ok: true, message: d.id ? "Redirect updated." : "Redirect created." };
+  });
+}
+
+export async function deleteRedirectAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  return runAction(async () => {
+    const user = await assertPermission("redirects:edit");
+    const { id } = idSchema.parse(formObject(fd));
+    const [before] = await db.select().from(redirects).where(eq(redirects.id, id)).limit(1);
+    if (!before) return fail("Redirect not found.");
+    await db.delete(redirects).where(eq(redirects.id, id));
+    await audit(user.id, "redirect.delete", "redirect", id, { fromPath: before.fromPath, toPath: before.toPath });
+    revalidatePath("/admin/seo");
+    return { ok: true, message: `Redirect for "${before.fromPath}" removed.` };
+  });
+}
+
+// ======================================================================
+// Google Search Console / SEO Settings
+// ======================================================================
+
+export async function saveSeoSettingsAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  return runAction(async () => {
+    const user = await assertPermission("seo:settings");
+    const d = seoSettingsSchema.parse(formObject(fd));
+    const before = await getSettings();
+    if (before.googleSiteVerification === d.googleSiteVerification) {
+      return { ok: true, message: "No changes." };
+    }
+    await saveSettings({ googleSiteVerification: d.googleSiteVerification });
+    await audit(user.id, "settings.seo_update", "settings", "site", {
+      googleSiteVerification: [before.googleSiteVerification, d.googleSiteVerification],
+    });
+    revalidatePath("/", "layout");
+    revalidatePath("/admin/seo");
+    revalidatePath("/admin/settings");
+    return {
+      ok: true,
+      message: d.googleSiteVerification
+        ? "Google Search Console verification meta tag saved."
+        : "Google Search Console verification token cleared.",
+    };
+  });
+}

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CheckCircle2, CircleDashed, FlaskConical } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
 import { getSettings } from "@/lib/server/common";
@@ -133,6 +134,21 @@ export default async function SettingsPage() {
               Credentials are server environment variables and are never shown here. Without a PayGrid API key the site uses the simulated test
               gateway (never in production).
             </p>
+          </Panel>
+          <Panel title="Search Console & SEO">
+            <div className="flex items-center gap-2">
+              {s.googleSiteVerification ? (
+                <Badge tone="green">Meta verification tag set</Badge>
+              ) : (
+                <Badge tone="gray">No meta tag set (DNS TXT also supported)</Badge>
+              )}
+            </div>
+            <p className="mt-3 text-xs text-slate-500">
+              Manage Google Search Console verification, URL redirects and sitemap tools in the SEO section.
+            </p>
+            <Link href="/admin/seo" className="btn btn-outline mt-3 w-full text-xs">
+              Open SEO &amp; Redirects
+            </Link>
           </Panel>
         </aside>
       </div>

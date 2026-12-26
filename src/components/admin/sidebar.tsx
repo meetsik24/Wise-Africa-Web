@@ -11,6 +11,9 @@ import {
   Users,
   Map,
   Tags,
+  Car,
+  FileText,
+  SearchCheck,
   CalendarDays,
   BarChart3,
   UserCog,
@@ -33,6 +36,9 @@ const WORKSPACE: NavItem[] = [
   { href: "/admin/customers", label: "Customers", icon: Users, perm: "customers:view" },
   { href: "/admin/packages", label: "Tours & Packages", icon: Map, perm: "packages:view" },
   { href: "/admin/categories", label: "Categories", icon: Tags, perm: "packages:view" },
+  { href: "/admin/services", label: "Services", icon: Car, perm: "services:edit" },
+  { href: "/admin/content", label: "Content & Pages", icon: FileText, perm: "content:view" },
+  { href: "/admin/seo", label: "SEO & Redirects", icon: SearchCheck, perm: "redirects:edit" },
   { href: "/admin/calendar", label: "Calendar", icon: CalendarDays, perm: "calendar:view" },
   { href: "/admin/reports", label: "Reports", icon: BarChart3, perm: "reports:view" },
   { href: "/admin/messages", label: "Messages", icon: Mail, perm: "messages:view" },
@@ -94,10 +100,14 @@ export function AdminSidebar({
           <Menu className="h-5 w-5" />
         </button>
         <span className="font-semibold text-navy-900">WiseAfrica Admin</span>
-        <Link href="/admin/notifications" className="relative p-2" aria-label="Notifications">
-          <Bell className="h-5 w-5 text-slate-600" />
-          {unread > 0 && <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-red-500" />}
-        </Link>
+        {permissions.includes("notifications:view") ? (
+          <Link href="/admin/notifications" className="relative p-2" aria-label="Notifications">
+            <Bell className="h-5 w-5 text-slate-600" />
+            {unread > 0 && <span className="absolute top-1 right-1 h-2 w-2 rounded-full bg-red-500" />}
+          </Link>
+        ) : (
+          <span className="w-9" />
+        )}
       </header>
       {open && <div className="fixed inset-0 z-40 bg-slate-900/40 lg:hidden" onClick={() => setOpen(false)} />}
       <aside

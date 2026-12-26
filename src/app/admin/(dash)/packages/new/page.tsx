@@ -2,6 +2,7 @@ import Link from "next/link";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { listCategories } from "@/lib/server/catalog";
+import { listInternalLinkTargets } from "@/lib/server/cms";
 import { PageHeader } from "@/components/admin/ui";
 import { PackageEditor } from "@/components/admin/catalog/package-editor";
 import { ImageManager } from "@/components/admin/catalog/image-manager";
@@ -13,7 +14,7 @@ export const metadata = { title: "New package" };
 export default async function NewPackagePage({ searchParams }: PageProps<"/admin/packages/new">) {
   const user = await requirePermission("packages:edit");
   const { kind } = await searchParams;
-  const cats = await listCategories();
+  const [cats, linkTargets] = await Promise.all([listCategories(), listInternalLinkTargets()]);
   const initial = emptyEditorState(kind === "safari" ? "safari" : "zanzibar_tour");
   return (
     <>
@@ -36,6 +37,7 @@ export default async function NewPackagePage({ searchParams }: PageProps<"/admin
         imageCount={0}
         images={<ImageManager packageId={null} images={[]} canEdit />}
         publicUrl={null}
+        linkTargets={linkTargets}
       />
       <Toaster />
     </>

@@ -57,6 +57,10 @@ export default async function CategoriesPage() {
     slug: c.slug,
     description: c.description,
     imageUrl: c.imageUrl,
+    imageAlt: c.imageAlt,
+    heading: c.heading,
+    metaTitle: c.metaTitle,
+    metaDescription: c.metaDescription,
     sort: c.sort,
     packageCount: usage.find((u) => u.categoryId === c.id)?.n ?? 0,
   }));

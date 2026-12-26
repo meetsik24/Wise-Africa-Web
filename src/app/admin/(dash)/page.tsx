@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { and, asc, count, eq, gte, inArray, lt, lte, notInArray, sql } from "drizzle-orm";
-import { Bell, CalendarCheck, CheckCircle2, Clock, DollarSign, Mail, Plus } from "lucide-react";
+import { Bell, CalendarCheck, Car, CheckCircle2, Clock, DollarSign, FileText, Mail, Map, Plus, SearchCheck } from "lucide-react";
 import { db } from "@/db";
-import { bookings, contactMessages, customers, notifications, payments, type BookingStatus } from "@/db/schema";
+import { bookings, contactMessages, contentPages, customers, notifications, packages, payments, redirects, services, type BookingStatus } from "@/db/schema";
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { getSettings } from "@/lib/server/common";
@@ -43,10 +43,71 @@ function pctChange(now: number, before: number) {
 
 export default async function DashboardPage(props: PageProps<"/admin">) {
   const user = await requirePermission("dashboard:view");
+  const settings = await getSettings();
+
+  // Scoped SEO / Content dashboard for roles without bookings access (e.g. seo_editor)
+  if (!can(user.role, "bookings:view")) {
+    const [[{ pkgCount }], [{ svcCount }], [{ contentCount }], [{ redirectCount }]] = await Promise.all([
+      db.select({ pkgCount: count() }).from(packages).where(eq(packages.status, "published")),
+      db.select({ svcCount: count() }).from(services).where(eq(services.status, "published")),
+      db.select({ contentCount: count() }).from(contentPages).where(eq(contentPages.status, "published")),
+      db.select({ redirectCount: count() }).from(redirects).where(eq(redirects.active, true)),
+    ]);
+    return (
+      <>
+        <PageHeader
+          eyebrow="Content & SEO workspace"
+          title="Dashboard"
+          description={`Welcome back, ${user.name}. Manage tour SEO, blog posts, destination pages, landing pages, services and redirects.`}
+          actions={
+            <Link href="/admin/content/new" className="btn btn-primary">
+              <Plus className="h-4 w-4" /> New content page
+            </Link>
+          }
+        />
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+          <StatCard label="Published tours & safaris" value={pkgCount} tone="blue" icon={<Map className="h-4 w-4" />} hint={<Link href="/admin/packages" className="text-ocean-600 hover:underline">Manage catalog →</Link>} />
+          <StatCard label="Published services" value={svcCount} tone="teal" icon={<Car className="h-4 w-4" />} hint={<Link href="/admin/services" className="text-ocean-600 hover:underline">Manage services →</Link>} />
+          <StatCard label="Published CMS pages" value={contentCount} tone="green" icon={<FileText className="h-4 w-4" />} hint={<Link href="/admin/content" className="text-ocean-600 hover:underline">Blog, destinations & pages →</Link>} />
+          <StatCard
+            label="Active URL redirects"
+            value={redirectCount}
+            tone="amber"
+            icon={<SearchCheck className="h-4 w-4" />}
+            hint={settings.googleSiteVerification ? "Search Console meta tag set" : "Set Search Console in SEO"}
+          />
+        </div>
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <Panel title="Quick actions">
+            <div className="flex flex-wrap gap-2">
+              <Link href="/admin/packages/new" className="btn btn-outline">New tour / safari</Link>
+              <Link href="/admin/content/new?kind=blog" className="btn btn-outline">New blog post</Link>
+              <Link href="/admin/content/new?kind=destination" className="btn btn-outline">New destination page</Link>
+              <Link href="/admin/content/new?kind=landing" className="btn btn-outline">New landing page</Link>
+              <Link href="/admin/seo" className="btn btn-outline">SEO &amp; Search Console</Link>
+            </div>
+          </Panel>
+          <Panel title="Indexing & sitemap">
+            <p className="text-sm text-slate-600">
+              Published tours, categories, services, blog posts, destination pages and landing pages appear automatically in the XML sitemap.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-3 text-sm">
+              <a href="/sitemap.xml" target="_blank" rel="noopener noreferrer" className="font-semibold text-ocean-600 hover:underline">
+                View /sitemap.xml ↗
+              </a>
+              <a href="/robots.txt" target="_blank" rel="noopener noreferrer" className="font-semibold text-ocean-600 hover:underline">
+                View /robots.txt ↗
+              </a>
+            </div>
+          </Panel>
+        </div>
+      </>
+    );
+  }
+
   const sp = await props.searchParams;
   const range = resolveRange(typeof sp.range === "string" ? sp.range : undefined);
   const prevFrom = new Date(range.from.getTime() - (range.to.getTime() - range.from.getTime()));
-  const settings = await getSettings();
   const currency = settings.currency || "USD";
   const today = todayISO();
   const inRange = and(gte(bookings.createdAt, range.from), lte(bookings.createdAt, range.to));

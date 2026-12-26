@@ -5,6 +5,8 @@ import { useActionState, useEffect, useMemo, useState, type ReactNode } from "re
 import { CheckCircle2, Circle, Eye, XCircle } from "lucide-react";
 import { savePackage } from "@/lib/actions/catalog";
 import { FormMessage } from "@/components/admin/forms";
+import { InternalLinkHelper } from "@/components/admin/internal-link-helper";
+import type { InternalLinkTarget } from "@/lib/server/cms";
 import { canPublish } from "@/lib/pricing";
 import { slugify } from "@/lib/format";
 import type { ActionResult } from "@/lib/action-result";
@@ -36,6 +38,7 @@ export interface PackageEditorProps {
   /** Image manager (has its own forms, so it is rendered outside the package form). */
   images: ReactNode;
   publicUrl: string | null;
+  linkTargets?: InternalLinkTarget[];
 }
 
 const initialSave: ActionResult<{ id: number }> = { ok: true };
@@ -57,6 +60,7 @@ function EditorBody({
   imageCount,
   images,
   publicUrl,
+  linkTargets = [],
   state,
   formAction,
   pending,
@@ -219,7 +223,7 @@ function EditorBody({
                   />
                 </div>
                 <p className="mt-1 text-xs text-slate-500">
-                  Generated from the name; must be unique.{" "}
+                  Generated from the name; must be unique. Changing the slug of an existing package automatically creates a 301 redirect from the old URL.{" "}
                   {slugTouched && (
                     <button
                       type="button"
@@ -344,10 +348,18 @@ function EditorBody({
             <PriceOptionsEditor options={st.priceOptions} onChange={(o) => set("priceOptions", o)} errors={fe} />
           </Section>
 
-          <Section title="Description">
+          <Section title="Description" description="Full description supports Markdown headings, lists, bold text, and internal links.">
             <div className="space-y-4">
               <TextArea id="shortDescription" label="Short description (cards & search results)" value={st.shortDescription} onChange={(v) => set("shortDescription", v)} rows={2} maxLength={600} error={err("shortDescription")} />
-              <TextArea id="description" label="Full description" value={st.description} onChange={(v) => set("description", v)} rows={8} error={err("description")} />
+              <div className="space-y-2">
+                <TextArea id="description" label="Full description" value={st.description} onChange={(v) => set("description", v)} rows={8} error={err("description")} />
+                {linkTargets.length > 0 && (
+                  <InternalLinkHelper
+                    targets={linkTargets}
+                    onInsert={(md) => set("description", st.description ? `${st.description.trimEnd()} ${md}` : md)}
+                  />
+                )}
+              </div>
               <StringListEditor id="highlights" label="Highlights" items={st.highlights} onChange={(v) => set("highlights", v)} addLabel="Add highlight" error={err("highlights")} />
             </div>
           </Section>
@@ -366,6 +378,51 @@ function EditorBody({
 
           <Section title="Images" description="The primary image is used on cards and as the page hero.">
             {images}
+          </Section>
+
+          <Section title="SEO & on-page metadata" description="Leave blank to use the automatic title, heading and description generated from the package details.">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <TextField
+                id="heading"
+                label="Page heading (H1 override)"
+                value={st.heading}
+                onChange={(v) => set("heading", v)}
+                error={err("heading")}
+                className="sm:col-span-2"
+                placeholder={st.name || "Defaults to the package name"}
+              />
+              <div className="sm:col-span-2">
+                <TextField
+                  id="metaTitle"
+                  label="Meta title (search result title)"
+                  value={st.metaTitle}
+                  onChange={(v) => set("metaTitle", v)}
+                  error={err("metaTitle")}
+                  placeholder={st.name ? `${st.name} | ${isSafari ? "Tanzania Safari" : "Zanzibar Tour"}` : "Recommended: 50–60 characters"}
+                />
+                <p className="mt-1 text-right text-[11px] text-slate-400">{st.metaTitle.length}/160 (recommended ≤ 60)</p>
+              </div>
+              <TextArea
+                id="metaDescription"
+                label="Meta description (search snippet)"
+                value={st.metaDescription}
+                onChange={(v) => set("metaDescription", v)}
+                rows={3}
+                maxLength={320}
+                error={err("metaDescription")}
+                className="sm:col-span-2"
+                placeholder="Recommended: 120–160 characters summarizing the experience and pricing."
+              />
+              <TextField
+                id="ogImageUrl"
+                label="Social share image URL override (optional)"
+                value={st.ogImageUrl}
+                onChange={(v) => set("ogImageUrl", v)}
+                error={err("ogImageUrl")}
+                className="sm:col-span-2"
+                placeholder="Defaults to the primary package image"
+              />
+            </div>
           </Section>
 
           <Section title="Internal">

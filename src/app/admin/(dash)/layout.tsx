@@ -2,7 +2,7 @@ import { count, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { notifications } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { ROLE_LABEL, ROLE_PERMISSIONS } from "@/lib/permissions";
+import { can, ROLE_LABEL, ROLE_PERMISSIONS } from "@/lib/permissions";
 import { logoutAction } from "@/lib/actions/auth";
 import { AdminSidebar } from "@/components/admin/sidebar";
 
@@ -12,13 +12,15 @@ export const metadata = { title: "Admin", robots: { index: false, follow: false 
 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const user = await requireUser();
-  const [{ n }] = await db.select({ n: count() }).from(notifications).where(eq(notifications.read, false));
+  const unread = can(user.role, "notifications:view")
+    ? (await db.select({ n: count() }).from(notifications).where(eq(notifications.read, false)))[0].n
+    : 0;
   return (
     <div className="min-h-screen bg-slate-50">
       <AdminSidebar
         permissions={ROLE_PERMISSIONS[user.role]}
         user={{ name: user.name, roleLabel: ROLE_LABEL[user.role] }}
-        unread={n}
+        unread={unread}
         logout={logoutAction}
       />
       <main className="lg:pl-64">

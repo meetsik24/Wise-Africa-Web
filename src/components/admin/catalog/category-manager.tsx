@@ -15,6 +15,10 @@ export type CategoryRow = {
   slug: string;
   description: string | null;
   imageUrl: string | null;
+  imageAlt: string | null;
+  heading: string | null;
+  metaTitle: string | null;
+  metaDescription: string | null;
   sort: number;
   packageCount: number;
 };
@@ -83,6 +87,25 @@ function CategoryFields({ cat, kind }: { cat?: CategoryRow; kind: PackageKind })
           </div>
         )}
         <input id={`${p}-img`} name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="input" />
+      </div>
+      <div className="sm:col-span-2">
+        <label className="label" htmlFor={`${p}-alt`}>Image alt text</label>
+        <input id={`${p}-alt`} name="imageAlt" maxLength={255} defaultValue={cat?.imageAlt ?? ""} className="input" placeholder="Describe the category photo for SEO & accessibility" />
+      </div>
+      <div className="sm:col-span-2 border-t border-slate-100 pt-3">
+        <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">SEO metadata (optional)</p>
+      </div>
+      <div className="sm:col-span-2">
+        <label className="label" htmlFor={`${p}-heading`}>Page heading (H1 override)</label>
+        <input id={`${p}-heading`} name="heading" maxLength={200} defaultValue={cat?.heading ?? ""} className="input" placeholder="Defaults to category name" />
+      </div>
+      <div className="sm:col-span-2">
+        <label className="label" htmlFor={`${p}-mtitle`}>Meta title</label>
+        <input id={`${p}-mtitle`} name="metaTitle" maxLength={160} defaultValue={cat?.metaTitle ?? ""} className="input" placeholder="Recommended: 50–60 characters" />
+      </div>
+      <div className="sm:col-span-2">
+        <label className="label" htmlFor={`${p}-mdesc`}>Meta description</label>
+        <textarea id={`${p}-mdesc`} name="metaDescription" rows={2} maxLength={320} defaultValue={cat?.metaDescription ?? ""} className="input" placeholder="Recommended: 120–160 characters" />
       </div>
     </div>
   );

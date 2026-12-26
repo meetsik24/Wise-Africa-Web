@@ -18,7 +18,8 @@ function tempPassword() {
 
 const ROLE_HELP: Record<string, string> = {
   super_admin: "Everything, including staff and settings",
-  manager: "All operations, reports and audit log; no staff/settings",
+  manager: "All operations, content, SEO, reports and audit log; no staff/settings",
+  seo_editor: "Tours, categories, services, blog/destination/landing pages, SEO & redirects (no bookings/payments/CRM)",
   sales: "Bookings, customers, payment links, messages",
   accountant: "Payments, refunds, price confirmation, reports",
   operations: "Bookings, calendar, messages",

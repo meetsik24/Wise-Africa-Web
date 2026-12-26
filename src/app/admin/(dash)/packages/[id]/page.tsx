@@ -4,6 +4,7 @@ import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { formatDateTime } from "@/lib/format";
 import { getPackageById, listCategories } from "@/lib/server/catalog";
+import { listInternalLinkTargets } from "@/lib/server/cms";
 import { PageHeader } from "@/components/admin/ui";
 import { PackageStatusBadge } from "@/components/admin/status-badges";
 import { PackageEditor } from "@/components/admin/catalog/package-editor";
@@ -27,10 +28,11 @@ export default async function EditPackagePage({ params, searchParams }: PageProp
   const user = await requirePermission("packages:view");
   const id = Number((await params).id);
   if (!Number.isInteger(id) || id <= 0) notFound();
-  const [pkg, cats, [{ n: bookingCount }]] = await Promise.all([
+  const [pkg, cats, [{ n: bookingCount }], linkTargets] = await Promise.all([
     getPackageById(id),
     listCategories(),
     db.select({ n: count() }).from(bookings).where(eq(bookings.packageId, id)),
+    listInternalLinkTargets(),
   ]);
   if (!pkg) notFound();
   const sp = await searchParams;
@@ -74,6 +76,7 @@ export default async function EditPackagePage({ params, searchParams }: PageProp
           imageCount={pkg.images.length}
           images={<ImageManager packageId={pkg.id} images={pkg.images} canEdit={canEdit} />}
           publicUrl={isPublic ? packageHref(pkg) : null}
+          linkTargets={linkTargets}
         />
       ) : (
         <div className="card p-5 text-sm text-slate-600">
