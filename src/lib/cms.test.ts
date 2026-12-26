@@ -6,6 +6,7 @@ import {
   normalizePath,
   parseGoogleVerificationToken,
   redirectSchema,
+  resolveMetaTitle,
   seoSettingsSchema,
   serviceSchema,
 } from "./cms";
@@ -72,6 +73,14 @@ describe("Services & Google Search Console verification schemas", () => {
     ).toBe("abc_123-XYZ.9");
     expect(parseGoogleVerificationToken("invalid <script>")).toBeNull();
     expect(seoSettingsSchema.parse({ googleSiteVerification: "" }).googleSiteVerification).toBeNull();
+  });
+
+  it("prevents doubled WiseAfrica suffix in meta titles", () => {
+    expect(resolveMetaTitle("Zanzibar Car Hire (USD 55) | WiseAfrica", "Car Hire")).toEqual({
+      absolute: "Zanzibar Car Hire (USD 55) | WiseAfrica",
+    });
+    expect(resolveMetaTitle("Zanzibar Car Hire (USD 55)", "Car Hire")).toBe("Zanzibar Car Hire (USD 55)");
+    expect(resolveMetaTitle(null, "Car Hire in Zanzibar")).toBe("Car Hire in Zanzibar");
   });
 });
 

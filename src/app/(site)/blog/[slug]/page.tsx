@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { formatDate } from "@/lib/format";
 import { stripMarkdown } from "@/lib/markdown";
+import { resolveMetaTitle } from "@/lib/cms";
 import { redirectIfFound } from "@/lib/server/cms";
 import { Breadcrumbs } from "@/components/site/page-hero";
 import { RichText } from "@/components/site/rich-text";
@@ -16,16 +17,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const post = await getContentPageCached("blog", slug);
   if (!post) return { title: "Article not found" };
-  const title = post.metaTitle || post.title;
+  const titleStr = post.metaTitle || post.title;
   const description = post.metaDescription || truncate(stripMarkdown(post.excerpt || post.body), 160);
   const url = `/blog/${post.slug}`;
   const shareImage = post.ogImageUrl || post.heroImageUrl;
   return {
-    title,
+    title: resolveMetaTitle(post.metaTitle, post.title),
     description,
     alternates: { canonical: url },
     openGraph: {
-      title,
+      title: titleStr,
       description,
       url,
       type: "article",

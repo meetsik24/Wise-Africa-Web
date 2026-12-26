@@ -6,7 +6,7 @@ import { ArrowRight, Car, Check, Info } from "lucide-react";
 import { formatMoney } from "@/lib/pricing";
 import { whatsappLink } from "@/lib/format";
 import { stripMarkdown } from "@/lib/markdown";
-import { servicePublicPath } from "@/lib/cms";
+import { resolveMetaTitle, servicePublicPath } from "@/lib/cms";
 import { redirectIfFound } from "@/lib/server/cms";
 import { Breadcrumbs } from "@/components/site/page-hero";
 import { RichText } from "@/components/site/rich-text";
@@ -19,18 +19,18 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const svc = await getServiceCached(slug);
   if (!svc) return { title: "Service not found" };
-  const title = svc.metaTitle || `${svc.name} in Zanzibar`;
+  const titleStr = svc.metaTitle || `${svc.name} in Zanzibar`;
   const description =
     svc.metaDescription ||
     truncate(stripMarkdown(svc.shortDescription || svc.description), 160) ||
     `${svc.name} with WiseAfrica Travel & Tours.`;
   const url = servicePublicPath(svc.slug);
   return {
-    title,
+    title: resolveMetaTitle(svc.metaTitle, `${svc.name} in Zanzibar`),
     description,
     alternates: { canonical: url },
     openGraph: {
-      title,
+      title: titleStr,
       description,
       url,
       images: svc.imageUrl ? [{ url: svc.imageUrl, alt: svc.imageAlt || svc.name }] : undefined,

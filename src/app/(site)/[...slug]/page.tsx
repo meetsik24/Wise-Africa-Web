@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { stripMarkdown } from "@/lib/markdown";
+import { resolveMetaTitle } from "@/lib/cms";
 import { redirectIfFound } from "@/lib/server/cms";
 import { PageHero } from "@/components/site/page-hero";
 import { RichText } from "@/components/site/rich-text";
@@ -15,16 +16,16 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (slug.length !== 1) return { title: "Page not found" };
   const page = await getContentPageCached("landing", slug[0]);
   if (!page) return { title: "Page not found" };
-  const title = page.metaTitle || page.title;
+  const titleStr = page.metaTitle || page.title;
   const description = page.metaDescription || truncate(stripMarkdown(page.excerpt || page.body), 160);
   const url = `/${page.slug}`;
   const shareImage = page.ogImageUrl || page.heroImageUrl;
   return {
-    title,
+    title: resolveMetaTitle(page.metaTitle, page.title),
     description,
     alternates: { canonical: url },
     openGraph: {
-      title,
+      title: titleStr,
       description,
       url,
       images: shareImage ? [{ url: shareImage, alt: page.heroImageAlt || page.title }] : undefined,

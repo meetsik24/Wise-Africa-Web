@@ -78,6 +78,15 @@ export function servicePublicPath(slug: string): string {
   return `/services/${slug}`;
 }
 
+/**
+ * Prevents doubled brand suffixes (e.g. "... | WiseAfrica | WiseAfrica Travel & Tours")
+ * when an editor's custom metaTitle already mentions WiseAfrica.
+ */
+export function resolveMetaTitle(custom: string | null | undefined, fallback: string): string | { absolute: string } {
+  const title = custom?.trim() || fallback;
+  return /wiseafrica/i.test(title) ? { absolute: title } : title;
+}
+
 /** Normalize a URL path for redirect matching: leading `/`, lowercase, no trailing slash (except `/`), no query/hash. */
 export function normalizePath(raw: string): string {
   const trimmed = raw.trim();
