@@ -7,7 +7,8 @@ import { whatsappLink } from "@/lib/format";
 import type { FullPackage } from "@/lib/server/catalog";
 import { PackageCard } from "@/components/site/package-card";
 import { SectionHeading } from "@/components/site/section-heading";
-import { HeroVideo, type HeroClip } from "@/components/site/hero-video";
+import { HeroVideo } from "@/components/site/hero-video";
+import { HOME_CLIPS } from "@/components/site/hero-clips";
 import { JsonLd } from "@/components/site/json-ld";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
 import { getSettingsCached, groupByCategory, listCategoriesCached, listPackagesCached } from "@/components/site/data";
@@ -26,15 +27,6 @@ export const metadata: Metadata = {
     images: ["/images/site/stone-town-dhow.webp"],
   },
 };
-
-// Hero background clips, played in order. Dolphins: WiseAfrica's own footage (Mnemba); others generated (docs/IMAGES.md).
-const HERO_CLIPS: HeroClip[] = [
-  { src: "/video/hero-dhow.mp4", poster: "/video/hero-dhow-poster.jpg", label: "Dhow off Stone Town" },
-  { src: "/video/hero-dolphins.mp4", poster: "/video/hero-dolphins-poster.jpg", label: "Dolphins off Mnemba" },
-  { src: "/video/hero-nungwi.mp4", poster: "/video/hero-nungwi-poster.jpg", label: "Nungwi beach" },
-  { src: "/video/hero-serengeti.mp4", poster: "/video/hero-serengeti-poster.jpg", label: "Elephants in the Serengeti" },
-  { src: "/video/hero-stone-town.mp4", poster: "/video/hero-stone-town-poster.jpg", label: "Stone Town" },
-];
 
 function lowestPerPerson(pkgs: FullPackage[]): { amount: number; currency: string } | null {
   let best: { amount: number; currency: string } | null = null;
@@ -81,7 +73,7 @@ export default async function HomePage() {
 
       {/* Hero */}
       <section className="relative isolate overflow-hidden bg-navy-950 text-white">
-        <HeroVideo clips={HERO_CLIPS} />
+        <HeroVideo clips={HOME_CLIPS} />
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950/90 via-navy-950/55 to-navy-950/10" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-navy-950/60 to-transparent" />
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8 lg:py-36">
@@ -152,6 +144,10 @@ export default async function HomePage() {
                         {packages.length} tour{packages.length === 1 ? "" : "s"}
                         {low ? ` · from ${formatMoney(low.amount, low.currency)} per person` : ""}
                       </span>
+                    </span>
+                    {/* The whole card is the link; this is its visible call to action */}
+                    <span className="btn btn-gold shrink-0 px-4 py-2 text-sm shadow-md transition group-hover:brightness-105">
+                      View &amp; Book <ArrowRight className="h-4 w-4" aria-hidden="true" />
                     </span>
                   </span>
                 </Link>

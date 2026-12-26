@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import { HeroVideo, type HeroClip } from "@/components/site/hero-video";
 
 export interface Crumb {
   href?: string;
@@ -14,6 +15,7 @@ export function PageHero({
   image = "/images/site/stone-town-dhow.webp",
   crumbs = [],
   eyebrow,
+  clips,
   children,
 }: {
   title: string;
@@ -21,12 +23,18 @@ export function PageHero({
   image?: string | null;
   crumbs?: Crumb[];
   eyebrow?: string;
+  /** Background video clips; when given they replace the image. */
+  clips?: HeroClip[];
   children?: React.ReactNode;
 }) {
   return (
     <section className="relative isolate overflow-hidden bg-navy-900 text-white">
-      {image && <Image src={image} alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-40" />}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950/90 via-navy-900/70 to-navy-900/30" />
+      {clips?.length ? (
+        <HeroVideo clips={clips} />
+      ) : (
+        image && <Image src={image} alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-40" />
+      )}
+      <div className={`absolute inset-0 -z-10 bg-gradient-to-r ${clips?.length ? "from-navy-950/90 via-navy-950/60 to-navy-950/20" : "from-navy-950/90 via-navy-900/70 to-navy-900/30"}`} />
       <div className="mx-auto max-w-7xl px-4 pt-8 pb-12 sm:px-6 sm:pt-12 sm:pb-16 lg:px-8">
         {crumbs.length > 0 && <Breadcrumbs crumbs={crumbs} />}
         {eyebrow && <p className="mt-6 text-sm font-semibold text-gold-400">{eyebrow}</p>}

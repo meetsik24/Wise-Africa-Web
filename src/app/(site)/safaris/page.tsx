@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/site/page-hero";
+import { SAFARI_CLIPS } from "@/components/site/hero-clips";
 import { SafariBrowser } from "@/components/site/safari-browser";
 import { JsonLd } from "@/components/site/json-ld";
 import { listCategoriesCached, listPackagesCached } from "@/components/site/data";
@@ -43,6 +44,7 @@ export default async function SafarisPage({ searchParams }: PageProps<"/safaris"
         title="Tanzania Safaris"
         intro="From a day in Tarangire to fly-in chimpanzee treks in the far west. Safaris start from Arusha, Dar es Salaam or Zanzibar, shared or private."
         image="/images/site/safari.webp"
+        clips={SAFARI_CLIPS}
         crumbs={[{ label: "Safaris" }]}
       />
       <SafariBrowser

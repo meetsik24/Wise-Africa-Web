@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Info } from "lucide-react";
 import { PageHero } from "@/components/site/page-hero";
+import { ZANZIBAR_CLIPS } from "@/components/site/hero-clips";
 import { PackageCard } from "@/components/site/package-card";
 import { JsonLd } from "@/components/site/json-ld";
 import { groupByCategory, listCategoriesCached, listPackagesCached } from "@/components/site/data";
@@ -40,6 +41,7 @@ export default async function ZanzibarToursPage() {
         title="Zanzibar Tours"
         intro="Boat trips to the sandbanks and reefs, Stone Town, spice farms, Jozani Forest, the beaches and activities on land and sea. Prices are per person in USD."
         image="/images/site/zanzibar.webp"
+        clips={ZANZIBAR_CLIPS}
         crumbs={[{ label: "Zanzibar Tours" }]}
       >
         <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm text-white ring-1 ring-white/20 backdrop-blur">
