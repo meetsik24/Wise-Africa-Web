@@ -36,6 +36,9 @@ export function SiteFooter({ s }: { s: SiteSettings }) {
           <ul className="mt-4 space-y-2.5 text-sm">
             <li><Link href="/zanzibar-tours" className="hover:text-white">Zanzibar Tours</Link></li>
             <li><Link href="/safaris" className="hover:text-white">Tanzania Safaris</Link></li>
+            <li><Link href="/services" className="hover:text-white">Transfers &amp; Car Hire</Link></li>
+            <li><Link href="/destinations" className="hover:text-white">Destinations</Link></li>
+            <li><Link href="/blog" className="hover:text-white">Travel Blog</Link></li>
             <li><Link href="/book" className="hover:text-white">Request a booking</Link></li>
             <li><Link href="/about" className="hover:text-white">About us</Link></li>
           </ul>

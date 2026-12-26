@@ -23,7 +23,9 @@ import { PriceDisplay } from "@/components/site/price-display";
 import { PackageCard, packageHref } from "@/components/site/package-card";
 import { Breadcrumbs, type Crumb } from "@/components/site/page-hero";
 import { JsonLd } from "@/components/site/json-ld";
+import { RichText } from "@/components/site/rich-text";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
+import { stripMarkdown } from "@/lib/markdown";
 import { absoluteUrl, truncate } from "@/components/site/site-utils";
 
 export function PackageDetail({
@@ -42,7 +44,6 @@ export function PackageDetail({
   const noun = isSafari ? "safari" : "tour";
   const images = orderedImages(pkg);
   const wa = whatsappLink(settings.whatsapp, `Hello WiseAfrica, I have a question about "${pkg.name}".`);
-  const paragraphs = (pkg.description ?? "").split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
 
   const facts: { icon: React.ElementType; label: string; value: string }[] = [];
   if (pkg.durationLabel) facts.push({ icon: Clock, label: "Duration", value: pkg.durationLabel });
@@ -84,7 +85,7 @@ export function PackageDetail({
             )}
           </div>
           <h1 className="mt-3 max-w-4xl text-3xl leading-tight font-extrabold text-navy-900 text-balance sm:text-4xl lg:text-5xl">
-            {pkg.name}
+            {pkg.heading || pkg.name}
           </h1>
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
             {pkg.durationLabel && (
@@ -109,11 +110,7 @@ export function PackageDetail({
             <section aria-labelledby="overview">
               <h2 id="overview" className="text-2xl font-bold text-navy-900">Overview</h2>
               {pkg.shortDescription && <p className="mt-4 text-lg leading-relaxed text-slate-700">{pkg.shortDescription}</p>}
-              {paragraphs.map((p, i) => (
-                <p key={i} className="mt-4 leading-relaxed text-slate-600">
-                  {p}
-                </p>
-              ))}
+              {pkg.description && <RichText content={pkg.description} className="mt-4 space-y-4 leading-relaxed text-slate-600" />}
             </section>
 
             {facts.length > 0 && (
@@ -350,7 +347,7 @@ function jsonLd(pkg: FullPackage, images: FullPackage["images"], crumbs: Crumb[]
       "@context": "https://schema.org",
       "@type": "TouristTrip",
       name: pkg.name,
-      description: truncate(pkg.shortDescription || pkg.description, 300),
+      description: truncate(stripMarkdown(pkg.shortDescription || pkg.description), 300),
       url,
       image: images.map((i) => absoluteUrl(i.url)),
       touristType: pkg.categories.map((c) => c.name),

@@ -13,6 +13,7 @@ export function PageHero({
   title,
   intro,
   image = "/images/site/stone-town-dhow.webp",
+  imageAlt,
   crumbs = [],
   eyebrow,
   clips,
@@ -21,6 +22,7 @@ export function PageHero({
   title: string;
   intro?: string | null;
   image?: string | null;
+  imageAlt?: string | null;
   crumbs?: Crumb[];
   eyebrow?: string;
   /** Background video clips; when given they replace the image. */
@@ -32,7 +34,7 @@ export function PageHero({
       {clips?.length ? (
         <HeroVideo clips={clips} />
       ) : (
-        image && <Image src={image} alt="" fill priority sizes="100vw" className="-z-10 object-cover opacity-40" />
+        image && <Image src={image} alt={imageAlt ?? ""} fill priority sizes="100vw" className="-z-10 object-cover opacity-40" />
       )}
       <div className={`absolute inset-0 -z-10 bg-gradient-to-r ${clips?.length ? "from-navy-950/90 via-navy-950/60 to-navy-950/20" : "from-navy-950/90 via-navy-900/70 to-navy-900/30"}`} />
       <div className="mx-auto max-w-7xl px-4 pt-8 pb-12 sm:px-6 sm:pt-12 sm:pb-16 lg:px-8">

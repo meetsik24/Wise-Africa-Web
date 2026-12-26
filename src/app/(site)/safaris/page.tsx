@@ -3,29 +3,38 @@ import { PageHero } from "@/components/site/page-hero";
 import { SAFARI_CLIPS } from "@/components/site/hero-clips";
 import { SafariBrowser } from "@/components/site/safari-browser";
 import { JsonLd } from "@/components/site/json-ld";
-import { listCategoriesCached, listPackagesCached } from "@/components/site/data";
+import { RichText } from "@/components/site/rich-text";
+import { getSitePageCached, listCategoriesCached, listPackagesCached } from "@/components/site/data";
 import { absoluteUrl, firstParam } from "@/components/site/site-utils";
 
 export async function generateMetadata({ searchParams }: PageProps<"/safaris">): Promise<Metadata> {
   const sp = await searchParams;
   const categorySlug = firstParam(sp.category);
-  const categories = await listCategoriesCached("safari");
+  const [categories, override] = await Promise.all([listCategoriesCached("safari"), getSitePageCached("safaris")]);
   const cat = categories.find((c) => c.slug === categorySlug);
-  const title = cat ? `${cat.name}: Tanzania Safaris` : "Tanzania Safaris: Serengeti, Ngorongoro, Nyerere and more";
+  const title = cat
+    ? cat.metaTitle || `${cat.name}: Tanzania Safaris`
+    : override?.metaTitle || "Tanzania Safaris: Serengeti, Ngorongoro, Nyerere and more";
+  const description = cat
+    ? cat.metaDescription || cat.description || `${cat.name} in Tanzania with WiseAfrica Travel & Tours.`
+    : override?.metaDescription ||
+      "Tanzania safaris from Arusha, Dar es Salaam and Zanzibar: budget to luxury, fly-in safaris and the northern, southern and western circuits. Shared and private options.";
   return {
     title,
-    description:
-      cat?.description ??
-      "Tanzania safaris from Arusha, Dar es Salaam and Zanzibar: budget to luxury, fly-in safaris and the northern, southern and western circuits. Shared and private options.",
+    description,
     // filtered views point at the canonical category page
     alternates: { canonical: cat ? `/safaris/category/${cat.slug}` : "/safaris" },
-    openGraph: { title, url: "/safaris", images: ["/images/site/safari.webp"] },
+    openGraph: { title, description, url: "/safaris", images: [override?.ogImageUrl || override?.heroImageUrl || "/images/site/safari.webp"] },
   };
 }
 
 export default async function SafarisPage({ searchParams }: PageProps<"/safaris">) {
   const sp = await searchParams;
-  const [categories, safaris] = await Promise.all([listCategoriesCached("safari"), listPackagesCached("safari")]);
+  const [categories, safaris, override] = await Promise.all([
+    listCategoriesCached("safari"),
+    listPackagesCached("safari"),
+    getSitePageCached("safaris"),
+  ]);
   const activeCategory = categories.find((c) => c.slug === firstParam(sp.category)) ?? null;
   const activeFrom = firstParam(sp.from)?.toLowerCase() || null;
 
@@ -41,10 +50,14 @@ export default async function SafarisPage({ searchParams }: PageProps<"/safaris"
       />
       <PageHero
         eyebrow="Tanzania wildlife"
-        title="Tanzania Safaris"
-        intro="From a day in Tarangire to fly-in chimpanzee treks in the far west. Safaris start from Arusha, Dar es Salaam or Zanzibar, shared or private."
-        image="/images/site/safari.webp"
-        clips={SAFARI_CLIPS}
+        title={override?.heading || "Tanzania Safaris"}
+        intro={
+          override?.excerpt ||
+          "From a day in Tarangire to fly-in chimpanzee treks in the far west. Safaris start from Arusha, Dar es Salaam or Zanzibar, shared or private."
+        }
+        image={override?.heroImageUrl || "/images/site/safari.webp"}
+        imageAlt={override?.heroImageAlt}
+        clips={override?.heroImageUrl ? undefined : SAFARI_CLIPS}
         crumbs={[{ label: "Safaris" }]}
       />
       <SafariBrowser
@@ -60,6 +73,11 @@ export default async function SafarisPage({ searchParams }: PageProps<"/safaris"
           return s ? `/safaris?${s}` : "/safaris";
         }}
       />
+      {override?.body && (
+        <section className="mx-auto max-w-4xl px-4 pt-12 sm:px-6 lg:px-8">
+          <RichText content={override.body} />
+        </section>
+      )}
     </>
   );
 }

@@ -1,13 +1,20 @@
 import "server-only";
 import { cache } from "react";
 import { getPublicPackageBySlug, listCategories, listPublicPackages, type FullPackage } from "@/lib/server/catalog";
+import { getPublicContentPage, getPublicServiceBySlug, getSitePageOverride, listPublicContentPages, listPublicServices } from "@/lib/server/cms";
 import { getSettings } from "@/lib/server/common";
+import type { ContentKind } from "@/db/schema";
 
 /** Request-scoped caches so generateMetadata and the page share one DB round-trip. */
 export const getPackageCached = cache((slug: string) => getPublicPackageBySlug(slug));
 export const listPackagesCached = cache((kind: "safari" | "zanzibar_tour") => listPublicPackages(kind));
 export const listCategoriesCached = cache((kind: "safari" | "zanzibar_tour") => listCategories(kind));
 export const getSettingsCached = cache(() => getSettings());
+export const listServicesCached = cache(() => listPublicServices());
+export const getServiceCached = cache((slug: string) => getPublicServiceBySlug(slug));
+export const listContentPagesCached = cache((kind: ContentKind) => listPublicContentPages(kind));
+export const getContentPageCached = cache((kind: ContentKind, slug: string) => getPublicContentPage(kind, slug));
+export const getSitePageCached = cache((slug: string) => getSitePageOverride(slug));
 
 /** Up to `limit` other packages of the same kind, preferring ones that share a category. */
 export async function relatedPackages(pkg: FullPackage, limit = 3): Promise<FullPackage[]> {

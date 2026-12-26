@@ -4,28 +4,46 @@ import Link from "next/link";
 import { CheckCircle2, CreditCard, MessageSquareText } from "lucide-react";
 import { formatPriceOption, isOptionValid, todayISO } from "@/lib/pricing";
 import { whatsappLink } from "@/lib/format";
-import { BookingForm, type BookablePackage } from "@/components/site/booking-form";
+import { BookingForm, type BookablePackage, type BookableService } from "@/components/site/booking-form";
 import { PageHero } from "@/components/site/page-hero";
+import { RichText } from "@/components/site/rich-text";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
-import { getSettingsCached, listPackagesCached } from "@/components/site/data";
+import { getSettingsCached, getSitePageCached, listPackagesCached, listServicesCached } from "@/components/site/data";
 import { firstParam } from "@/components/site/site-utils";
 
-export const metadata: Metadata = {
-  title: "Request a Booking",
-  description:
-    "Send a booking request for a Zanzibar tour or Tanzania safari. No payment now: WiseAfrica confirms availability and your final price first.",
-  alternates: { canonical: "/book" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const override = await getSitePageCached("book");
+  return {
+    title: override?.metaTitle || "Request a Booking",
+    description:
+      override?.metaDescription ||
+      "Send a booking request for a Zanzibar tour, Tanzania safari, transfer or car hire. No payment now: WiseAfrica confirms availability and your final price first.",
+    alternates: { canonical: "/book" },
+  };
+}
 
 export default async function BookPage({ searchParams }: PageProps<"/book">) {
   const sp = await searchParams;
   const requested = firstParam(sp.package);
-  const [tours, safaris, settings] = await Promise.all([
+  const requestedService = firstParam(sp.service);
+  const requestedVehicle = firstParam(sp.vehicle);
+  const [tours, safaris, servicesList, settings, override] = await Promise.all([
     listPackagesCached("zanzibar_tour"),
     listPackagesCached("safari"),
+    listServicesCached(),
     getSettingsCached(),
+    getSitePageCached("book"),
   ]);
   const today = todayISO();
+
+  const bookableServices: BookableService[] = servicesList.map((s) => ({
+    slug: s.slug,
+    name: s.name,
+    priceAmount: s.priceAmount,
+    currency: s.currency,
+    priceUnit: s.priceUnit,
+    vehicleOptions: s.vehicleOptions,
+  }));
 
   // Only published packages, and only their currently valid options, can be requested.
   const bookable: BookablePackage[] = [...tours, ...safaris]
@@ -66,6 +84,7 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
     .filter((p) => p.options.length > 0);
 
   const selected = [...tours, ...safaris].find((p) => p.slug === requested);
+  const selectedService = servicesList.find((s) => s.slug === requestedService);
   const selectedUnavailable = selected && selected.status !== "published";
   const minDate = addDays(today, 1);
   const wa = whatsappLink(settings.whatsapp, "Hello WiseAfrica, I'd like help with a booking.");
@@ -73,9 +92,13 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
   return (
     <>
       <PageHero
-        title="Request a booking"
-        intro="Tell us what you would like to do. You don't pay now. We check availability, confirm the final price and then send a secure payment link."
-        image="/images/site/stone-town-dhow.webp"
+        title={override?.heading || "Request a booking"}
+        intro={
+          override?.excerpt ||
+          "Tell us what you would like to book — a tour, safari, airport transfer or car hire. You don't pay now. We confirm availability and the final price first."
+        }
+        image={override?.heroImageUrl || "/images/site/stone-town-dhow.webp"}
+        imageAlt={override?.heroImageAlt}
         crumbs={[{ label: "Book" }]}
       />
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:px-8">
@@ -91,13 +114,37 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
           )}
           <BookingForm
             packages={bookable}
+            services={bookableServices}
             initialSlug={requested}
+            initialServiceSlug={requestedService}
+            initialVehicle={requestedVehicle}
             minDate={minDate}
             depositPercent={settings.depositPercent}
           />
+          {override?.body && (
+            <div className="mt-10 border-t border-slate-200 pt-8">
+              <RichText content={override.body} />
+            </div>
+          )}
         </div>
 
         <aside className="space-y-6">
+          {selectedService && selectedService.imageUrl && (
+            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+              <div className="relative aspect-[16/10]">
+                <Image src={selectedService.imageUrl} alt={selectedService.imageAlt || selectedService.name} fill sizes="340px" className="object-cover" />
+              </div>
+              <div className="p-4">
+                <p className="text-xs font-semibold text-ocean-600 uppercase">Service selected</p>
+                <p className="mt-1 font-bold text-navy-900">{selectedService.name}</p>
+                {selectedService.priceAmount && (
+                  <p className="text-sm text-slate-600">
+                    {selectedService.currency} {Number(selectedService.priceAmount)} {selectedService.priceUnit}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
           {selected && selected.primaryImage && !selectedUnavailable && (
             <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
               <div className="relative aspect-[16/10]">

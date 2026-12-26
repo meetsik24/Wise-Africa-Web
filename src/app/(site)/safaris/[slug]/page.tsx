@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import { redirectIfFound } from "@/lib/server/cms";
 import { PackageDetail } from "@/components/site/package-detail";
 import { getPackageCached, getSettingsCached, relatedPackages } from "@/components/site/data";
 import { packageMetadata } from "@/components/site/package-metadata";
@@ -14,7 +15,10 @@ export async function generateMetadata({ params }: PageProps<"/safaris/[slug]">)
 export default async function SafariPage({ params }: PageProps<"/safaris/[slug]">) {
   const { slug } = await params;
   const pkg = await getPackageCached(slug);
-  if (!pkg) notFound();
+  if (!pkg) {
+    await redirectIfFound(`/safaris/${slug}`);
+    notFound();
+  }
   if (pkg.kind !== "safari") permanentRedirect(`/tours/${pkg.slug}`);
   const [related, settings] = await Promise.all([relatedPackages(pkg), getSettingsCached()]);
   const cat = pkg.categories[0];

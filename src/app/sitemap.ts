@@ -1,18 +1,28 @@
 import type { MetadataRoute } from "next";
 import { listCategories, listPublicPackages } from "@/lib/server/catalog";
+import { listPublicContentPages, listPublicServices } from "@/lib/server/cms";
+import { contentPublicPath, servicePublicPath } from "@/lib/cms";
 import { absoluteUrl } from "@/components/site/site-utils";
 
-// Catalogue changes in the admin should show up without a rebuild.
+// Catalogue and CMS changes in the admin should show up without a rebuild.
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [packages, categories] = await Promise.all([listPublicPackages(), listCategories()]);
+  const [packages, categories, services, pages] = await Promise.all([
+    listPublicPackages(),
+    listCategories(),
+    listPublicServices(),
+    listPublicContentPages(),
+  ]);
   const now = new Date();
 
   const staticPages: MetadataRoute.Sitemap = [
     { url: absoluteUrl("/"), lastModified: now, changeFrequency: "weekly", priority: 1 },
     { url: absoluteUrl("/zanzibar-tours"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
     { url: absoluteUrl("/safaris"), lastModified: now, changeFrequency: "weekly", priority: 0.9 },
+    { url: absoluteUrl("/services"), lastModified: now, changeFrequency: "weekly", priority: 0.85 },
+    { url: absoluteUrl("/destinations"), lastModified: now, changeFrequency: "weekly", priority: 0.8 },
+    { url: absoluteUrl("/blog"), lastModified: now, changeFrequency: "weekly", priority: 0.75 },
     { url: absoluteUrl("/book"), changeFrequency: "monthly", priority: 0.6 },
     { url: absoluteUrl("/about"), changeFrequency: "monthly", priority: 0.5 },
     { url: absoluteUrl("/contact"), changeFrequency: "monthly", priority: 0.5 },
@@ -34,5 +44,23 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...(p.primaryImage ? { images: [absoluteUrl(p.primaryImage)] } : {}),
   }));
 
-  return [...staticPages, ...categoryPages, ...packagePages];
+  const servicePages: MetadataRoute.Sitemap = services.map((s) => ({
+    url: absoluteUrl(servicePublicPath(s.slug)),
+    lastModified: s.updatedAt,
+    changeFrequency: "weekly",
+    priority: 0.8,
+    ...(s.imageUrl ? { images: [absoluteUrl(s.imageUrl)] } : {}),
+  }));
+
+  const cmsPages: MetadataRoute.Sitemap = pages
+    .filter((p) => p.kind !== "site_page")
+    .map((p) => ({
+      url: absoluteUrl(contentPublicPath(p.kind, p.slug)),
+      lastModified: p.updatedAt,
+      changeFrequency: p.kind === "blog" ? "monthly" : "weekly",
+      priority: p.kind === "destination" ? 0.8 : 0.7,
+      ...(p.heroImageUrl ? { images: [absoluteUrl(p.heroImageUrl)] } : {}),
+    }));
+
+  return [...staticPages, ...categoryPages, ...packagePages, ...servicePages, ...cmsPages];
 }

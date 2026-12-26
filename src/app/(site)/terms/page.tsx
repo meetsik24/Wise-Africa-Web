@@ -1,16 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/site/page-hero";
-import { getSettingsCached } from "@/components/site/data";
+import { RichText } from "@/components/site/rich-text";
+import { getSettingsCached, getSitePageCached } from "@/components/site/data";
 
-export const metadata: Metadata = {
-  title: "Booking Terms & Cancellation Policy",
-  description: "How booking, prices, payment and cancellations work with WiseAfrica Travel & Tours.",
-  alternates: { canonical: "/terms" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const override = await getSitePageCached("terms");
+  return {
+    title: override?.metaTitle || "Booking Terms & Cancellation Policy",
+    description: override?.metaDescription || "How booking, prices, payment and cancellations work with WiseAfrica Travel & Tours.",
+    alternates: { canonical: "/terms" },
+  };
+}
 
 export default async function TermsPage() {
-  const s = await getSettingsCached();
+  const [s, override] = await Promise.all([getSettingsCached(), getSitePageCached("terms")]);
   const sections = [
     {
       id: "booking",
@@ -34,10 +38,11 @@ export default async function TermsPage() {
   return (
     <>
       <PageHero
-        title="Booking terms & cancellation policy"
-        intro="Please read these terms before sending a booking request."
+        title={override?.heading || "Booking terms & cancellation policy"}
+        intro={override?.excerpt || "Please read these terms before sending a booking request."}
         crumbs={[{ label: "Terms" }]}
-        image="/images/site/stone-town-street.webp"
+        image={override?.heroImageUrl || "/images/site/stone-town-street.webp"}
+        imageAlt={override?.heroImageAlt}
       />
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:px-8">
         <nav aria-label="On this page" className="lg:sticky lg:top-32 lg:self-start">
@@ -74,6 +79,11 @@ export default async function TermsPage() {
               )}
             </section>
           ))}
+          {override?.body && (
+            <div className="border-t border-slate-200 pt-8">
+              <RichText content={override.body} />
+            </div>
+          )}
           <p className="rounded-xl bg-sand-100 p-5 text-sm text-slate-700">
             Questions about these terms?{" "}
             <Link href="/contact" className="font-semibold text-navy-800 underline underline-offset-2">

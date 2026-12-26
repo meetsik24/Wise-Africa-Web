@@ -5,24 +5,35 @@ import { PageHero } from "@/components/site/page-hero";
 import { ZANZIBAR_CLIPS } from "@/components/site/hero-clips";
 import { PackageCard } from "@/components/site/package-card";
 import { JsonLd } from "@/components/site/json-ld";
-import { groupByCategory, listCategoriesCached, listPackagesCached } from "@/components/site/data";
+import { RichText } from "@/components/site/rich-text";
+import { getSitePageCached, groupByCategory, listCategoriesCached, listPackagesCached } from "@/components/site/data";
 import { absoluteUrl } from "@/components/site/site-utils";
 
-export const metadata: Metadata = {
-  title: "Zanzibar Tours: Boat Trips, Stone Town, Spice Farms & Beaches",
-  description:
-    "All Zanzibar tours in one place: boat trips and snorkelling, Stone Town and spice tours, Jozani Forest, beaches, adventure activities and combination days. Prices in USD per person.",
-  alternates: { canonical: "/zanzibar-tours" },
-  openGraph: {
-    title: "Zanzibar Tours | WiseAfrica Travel & Tours",
-    description: "Ocean & boat tours, cultural tours, nature, beaches, adventure activities and combination packages in Zanzibar.",
-    url: "/zanzibar-tours",
-    images: ["/images/site/zanzibar.webp"],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const override = await getSitePageCached("zanzibar-tours");
+  const title = override?.metaTitle || "Zanzibar Tours: Boat Trips, Stone Town, Spice Farms & Beaches";
+  const description =
+    override?.metaDescription ||
+    "All Zanzibar tours in one place: boat trips and snorkelling, Stone Town and spice tours, Jozani Forest, beaches, adventure activities and combination days. Prices in USD per person.";
+  return {
+    title,
+    description,
+    alternates: { canonical: "/zanzibar-tours" },
+    openGraph: {
+      title,
+      description,
+      url: "/zanzibar-tours",
+      images: [override?.ogImageUrl || override?.heroImageUrl || "/images/site/zanzibar.webp"],
+    },
+  };
+}
 
 export default async function ZanzibarToursPage() {
-  const [categories, tours] = await Promise.all([listCategoriesCached("zanzibar_tour"), listPackagesCached("zanzibar_tour")]);
+  const [categories, tours, override] = await Promise.all([
+    listCategoriesCached("zanzibar_tour"),
+    listPackagesCached("zanzibar_tour"),
+    getSitePageCached("zanzibar-tours"),
+  ]);
   const groups = groupByCategory(categories, tours).filter((g) => g.packages.length > 0);
   const uncategorised = tours.filter((t) => t.categories.length === 0);
 
@@ -38,10 +49,14 @@ export default async function ZanzibarToursPage() {
       />
       <PageHero
         eyebrow="Karibu Zanzibar"
-        title="Zanzibar Tours"
-        intro="Boat trips to the sandbanks and reefs, Stone Town, spice farms, Jozani Forest, the beaches and activities on land and sea. Prices are per person in USD."
-        image="/images/site/zanzibar.webp"
-        clips={ZANZIBAR_CLIPS}
+        title={override?.heading || "Zanzibar Tours"}
+        intro={
+          override?.excerpt ||
+          "Boat trips to the sandbanks and reefs, Stone Town, spice farms, Jozani Forest, the beaches and activities on land and sea. Prices are per person in USD."
+        }
+        image={override?.heroImageUrl || "/images/site/zanzibar.webp"}
+        imageAlt={override?.heroImageAlt}
+        clips={override?.heroImageUrl ? undefined : ZANZIBAR_CLIPS}
         crumbs={[{ label: "Zanzibar Tours" }]}
       >
         <p className="mt-6 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm text-white ring-1 ring-white/20 backdrop-blur">
@@ -110,6 +125,11 @@ export default async function ZanzibarToursPage() {
                 <PackageCard key={p.id} pkg={p} />
               ))}
             </div>
+          </section>
+        )}
+        {override?.body && (
+          <section className="max-w-3xl pt-14">
+            <RichText content={override.body} />
           </section>
         )}
       </div>

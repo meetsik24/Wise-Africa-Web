@@ -18,23 +18,50 @@ export interface BookablePackage {
   options: BookableOption[];
 }
 
+export interface BookableService {
+  slug: string;
+  name: string;
+  priceAmount: string | null;
+  currency: string;
+  priceUnit: string;
+  vehicleOptions: string[];
+}
+
 const initial: BookingFormState = { ok: true };
 
 export function BookingForm({
   packages,
+  services = [],
   initialSlug,
+  initialServiceSlug,
+  initialVehicle,
   minDate,
   depositPercent,
 }: {
   packages: BookablePackage[];
+  services?: BookableService[];
   initialSlug?: string;
+  initialServiceSlug?: string;
+  initialVehicle?: string;
   minDate: string;
   depositPercent: number;
 }) {
   const [state, formAction, pending] = useActionState(submitBookingRequest, initial);
-  const [slug, setSlug] = useState(() => (packages.some((p) => p.slug === initialSlug) ? initialSlug! : ""));
-  const pkg = packages.find((p) => p.slug === slug) ?? null;
+  const [selection, setSelection] = useState(() => {
+    if (initialServiceSlug && services.some((s) => s.slug === initialServiceSlug)) return `service:${initialServiceSlug}`;
+    if (initialSlug && packages.some((p) => p.slug === initialSlug)) return initialSlug;
+    return "";
+  });
+  const isService = selection.startsWith("service:");
+  const serviceSlug = isService ? selection.slice("service:".length) : "";
+  const service = isService ? (services.find((s) => s.slug === serviceSlug) ?? null) : null;
+  const pkg = !isService ? (packages.find((p) => p.slug === selection) ?? null) : null;
+
   const [optionId, setOptionId] = useState<number | null>(() => defaultOption(pkg));
+  const [vehicleOption, setVehicleOption] = useState<string>(() => {
+    if (service && initialVehicle && service.vehicleOptions.includes(initialVehicle)) return initialVehicle;
+    return service?.vehicleOptions[0] ?? "";
+  });
   const [adultsRaw, setAdults] = useState("2");
   const [childrenRaw, setChildren] = useState("0");
   const adults = toCount(adultsRaw, 1);
@@ -42,7 +69,10 @@ export function BookingForm({
 
   const option = pkg?.options.find((o) => o.id === optionId) ?? null;
   const guests = adults + children;
-  const estimate = useMemo(() => (option ? estimateTotal(option, guests) : null), [option, guests]);
+  const estimate = useMemo(() => {
+    if (service) return service.priceAmount !== null ? Number(service.priceAmount) : null;
+    return option ? estimateTotal(option, guests) : null;
+  }, [service, option, guests]);
 
   const errors = !state.ok ? (state.fieldErrors ?? {}) : {};
   const err = (k: string) => errors[k]?.[0];
@@ -50,9 +80,16 @@ export function BookingForm({
   const zanzibar = packages.filter((p) => p.kind === "zanzibar_tour");
   const safaris = packages.filter((p) => p.kind === "safari");
 
-  function onPackageChange(next: string) {
-    setSlug(next);
-    setOptionId(defaultOption(packages.find((p) => p.slug === next) ?? null));
+  function onSelectionChange(next: string) {
+    setSelection(next);
+    if (next.startsWith("service:")) {
+      const nextSvc = services.find((s) => s.slug === next.slice("service:".length)) ?? null;
+      setOptionId(null);
+      setVehicleOption(nextSvc?.vehicleOptions[0] ?? "");
+    } else {
+      setOptionId(defaultOption(packages.find((p) => p.slug === next) ?? null));
+      setVehicleOption("");
+    }
   }
 
   return (
@@ -84,19 +121,29 @@ export function BookingForm({
 
         <div>
           <label htmlFor="package" className="label">
-            Tour or safari <Req />
+            Tour, safari or service <Req />
           </label>
           <select
             id="package"
             name="package"
             required
             className="input"
-            value={slug}
-            onChange={(e) => onPackageChange(e.target.value)}
+            value={selection}
+            onChange={(e) => onSelectionChange(e.target.value)}
             aria-invalid={Boolean(err("package"))}
             aria-describedby={err("package") ? "package-error" : undefined}
           >
-            <option value="">Choose a tour or safari…</option>
+            <option value="">Choose a tour, safari or service…</option>
+            {services.length > 0 && (
+              <optgroup label="Services (Transfer & Car Hire)">
+                {services.map((s) => (
+                  <option key={s.slug} value={`service:${s.slug}`}>
+                    {s.name}
+                    {s.priceAmount ? ` — ${formatMoney(s.priceAmount, s.currency)} ${s.priceUnit}` : ""}
+                  </option>
+                ))}
+              </optgroup>
+            )}
             {zanzibar.length > 0 && (
               <optgroup label="Zanzibar tours">
                 {zanzibar.map((p) => (
@@ -119,6 +166,30 @@ export function BookingForm({
           <FieldError id="package-error" msg={err("package")} />
           {pkg?.durationLabel && <p className="mt-1 text-xs text-slate-500">Duration: {pkg.durationLabel}</p>}
         </div>
+
+        {service && service.vehicleOptions.length > 0 && (
+          <div>
+            <label htmlFor="vehicleOption" className="label">
+              Vehicle option <Req />
+            </label>
+            <select
+              id="vehicleOption"
+              name="vehicleOption"
+              required
+              value={vehicleOption}
+              onChange={(e) => setVehicleOption(e.target.value)}
+              className="input"
+              aria-invalid={Boolean(err("vehicleOption"))}
+            >
+              {service.vehicleOptions.map((v) => (
+                <option key={v} value={v}>
+                  {v}
+                </option>
+              ))}
+            </select>
+            <FieldError msg={err("vehicleOption")} />
+          </div>
+        )}
 
         {pkg && (
           <div role="radiogroup" aria-labelledby="booking-type-label" aria-describedby={err("priceOptionId") ? "option-error" : undefined}>
@@ -299,12 +370,19 @@ export function BookingForm({
           <Info className="mt-0.5 h-5 w-5 shrink-0 text-navy-800" aria-hidden="true" />
           <div className="text-sm text-navy-900">
             <p className="font-semibold">
-              {option
+              {service
                 ? estimate !== null
-                  ? `Estimated total: ${formatMoney(estimate, option.currency)}`
+                  ? `Displayed price: ${formatMoney(estimate, service.currency)} ${service.priceUnit}`
                   : "Price on Request"
-                : "Choose a tour to see an estimate"}
+                : option
+                  ? estimate !== null
+                    ? `Estimated total: ${formatMoney(estimate, option.currency)}`
+                    : "Price on Request"
+                  : "Choose a tour, safari or service to see an estimate"}
             </p>
+            {service && vehicleOption && (
+              <p className="mt-1 text-slate-700">Selected vehicle: {vehicleOption}.</p>
+            )}
             {option && estimate !== null && (
               <p className="mt-1 text-slate-700">
                 {option.priceBasis === "per_group"

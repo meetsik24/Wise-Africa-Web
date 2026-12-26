@@ -5,7 +5,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { bookingEvents, bookings, contactMessages, customers, packagePriceOptions, packages } from "@/db/schema";
+import { bookingEvents, bookings, contactMessages, customers, packagePriceOptions, packages, services } from "@/db/schema";
 import { runAction, type ActionResult } from "@/lib/action-result";
 import { audit, nextBookingReference, notify, rateLimit } from "@/lib/server/common";
 import { estimateTotal, formatMoney, isOptionValid, todayISO } from "@/lib/pricing";
@@ -22,8 +22,13 @@ const optionalText = (max: number) =>
 
 const BookingSchema = z
   .object({
-    package: z.string().trim().min(1, "Please choose a tour or safari.").max(200),
-    priceOptionId: z.coerce.number({ error: "Please choose shared or private." }).int().positive("Please choose shared or private."),
+    package: z.string().trim().min(1, "Please choose a tour, safari or service.").max(200),
+    priceOptionId: z
+      .string()
+      .optional()
+      .transform((v) => (v && v.trim() ? Number(v) : null))
+      .refine((v) => v === null || (Number.isInteger(v) && v > 0), "Please choose shared or private."),
+    vehicleOption: optionalText(120),
     travelDate: z
       .string()
       .regex(/^\d{4}-\d{2}-\d{2}$/, "Please choose your travel date.")
@@ -61,6 +66,7 @@ function formValues(formData: FormData) {
   return {
     package: get("package") ?? "",
     priceOptionId: get("priceOptionId") ?? "",
+    vehicleOption: get("vehicleOption"),
     travelDate: get("travelDate") ?? "",
     adults: get("adults") ?? "1",
     children: get("children") || "0",
@@ -89,46 +95,104 @@ export async function submitBookingRequest(_prev: BookingFormState, formData: Fo
       };
     }
 
-    // Package must be published (unavailable/draft/archived cannot be booked).
-    const [pkg] = await db
-      .select({ id: packages.id, name: packages.name, kind: packages.kind, status: packages.status })
-      .from(packages)
-      .where(and(eq(packages.slug, data.package), inArray(packages.status, ["published", "unavailable"])))
-      .limit(1);
-    if (!pkg) return { ok: false, error: "This tour could not be found.", fieldErrors: { package: ["Please choose a tour or safari."] } };
-    if (pkg.status !== "published") {
-      return {
-        ok: false,
-        error: "This tour is currently unavailable for booking. Please contact us and we will suggest an alternative.",
-        fieldErrors: { package: ["Currently unavailable."] },
-      };
-    }
-
-    // Option must belong to this package and be valid today. Prices always come from the DB.
-    const [option] = await db
-      .select()
-      .from(packagePriceOptions)
-      .where(and(eq(packagePriceOptions.id, data.priceOptionId), eq(packagePriceOptions.packageId, pkg.id)))
-      .limit(1);
-    const today = todayISO();
-    if (!option || !isOptionValid(option, today)) {
-      return {
-        ok: false,
-        error: "That booking option is no longer available. Please choose again.",
-        fieldErrors: { priceOptionId: ["Please choose shared or private."] },
-      };
-    }
-
     const guests = data.adults + data.children;
-    if (option.maximumGuests && guests > option.maximumGuests) {
-      return {
-        ok: false,
-        error: `This option is for up to ${option.maximumGuests} guests. Please choose another option or contact us for larger groups.`,
-        fieldErrors: { adults: [`Maximum ${option.maximumGuests} guests for this option.`] },
-      };
+    const isServiceSelection = data.package.startsWith("service:");
+
+    let packageId: number | null = null;
+    let serviceId: number | null = null;
+    let priceOptionId: number | null = null;
+    let snapshotName = "";
+    let selectedVehicle: string | null = null;
+    let bookingType: "shared" | "private" = "private";
+    let priceBasis: "per_person" | "per_group" | null = "per_group";
+    let unitPrice: string | null = null;
+    let estimate: number | null = null;
+    let currency = "USD";
+    let summaryType = "service";
+
+    if (isServiceSelection) {
+      const svcSlug = data.package.slice("service:".length);
+      const [svc] = await db
+        .select()
+        .from(services)
+        .where(and(eq(services.slug, svcSlug), eq(services.status, "published")))
+        .limit(1);
+      if (!svc) {
+        return { ok: false, error: "This service is not available.", fieldErrors: { package: ["Please choose an available service."] } };
+      }
+      if (svc.vehicleOptions.length > 0) {
+        if (!data.vehicleOption || !svc.vehicleOptions.includes(data.vehicleOption)) {
+          return {
+            ok: false,
+            error: "Please choose one of the available vehicle options.",
+            fieldErrors: { vehicleOption: ["Choose an available vehicle."] },
+          };
+        }
+        selectedVehicle = data.vehicleOption;
+      }
+      serviceId = svc.id;
+      snapshotName = selectedVehicle ? `${svc.name} — ${selectedVehicle}` : svc.name;
+      unitPrice = svc.priceAmount;
+      estimate = svc.priceAmount !== null ? Number(svc.priceAmount) : null;
+      currency = svc.currency;
+      summaryType = selectedVehicle || svc.priceUnit;
+    } else {
+      // Package must be published (unavailable/draft/archived cannot be booked).
+      const [pkg] = await db
+        .select({ id: packages.id, name: packages.name, kind: packages.kind, status: packages.status })
+        .from(packages)
+        .where(and(eq(packages.slug, data.package), inArray(packages.status, ["published", "unavailable"])))
+        .limit(1);
+      if (!pkg) return { ok: false, error: "This tour could not be found.", fieldErrors: { package: ["Please choose a tour, safari or service."] } };
+      if (pkg.status !== "published") {
+        return {
+          ok: false,
+          error: "This tour is currently unavailable for booking. Please contact us and we will suggest an alternative.",
+          fieldErrors: { package: ["Currently unavailable."] },
+        };
+      }
+      if (!data.priceOptionId) {
+        return {
+          ok: false,
+          error: "Please choose shared or private.",
+          fieldErrors: { priceOptionId: ["Please choose shared or private."] },
+        };
+      }
+
+      // Option must belong to this package and be valid today. Prices always come from the DB.
+      const [option] = await db
+        .select()
+        .from(packagePriceOptions)
+        .where(and(eq(packagePriceOptions.id, data.priceOptionId), eq(packagePriceOptions.packageId, pkg.id)))
+        .limit(1);
+      const today = todayISO();
+      if (!option || !isOptionValid(option, today)) {
+        return {
+          ok: false,
+          error: "That booking option is no longer available. Please choose again.",
+          fieldErrors: { priceOptionId: ["Please choose shared or private."] },
+        };
+      }
+
+      if (option.maximumGuests && guests > option.maximumGuests) {
+        return {
+          ok: false,
+          error: `This option is for up to ${option.maximumGuests} guests. Please choose another option or contact us for larger groups.`,
+          fieldErrors: { adults: [`Maximum ${option.maximumGuests} guests for this option.`] },
+        };
+      }
+
+      packageId = pkg.id;
+      priceOptionId = option.id;
+      snapshotName = pkg.name;
+      bookingType = option.bookingType;
+      priceBasis = option.priceBasis;
+      unitPrice = option.priceAmount;
+      estimate = estimateTotal(option, guests, today);
+      currency = option.currency;
+      summaryType = option.bookingType;
     }
 
-    const estimate = estimateTotal(option, guests, today);
     const reference = await nextBookingReference();
 
     const bookingId = await db.transaction(async (tx) => {
@@ -162,12 +226,14 @@ export async function submitBookingRequest(_prev: BookingFormState, formData: Fo
         .values({
           reference,
           customerId,
-          packageId: pkg.id,
-          priceOptionId: option.id,
-          packageName: pkg.name,
-          bookingType: option.bookingType,
-          priceBasis: option.priceBasis,
-          unitPrice: option.priceAmount,
+          packageId,
+          serviceId,
+          priceOptionId,
+          packageName: snapshotName,
+          vehicleOption: selectedVehicle,
+          bookingType,
+          priceBasis,
+          unitPrice,
           travelDate: data.travelDate,
           adults: data.adults,
           children: data.children,
@@ -175,7 +241,7 @@ export async function submitBookingRequest(_prev: BookingFormState, formData: Fo
           pickupLocation: data.pickupLocation,
           specialRequests: data.specialRequests,
           estimatedTotal: estimate === null ? null : estimate.toFixed(2),
-          currency: option.currency,
+          currency,
           status: "new_inquiry",
           source: "website",
         })
@@ -190,12 +256,12 @@ export async function submitBookingRequest(_prev: BookingFormState, formData: Fo
       return b.id;
     });
 
-    await audit(null, "booking.request", "booking", bookingId, { reference, source: "website" });
+    await audit(null, "booking.request", "booking", bookingId, { reference, source: "website", serviceId });
     await notify(
       "booking",
       `New booking request ${reference}`,
-      `${data.name} — ${pkg.name} (${option.bookingType}), ${guests} guest${guests === 1 ? "" : "s"}, ${data.travelDate}. ${
-        estimate === null ? "Price on Request" : `Estimate ${formatMoney(estimate, option.currency)}`
+      `${data.name} — ${snapshotName} (${summaryType}), ${guests} guest${guests === 1 ? "" : "s"}, ${data.travelDate}. ${
+        estimate === null ? "Price on Request" : `Estimate ${formatMoney(estimate, currency)}`
       }`,
       `/admin/bookings/${bookingId}`,
     );

@@ -1,32 +1,40 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, MapPin } from "lucide-react";
+import { ArrowRight, Car, MapPin } from "lucide-react";
 import { getDisplayPrices, formatMoney } from "@/lib/pricing";
 import { whatsappLink } from "@/lib/format";
+import { servicePublicPath } from "@/lib/cms";
 import type { FullPackage } from "@/lib/server/catalog";
 import { PackageCard } from "@/components/site/package-card";
 import { SectionHeading } from "@/components/site/section-heading";
 import { HeroVideo } from "@/components/site/hero-video";
 import { HOME_CLIPS } from "@/components/site/hero-clips";
 import { JsonLd } from "@/components/site/json-ld";
+import { RichText } from "@/components/site/rich-text";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
-import { getSettingsCached, groupByCategory, listCategoriesCached, listPackagesCached } from "@/components/site/data";
+import { getSettingsCached, getSitePageCached, groupByCategory, listCategoriesCached, listPackagesCached, listServicesCached } from "@/components/site/data";
 import { absoluteUrl } from "@/components/site/site-utils";
 
-export const metadata: Metadata = {
-  title: { absolute: "WiseAfrica Travel & Tours | Zanzibar Tours & Tanzania Safaris" },
-  description:
-    "Zanzibar day tours and Tanzania safaris from our office in Stone Town. Shared and private tours, with per-person prices in USD.",
-  alternates: { canonical: "/" },
-  openGraph: {
-    title: "WiseAfrica Travel & Tours: Zanzibar Tours & Tanzania Safaris",
-    description: "Zanzibar day tours and Tanzania safaris. Send a request and we confirm the final price before you pay.",
-    url: "/",
-    type: "website",
-    images: ["/images/site/stone-town-dhow.webp"],
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const override = await getSitePageCached("home");
+  const title = override?.metaTitle || "WiseAfrica Travel & Tours | Zanzibar Tours & Tanzania Safaris";
+  const description =
+    override?.metaDescription ||
+    "Zanzibar day tours, airport transfers, car hire and Tanzania safaris from our office in Stone Town. Shared and private tours, with clear prices in USD.";
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: "/" },
+    openGraph: {
+      title,
+      description,
+      url: "/",
+      type: "website",
+      images: [override?.ogImageUrl || override?.heroImageUrl || "/images/site/stone-town-dhow.webp"],
+    },
+  };
+}
 
 function lowestPerPerson(pkgs: FullPackage[]): { amount: number; currency: string } | null {
   let best: { amount: number; currency: string } | null = null;
@@ -42,15 +50,19 @@ function lowestPerPerson(pkgs: FullPackage[]): { amount: number; currency: strin
 
 
 export default async function HomePage() {
-  const [categories, tours, safaris, settings] = await Promise.all([
+  const [categories, tours, safaris, servicesList, settings, override] = await Promise.all([
     listCategoriesCached("zanzibar_tour"),
     listPackagesCached("zanzibar_tour"),
     listPackagesCached("safari"),
+    listServicesCached(),
     getSettingsCached(),
+    getSitePageCached("home"),
   ]);
   const groups = groupByCategory(categories, tours);
   const featuredTours = pickFeatured(tours, 6);
   const featuredSafaris = pickFeatured(safaris, 4);
+  const featuredServices = servicesList.filter((s) => s.featured);
+  const homeServices = featuredServices.length ? featuredServices : servicesList;
   const wa = whatsappLink(settings.whatsapp, "Hello WiseAfrica, I'd like help planning my trip.");
 
   return (
@@ -79,11 +91,11 @@ export default async function HomePage() {
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8 lg:py-36">
           <p className="text-sm font-semibold tracking-wide text-gold-400">Stone Town, Zanzibar</p>
           <h1 className="mt-3 max-w-3xl text-4xl leading-[1.05] font-extrabold text-balance sm:text-6xl">
-            Zanzibar day tours and Tanzania safaris
+            {override?.heading || "Zanzibar day tours and Tanzania safaris"}
           </h1>
           <p className="mt-5 max-w-xl text-lg text-navy-100">
-            Boat trips, Stone Town walks and spice farms on the island. Safaris to Mikumi, Nyerere, Ngorongoro and the
-            Serengeti. Prices are listed up front, and we confirm the final price before you pay.
+            {override?.excerpt ||
+              "Boat trips, Stone Town walks and spice farms on the island. Safaris to Mikumi, Nyerere, Ngorongoro and the Serengeti. Prices are listed up front, and we confirm the final price before you pay."}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <Link href="/zanzibar-tours" className="btn btn-gold px-6 py-3 text-base">
@@ -131,7 +143,7 @@ export default async function HomePage() {
                 >
                   <Image
                     src={img}
-                    alt=""
+                    alt={category.imageAlt || category.name}
                     fill
                     sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                     className="object-cover opacity-80 transition duration-500 group-hover:opacity-70"
@@ -220,6 +232,80 @@ export default async function HomePage() {
               </Link>
             ))}
           </div>
+        </section>
+      )}
+
+      {/* Featured services (Transfer & Car Hire) */}
+      {homeServices.length > 0 && (
+        <section aria-labelledby="home-services" className="bg-sand-50 py-20">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+              <div className="max-w-2xl">
+                <h2 id="home-services" className="text-3xl font-bold text-navy-900 sm:text-4xl">
+                  Transfers &amp; Car Hire
+                </h2>
+                <p className="mt-3 text-slate-600">
+                  Private airport, hotel and destination transfers plus comfortable vehicles for hire in Zanzibar.
+                </p>
+              </div>
+              <Link href="/services" className="btn btn-primary self-start sm:self-auto">
+                All services
+              </Link>
+            </div>
+            <div className="mt-10 grid gap-6 md:grid-cols-2">
+              {homeServices.map((svc) => (
+                <article
+                  key={svc.id}
+                  className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-4">
+                      <div>
+                        <h3 className="text-xl font-bold text-navy-900">
+                          <Link href={servicePublicPath(svc.slug)} className="hover:text-ocean-600">
+                            {svc.name}
+                          </Link>
+                        </h3>
+                        {svc.shortDescription && <p className="mt-1.5 text-sm text-slate-600">{svc.shortDescription}</p>}
+                      </div>
+                      <div className="shrink-0 rounded-xl bg-navy-900 px-3.5 py-2 text-right text-white">
+                        <div className="text-lg font-extrabold text-gold-400">
+                          {svc.priceAmount ? formatMoney(svc.priceAmount, svc.currency) : "On request"}
+                        </div>
+                        {svc.priceAmount && <div className="text-[11px] text-navy-100">{svc.priceUnit}</div>}
+                      </div>
+                    </div>
+                    {svc.vehicleOptions.length > 0 && (
+                      <div className="mt-4 flex flex-wrap items-center gap-2">
+                        <span className="inline-flex items-center gap-1 text-xs font-semibold text-slate-500">
+                          <Car className="h-3.5 w-3.5 text-ocean-600" aria-hidden="true" /> Vehicles:
+                        </span>
+                        {svc.vehicleOptions.map((v) => (
+                          <span key={v} className="rounded-full bg-sand-100 px-2.5 py-0.5 text-xs font-medium text-navy-900">
+                            {v}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <Link href={`/book?service=${encodeURIComponent(svc.slug)}`} className="btn btn-gold text-sm">
+                      Book {svc.name} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                    <Link href={servicePublicPath(svc.slug)} className="btn btn-outline text-sm">
+                      Details
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {override?.body && (
+        <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+          <RichText content={override.body} />
         </section>
       )}
 

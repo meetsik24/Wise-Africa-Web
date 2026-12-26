@@ -3,26 +3,34 @@ import { AtSign, Clock, Mail, MapPin, Phone } from "lucide-react";
 import { whatsappLink } from "@/lib/format";
 import { PageHero } from "@/components/site/page-hero";
 import { ContactForm } from "@/components/site/contact-form";
+import { RichText } from "@/components/site/rich-text";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
-import { getSettingsCached } from "@/components/site/data";
+import { getSettingsCached, getSitePageCached } from "@/components/site/data";
 import { socialLabel } from "@/components/site/site-utils";
 
-export const metadata: Metadata = {
-  title: "Contact Us",
-  description: "Contact WiseAfrica Travel & Tours by WhatsApp, email or the contact form for Zanzibar tours and Tanzania safaris.",
-  alternates: { canonical: "/contact" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const override = await getSitePageCached("contact");
+  return {
+    title: override?.metaTitle || "Contact Us",
+    description:
+      override?.metaDescription ||
+      "Contact WiseAfrica Travel & Tours by WhatsApp, email or the contact form for Zanzibar tours, transfers, car hire and Tanzania safaris.",
+    alternates: { canonical: "/contact" },
+  };
+}
 
 export default async function ContactPage() {
-  const s = await getSettingsCached();
+  const [s, override] = await Promise.all([getSettingsCached(), getSitePageCached("contact")]);
   const wa = whatsappLink(s.whatsapp, "Hello WiseAfrica, I'd like to ask about a tour.");
   const socials = Object.entries(s.socials ?? {}).filter((e): e is [string, string] => Boolean(e[1]));
 
   return (
     <>
       <PageHero
-        title="Contact us"
-        intro="Questions about a tour, a safari or a private trip? Send us a message and we'll reply by email or WhatsApp."
+        title={override?.heading || "Contact us"}
+        intro={override?.excerpt || "Questions about a tour, a safari, transfer or car hire? Send us a message and we'll reply by email or WhatsApp."}
+        image={override?.heroImageUrl || undefined}
+        imageAlt={override?.heroImageAlt}
         crumbs={[{ label: "Contact" }]}
       />
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:px-8">
@@ -91,6 +99,11 @@ export default async function ContactPage() {
           <h2 id="form-title" className="text-2xl font-bold text-navy-900">Send us a message</h2>
           <p className="mt-1 mb-6 text-sm text-slate-600">Fields marked * are required.</p>
           <ContactForm />
+          {override?.body && (
+            <div className="mt-8 border-t border-slate-200 pt-6">
+              <RichText content={override.body} />
+            </div>
+          )}
         </section>
       </div>
     </>

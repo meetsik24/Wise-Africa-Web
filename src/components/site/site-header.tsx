@@ -10,6 +10,9 @@ const NAV = [
   { href: "/", label: "Home" },
   { href: "/zanzibar-tours", label: "Zanzibar Tours" },
   { href: "/safaris", label: "Safaris" },
+  { href: "/services", label: "Services" },
+  { href: "/destinations", label: "Destinations" },
+  { href: "/blog", label: "Blog" },
   { href: "/about", label: "About" },
   { href: "/contact", label: "Contact" },
 ];

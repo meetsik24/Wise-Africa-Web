@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { redirectIfFound } from "@/lib/server/cms";
 import { PageHero } from "@/components/site/page-hero";
 import { SafariBrowser } from "@/components/site/safari-browser";
 import { listCategoriesCached, listPackagesCached } from "@/components/site/data";
@@ -9,12 +10,18 @@ export async function generateMetadata({ params }: PageProps<"/safaris/category/
   const { slug } = await params;
   const cat = (await listCategoriesCached("safari")).find((c) => c.slug === slug);
   if (!cat) return { title: "Category not found" };
-  const title = `${cat.name}: Tanzania Safaris`;
+  const title = cat.metaTitle || `${cat.name}: Tanzania Safaris`;
+  const description = cat.metaDescription || cat.description || `${cat.name} in Tanzania with WiseAfrica Travel & Tours.`;
   return {
     title,
-    description: cat.description ?? `${cat.name} in Tanzania with WiseAfrica Travel & Tours.`,
+    description,
     alternates: { canonical: `/safaris/category/${cat.slug}` },
-    openGraph: { title, description: cat.description ?? undefined, url: `/safaris/category/${cat.slug}` },
+    openGraph: {
+      title,
+      description,
+      url: `/safaris/category/${cat.slug}`,
+      images: cat.imageUrl ? [{ url: cat.imageUrl, alt: cat.imageAlt || cat.name }] : undefined,
+    },
   };
 }
 
@@ -22,16 +29,20 @@ export default async function SafariCategoryPage({ params, searchParams }: PageP
   const [{ slug }, sp] = await Promise.all([params, searchParams]);
   const [categories, safaris] = await Promise.all([listCategoriesCached("safari"), listPackagesCached("safari")]);
   const activeCategory = categories.find((c) => c.slug === slug);
-  if (!activeCategory) notFound();
+  if (!activeCategory) {
+    await redirectIfFound(`/safaris/category/${slug}`);
+    notFound();
+  }
   const first = safaris.find((s) => s.categories.some((c) => c.id === activeCategory.id));
 
   return (
     <>
       <PageHero
         eyebrow="Tanzania Safaris"
-        title={activeCategory.name}
+        title={activeCategory.heading || activeCategory.name}
         intro={activeCategory.description}
         image={activeCategory.imageUrl ?? first?.primaryImage ?? "/images/site/safari.webp"}
+        imageAlt={activeCategory.imageAlt || activeCategory.name}
         crumbs={[{ href: "/safaris", label: "Safaris" }, { label: activeCategory.name }]}
       />
       <SafariBrowser
