@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { aliasedTable, asc, desc, eq } from "drizzle-orm";
-import { AlertTriangle, CheckCircle2, Mail, MessageCircle, Pencil, Phone } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Download, Mail, MessageCircle, Pencil, Phone, Printer } from "lucide-react";
+import { AutoDownload } from "@/components/admin/auto-download";
 import { db } from "@/db";
 import { bookingEvents, bookings, customers, packagePriceOptions, packages, users } from "@/db/schema";
 import { requirePermission } from "@/lib/auth";
@@ -52,6 +53,7 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 export default async function BookingDetailPage(props: PageProps<"/admin/bookings/[id]">) {
   const user = await requirePermission("bookings:view");
   const { id: idParam } = await props.params;
+  const justCreated = (await props.searchParams).created === "1";
   const id = Number(idParam);
   if (!Number.isInteger(id) || id <= 0) notFound();
 
@@ -107,6 +109,12 @@ export default async function BookingDetailPage(props: PageProps<"/admin/booking
         actions={
           <>
             <BookingStatusBadge status={b.status} />
+            <a href={`/admin/bookings/${b.id}/pdf`} download className="btn btn-gold">
+              <Download className="h-4 w-4" /> Download PDF
+            </a>
+            <Link href={`/admin/print/bookings/${b.id}`} target="_blank" className="btn btn-outline">
+              <Printer className="h-4 w-4" /> Print
+            </Link>
             {canEdit && !locked && (
               <Link href={`/admin/bookings/${b.id}/edit`} className="btn btn-outline">
                 <Pencil className="h-4 w-4" /> Edit details
@@ -115,6 +123,24 @@ export default async function BookingDetailPage(props: PageProps<"/admin/booking
           </>
         }
       />
+
+      {justCreated && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+          <AutoDownload href={`/admin/bookings/${b.id}/pdf`} />
+          <p className="flex items-center gap-2">
+            <CheckCircle2 className="h-4 w-4 shrink-0" /> <strong>Booking saved.</strong> The order PDF is downloading. If it didn&apos;t start, use the
+            buttons.
+          </p>
+          <div className="flex gap-2">
+            <a href={`/admin/bookings/${b.id}/pdf`} download className="btn btn-gold">
+              <Download className="h-4 w-4" /> Download PDF
+            </a>
+            <Link href={`/admin/print/bookings/${b.id}?auto=1`} target="_blank" className="btn btn-outline">
+              <Printer className="h-4 w-4" /> Print
+            </Link>
+          </div>
+        </div>
+      )}
 
       {!confirmed && !["cancelled", "refunded"].includes(b.status) && (
         <div className="mb-4 flex gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">

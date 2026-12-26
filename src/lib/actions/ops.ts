@@ -194,7 +194,7 @@ export async function createBookingAction(_prev: ActionResult, fd: FormData): Pr
     await audit(user.id, "booking.create", "booking", b.id, { reference, packageId: pkg.id, priceOptionId: option?.id, guests, estimate });
     revalidateBooking(b.id);
     revalidatePath("/admin/customers");
-    redirect(`/admin/bookings/${b.id}`);
+    redirect(`/admin/bookings/${b.id}?created=1`);
   });
 }
 

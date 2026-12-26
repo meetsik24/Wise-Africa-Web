@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "wisetravelafrica.com" },
     ],
   },
+  // The booking PDF route reads the logo from disk.
+  outputFileTracingIncludes: {
+    "/admin/bookings/[id]/pdf": ["./public/brand/logo-mark.png"],
+  },
   experimental: {
     serverActions: { bodySizeLimit: "8mb" },
   },
