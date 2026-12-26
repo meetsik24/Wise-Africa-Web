@@ -36,15 +36,25 @@ simulator at `/pay/simulator/...`, exercising the same signed-webhook + verifica
 ## What's included
 
 **Website** — Home; `/zanzibar-tours` (6 categories, each tour with name, image, short description, duration,
-USD per-person price, Book Now); `/safaris` with the 8 brief categories + departure filter; detail pages with
+USD per-person price, Book Now); `/safaris` with the 8 brief categories + departure filter; `/services`
+(Transfer USD 25, Car Hire USD 55 with Toyota Alphard, Toyota Noah & Volkswagen — selectable in `/book`);
+`/destinations` destination hubs; `/blog` travel articles; custom SEO landing pages; detail pages with
 shared and private prices shown separately ("From USD … per person", "Minimum N guests", private "Price on
-Request"), itinerary, inclusions/exclusions; `/book` request form (server-computed estimate, never a final
-quote); About, Contact, Terms; `/pay/<token>` secure payment page; sitemap, robots, JSON-LD.
+Request"), Markdown descriptions with internal links, itinerary, inclusions/exclusions; `/book` request form
+(server-computed estimate, never a final quote); About, Contact, Terms; `/pay/<token>` secure payment page;
+dynamic XML sitemap, robots, Google Search Console verification, automatic 301 slug redirects, JSON-LD.
 
-**Admin** (`/admin`, role-based: Super Admin, Manager, Sales, Accountant, Operations)
+**Admin** (`/admin`, role-based: Super Admin, Manager, SEO Editor, Sales, Accountant, Operations)
 - Tours & Packages: add/edit/duplicate/archive/delete, multiple Shared/Private price options (per person or
   per group, min/max guests, valid from/to, Price on Request), inclusions/exclusions lists, categories,
-  images (upload, reorder, primary), Draft/Published/Unavailable/Archived with publish validation, preview.
+  images (upload, alt text, reorder, primary), on-page SEO fields (H1 override, Meta Title, Meta Description,
+  OG image), internal link picker, automatic 301 redirects on slug change, Draft/Published/Unavailable/Archived
+  with publish validation, preview.
+- Services (`/admin/services`): manage Transfer, Car Hire and add-on services (prices, vehicle options, images/alt, SEO).
+- Content & Pages (`/admin/content`): create/publish Blog posts, Destination pages, custom SEO Landing pages, and
+  customize headings, copy and SEO metadata on core website pages.
+- SEO & Redirects (`/admin/seo`): Google Search Console meta verification tag, live `/sitemap.xml` & `/robots.txt`
+  links, and automatic/manual 301/302 URL redirects.
 - Categories and group discounts (kept separate — never change listed prices).
 - Bookings: lifecycle New Inquiry → … → Completed (+ Cancelled/Refunded); staff must **confirm the final
   price** before a booking can await payment; timeline, notes, assignment, CSV export.
