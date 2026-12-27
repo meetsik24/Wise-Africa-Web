@@ -12,6 +12,7 @@ export type Permission =
   | "content:publish"
   | "content:delete"
   | "services:edit"
+  | "media:manage"
   | "redirects:edit"
   | "seo:settings"
   | "bookings:view"
@@ -43,6 +44,7 @@ const ALL: Permission[] = [
   "content:publish",
   "content:delete",
   "services:edit",
+  "media:manage",
   "redirects:edit",
   "seo:settings",
   "bookings:view",
@@ -76,6 +78,7 @@ export const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
     "content:edit",
     "content:publish",
     "services:edit",
+    "media:manage",
     "redirects:edit",
     "seo:settings",
   ],

@@ -312,6 +312,24 @@ export const contentPages = pgTable(
   ],
 );
 
+// ---------- Media Library ----------
+export const mediaAssets = pgTable(
+  "media_assets",
+  {
+    id: serial("id").primaryKey(),
+    url: text("url").notNull().unique(),
+    filename: varchar("filename", { length: 255 }).notNull(),
+    alt: varchar("alt", { length: 255 }),
+    caption: varchar("caption", { length: 300 }),
+    folder: varchar("folder", { length: 60 }).notNull().default("media"),
+    mimeType: varchar("mime_type", { length: 80 }),
+    sizeBytes: integer("size_bytes"),
+    uploadedBy: integer("uploaded_by").references(() => users.id, { onDelete: "set null" }),
+    ...timestamps,
+  },
+  (t) => [index("media_assets_folder_idx").on(t.folder), index("media_assets_created_idx").on(t.createdAt)],
+);
+
 // ---------- URL Redirects (auto-created on slug change + manual SEO rules) ----------
 export const redirects = pgTable(
   "redirects",
@@ -554,6 +572,7 @@ export type Package = typeof packages.$inferSelect;
 export type PriceOption = typeof packagePriceOptions.$inferSelect;
 export type Service = typeof services.$inferSelect;
 export type ContentPage = typeof contentPages.$inferSelect;
+export type MediaAsset = typeof mediaAssets.$inferSelect;
 export type RedirectRule = typeof redirects.$inferSelect;
 export type Booking = typeof bookings.$inferSelect;
 export type Payment = typeof payments.$inferSelect;
