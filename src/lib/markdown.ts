@@ -162,10 +162,19 @@ export function parseMarkdown(source: string | null | undefined): BlockNode[] {
   return blocks;
 }
 
-/** Strip Markdown syntax for plain-text meta descriptions and JSON-LD. */
+/** Strip HTML tags and Markdown syntax for plain-text meta descriptions and JSON-LD. */
 export function stripMarkdown(source: string | null | undefined): string {
   if (!source) return "";
   return source
+    .replace(/<style[\s\S]*?<\/style>/gi, " ")
+    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;/gi, "'")
     .replace(/!\[([^\]]*)\]\([^)]+\)/g, "$1")
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .replace(/[*_`>#]/g, "")

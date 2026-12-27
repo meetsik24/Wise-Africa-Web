@@ -67,3 +67,69 @@ h1, h2, h3, h4 {
     @apply rounded-xl border border-slate-200 bg-white shadow-sm;
   }
 }
+
+/* Rich HTML content (public pages + TipTap visual editor) */
+.rich-content h2,
+.ProseMirror h2 {
+  @apply mt-6 mb-2 text-2xl font-bold text-navy-900 first:mt-0;
+}
+.rich-content h3,
+.ProseMirror h3 {
+  @apply mt-5 mb-2 text-xl font-bold text-navy-900 first:mt-0;
+}
+.rich-content h4,
+.ProseMirror h4 {
+  @apply mt-4 mb-1.5 text-lg font-semibold text-navy-900 first:mt-0;
+}
+.rich-content p,
+.ProseMirror p {
+  @apply my-3 leading-relaxed first:mt-0 last:mb-0;
+}
+.rich-content ul,
+.ProseMirror ul {
+  @apply my-3 list-disc space-y-1.5 pl-6;
+}
+.rich-content ol,
+.ProseMirror ol {
+  @apply my-3 list-decimal space-y-1.5 pl-6;
+}
+.rich-content blockquote,
+.ProseMirror blockquote {
+  @apply my-4 border-l-4 border-gold-500 bg-sand-50 px-4 py-3 text-slate-700 italic;
+}
+.rich-content a,
+.ProseMirror a {
+  @apply font-medium text-ocean-600 underline decoration-ocean-600/40 underline-offset-2 hover:text-navy-900;
+}
+.rich-content img,
+.ProseMirror img {
+  @apply my-4 max-h-[480px] max-w-full rounded-xl border border-slate-200 object-cover;
+}
+.rich-content hr,
+.ProseMirror hr {
+  @apply my-6 border-slate-200;
+}
+.rich-content table,
+.ProseMirror table {
+  @apply my-5 w-full border-collapse overflow-hidden rounded-lg border border-slate-300 text-sm;
+}
+.rich-content th,
+.ProseMirror th {
+  @apply border border-slate-300 bg-navy-50 px-3 py-2 text-left font-semibold text-navy-900;
+}
+.rich-content td,
+.ProseMirror td {
+  @apply border border-slate-300 bg-white px-3 py-2 align-top text-slate-700;
+}
+.ProseMirror {
+  @apply min-h-[300px] px-4 py-3 text-sm text-slate-800 focus:outline-none;
+}
+.ProseMirror .selectedCell::after {
+  content: "";
+  @apply pointer-events-none absolute inset-0 bg-ocean-500/15;
+}
+.ProseMirror td,
+.ProseMirror th {
+  @apply relative min-w-[80px];
+}
+

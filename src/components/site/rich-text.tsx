@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { Fragment } from "react";
 import { parseMarkdown, type InlineNode } from "@/lib/markdown";
+import { isHtmlContent } from "@/lib/html-content";
+import { sanitizeHtmlContent } from "@/lib/html-sanitize";
 
 function renderInline(nodes: InlineNode[]) {
   return nodes.map((n, i) => {
@@ -56,8 +58,25 @@ function renderInline(nodes: InlineNode[]) {
   });
 }
 
-/** Renders safe Markdown with clickable internal links, headings, lists, and images. */
-export function RichText({ content, className = "space-y-4 leading-relaxed text-slate-600" }: { content: string | null | undefined; className?: string }) {
+/**
+ * Renders rich content safely on public pages and in Admin Live Preview.
+ * Supports both sanitized HTML (from the Visual WYSIWYG / Table / HTML Code editor) and legacy Markdown.
+ */
+export function RichText({
+  content,
+  className = "space-y-4 leading-relaxed text-slate-600",
+}: {
+  content: string | null | undefined;
+  className?: string;
+}) {
+  if (!content?.trim()) return null;
+
+  if (isHtmlContent(content)) {
+    const clean = sanitizeHtmlContent(content);
+    if (!clean.trim()) return null;
+    return <div className={`rich-content ${className}`} dangerouslySetInnerHTML={{ __html: clean }} />;
+  }
+
   const blocks = parseMarkdown(content);
   if (!blocks.length) return null;
   return (
