@@ -1,6 +1,19 @@
 import type { NextConfig } from "next";
 
+/** One public address for search engines; other production hosts redirect to it. */
+const CANONICAL_ORIGIN = "https://www.wiseafricatravel.com";
+const ALTERNATE_HOSTS = ["wiseafricatravel.com", "wiseafrica.vercel.app"];
+
 const nextConfig: NextConfig = {
+  async redirects() {
+    return ALTERNATE_HOSTS.map((host) => ({
+      // /api is excluded: payment webhooks and cron calls may not follow redirects.
+      source: "/:path((?!api(?:/|$)).*)",
+      has: [{ type: "host" as const, value: host.replaceAll(".", "\\.") }],
+      destination: `${CANONICAL_ORIGIN}/:path`,
+      permanent: true,
+    }));
+  },
   turbopack: {
     rules: {
       "*.css": {

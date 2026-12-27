@@ -79,13 +79,40 @@ export function ensureHtml(source: string | null | undefined): string {
   return isHtmlContent(source) ? source : markdownToHtml(source);
 }
 
+const BLOCK = "p|div|section|article|h[1-6]|ul|ol|li|table|thead|tbody|tr|th|td|blockquote|figure|details|pre";
+const CONTAINER = "ul|ol|table|thead|tbody|tr|blockquote|figure";
+/** Closing block tags and opening containers: the only places where a line break does not add a visible space. */
+const BREAK_AFTER_RE = new RegExp(`(</(?:${BLOCK})>|<(?:${CONTAINER})\\b[^>]*>|<hr\\b[^>]*>)\\s*(?=<)`, "gi");
+
 /** Pretty-break block tags so HTML Code mode is clean and readable. */
 export function formatHtmlForEditing(html: string): string {
   if (!html) return "";
   return html
-    .replace(/>\s*</g, ">\n<")
+    .replace(BREAK_AFTER_RE, "$1\n")
     .replace(/<(li|td|th|tr)\b/g, "  <$1")
     .trim();
+}
+
+/**
+ * Update the alt text of one image inside HTML or Markdown content.
+ * Only images whose current alt passes `isOld` change, so alt text written specially for a page is kept.
+ */
+export function replaceImageAlt(content: string, url: string, isOld: (alt: string) => boolean, alt: string): string {
+  const unescape = (s: string) =>
+    s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  return content
+    .replace(/<img\b(?:"[^"]*"|'[^']*'|[^'">])*>/gi, (tag) => {
+      const src = /\ssrc="([^"]*)"/i.exec(tag);
+      if (!src || unescape(src[1]) !== url) return tag;
+      const cur = /\salt="([^"]*)"/i.exec(tag);
+      if (!cur && /\salt\s*=/i.test(tag)) return tag;
+      if (!isOld(unescape(cur?.[1] ?? ""))) return tag;
+      const attr = ` alt="${escapeHtml(alt)}"`;
+      return cur ? tag.replace(cur[0], () => attr) : tag.replace(/^<img/i, (m) => m + attr);
+    })
+    .replace(/!\[([^\]]*)\]\(([^)\s]+)\)/g, (md, cur: string, src: string) =>
+      src === url && isOld(cur) ? `![${alt.replace(/[[\]]/g, "")}](${src})` : md,
+    );
 }
 
 /** Strip both HTML tags and Markdown syntax for plain-text excerpts, word count, meta descriptions, and JSON-LD. */

@@ -4,7 +4,7 @@ import { SAFARI_CLIPS } from "@/components/site/hero-clips";
 import { SafariBrowser } from "@/components/site/safari-browser";
 import { JsonLd } from "@/components/site/json-ld";
 import { RichText } from "@/components/site/rich-text";
-import { getSitePageCached, listCategoriesCached, listPackagesCached } from "@/components/site/data";
+import { getSitePageCached, listCategoriesCached, listPackagesCached, getSiteTextCached } from "@/components/site/data";
 import { absoluteUrl, firstParam } from "@/components/site/site-utils";
 
 export async function generateMetadata({ searchParams }: PageProps<"/safaris">): Promise<Metadata> {
@@ -30,10 +30,11 @@ export async function generateMetadata({ searchParams }: PageProps<"/safaris">):
 
 export default async function SafarisPage({ searchParams }: PageProps<"/safaris">) {
   const sp = await searchParams;
-  const [categories, safaris, override] = await Promise.all([
+  const [categories, safaris, override, t] = await Promise.all([
     listCategoriesCached("safari"),
     listPackagesCached("safari"),
     getSitePageCached("safaris"),
+    getSiteTextCached(),
   ]);
   const activeCategory = categories.find((c) => c.slug === firstParam(sp.category)) ?? null;
   const activeFrom = firstParam(sp.from)?.toLowerCase() || null;
@@ -49,7 +50,7 @@ export default async function SafarisPage({ searchParams }: PageProps<"/safaris"
         }}
       />
       <PageHero
-        eyebrow="Tanzania wildlife"
+        eyebrow={t["safaris.eyebrow"]}
         title={override?.heading || "Tanzania Safaris"}
         intro={
           override?.excerpt ||

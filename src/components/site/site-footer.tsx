@@ -14,7 +14,7 @@ export function SiteFooter({ s }: { s: SiteSettings }) {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:grid-cols-2 sm:px-6 lg:grid-cols-12 lg:px-8">
         <div className="lg:col-span-5">
           <Link href="/" className="inline-flex items-center gap-3">
-            <Image src="/brand/logo-mark.png" alt="" width={48} height={48} className="rounded-full bg-white p-0.5" />
+            <Image src="/brand/logo-mark.png" alt="WiseAfrica Travel & Tours logo" width={48} height={48} className="rounded-full bg-white p-0.5" />
             <span className="font-display text-lg font-bold text-white">{s.companyName}</span>
           </Link>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-navy-100/80">

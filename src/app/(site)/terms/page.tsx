@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { linesToArray } from "@/lib/cms";
 import { PageHero } from "@/components/site/page-hero";
 import { RichText } from "@/components/site/rich-text";
-import { getSettingsCached, getSitePageCached } from "@/components/site/data";
+import { getSettingsCached, getSitePageCached, getSiteTextCached } from "@/components/site/data";
 
 export async function generateMetadata(): Promise<Metadata> {
   const override = await getSitePageCached("terms");
@@ -14,23 +15,19 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function TermsPage() {
-  const [s, override] = await Promise.all([getSettingsCached(), getSitePageCached("terms")]);
+  const [s, override, t] = await Promise.all([getSettingsCached(), getSitePageCached("terms"), getSiteTextCached()]);
   const sections = [
     {
       id: "booking",
       title: "Booking terms",
       body: s.bookingTerms,
-      extra: [
-        "Sending a booking request through this website is not a confirmed booking and no payment is taken at that point.",
-        "Shared and private tours are priced separately. Private tours and safaris may be Price on Request, in which case we send a quotation for your group.",
-        "Group discounts, where offered, are applied to your quotation and do not change the listed prices.",
-      ],
+      extra: linesToArray(t["terms.booking.items"], 40, 1000),
     },
     {
       id: "payment",
       title: "Payment terms",
       body: s.paymentTerms || `A ${s.depositPercent}% deposit secures your booking once WiseAfrica has confirmed the final price.`,
-      extra: ["Payments are made through a secure payment link sent by our team after your final price is confirmed."],
+      extra: linesToArray(t["terms.payment.items"], 40, 1000),
     },
     { id: "cancellation", title: "Cancellation policy", body: s.cancellationPolicy, extra: [] as string[] },
   ].filter((x) => x.body || x.extra.length);
@@ -72,8 +69,8 @@ export default async function TermsPage() {
                   ))}
               {x.extra.length > 0 && (
                 <ul className="mt-4 list-disc space-y-2 pl-5 text-slate-700">
-                  {x.extra.map((e) => (
-                    <li key={e}>{e}</li>
+                  {x.extra.map((e, i) => (
+                    <li key={i}>{e}</li>
                   ))}
                 </ul>
               )}

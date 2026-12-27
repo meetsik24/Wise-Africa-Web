@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { FormMessage, Modal, SubmitButton } from "@/components/admin/forms";
 // Type-only import: action-result.ts pulls in server-only auth code.
 import type { ActionResult } from "@/lib/action-result";
@@ -9,6 +9,16 @@ export const initialActionState: ActionResult = { ok: true };
 import { toast } from "./toast";
 
 export type FormAction = (prev: ActionResult, fd: FormData) => Promise<ActionResult>;
+
+/** Shows the result message as soon as it arrives, even if the save removes the form from the screen. */
+function withToast(action: FormAction, toastErrors: boolean): FormAction {
+  return async (prev, fd) => {
+    const result = await action(prev, fd);
+    if (result?.ok && result.message) toast(result.message);
+    if (toastErrors && result && !result.ok) toast(result.error, "error");
+    return result;
+  };
+}
 
 /**
  * Button → modal with a form bound to a server action (useActionState).
@@ -88,12 +98,9 @@ function DialogForm({
   onCancel: () => void;
   onDone: () => void;
 }) {
-  const [state, formAction] = useActionState(action, initialActionState);
+  const [state, formAction] = useActionState(withToast(action, false), initialActionState);
   useResultEffect(state, (s) => {
-    if (s.ok) {
-      if (s.message) toast(s.message);
-      onDone();
-    }
+    if (s.ok) onDone();
   });
   return (
     <form action={formAction} encType={encType} className="space-y-4">
@@ -126,6 +133,24 @@ export function useResultEffect(state: ActionResult, fn: (s: ActionResult) => vo
   }, [state]);
 }
 
+/**
+ * onSubmit handler that runs a form action without React's automatic form reset.
+ * The reset would wipe typed text after a validation error and revert <select> values after a save.
+ */
+export function submitWithoutReset(dispatch: (fd: FormData) => void) {
+  return (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
+    startTransition(() => dispatch(fd));
+  };
+}
+
+/** After a successful save: clear one-off image inputs so the next save does not repeat the upload or removal. */
+export function clearImageInputs(form: HTMLFormElement | null) {
+  form?.querySelectorAll<HTMLInputElement>('input[type="file"]').forEach((i) => (i.value = ""));
+  form?.querySelectorAll<HTMLInputElement>('input[name="removeImage"]').forEach((i) => (i.checked = false));
+}
+
 /** Small inline form (no modal) bound to an action; toasts the result. */
 export function InlineActionForm({
   action,
@@ -140,11 +165,7 @@ export function InlineActionForm({
   className?: string;
   encType?: "multipart/form-data";
 }) {
-  const [state, formAction] = useActionState(action, initialActionState);
-  useResultEffect(state, (s) => {
-    if (!s.ok) toast(s.error, "error");
-    else if (s.message) toast(s.message);
-  });
+  const [, formAction] = useActionState(withToast(action, true), initialActionState);
   return (
     <form action={formAction} className={className} encType={encType}>
       {fields && Object.entries(fields).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}

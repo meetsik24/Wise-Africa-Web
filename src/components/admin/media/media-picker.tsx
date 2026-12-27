@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { Check, ImagePlus, Loader2, Search, X } from "lucide-react";
+import { ImageFileInput } from "@/components/admin/media/image-file-input";
 
 export type MediaItem = {
   id: number;
@@ -96,6 +97,10 @@ function MediaPickerDialog({
       setError("Choose an image file to upload.");
       return;
     }
+    if (fileRef.current?.validationMessage) {
+      setError(fileRef.current.validationMessage);
+      return;
+    }
     setUploading(true);
     setError(null);
     try {
@@ -104,7 +109,7 @@ function MediaPickerDialog({
       fd.set("alt", uploadAlt.trim());
       fd.set("folder", defaultFolder);
       const res = await fetch("/api/admin/media", { method: "POST", body: fd });
-      const data = (await res.json()) as { item?: MediaItem; error?: string };
+      const data = (await res.json().catch(() => ({}))) as { item?: MediaItem; error?: string };
       if (!res.ok || !data.item) throw new Error(data.error || "Upload failed.");
       setItems((cur) => [data.item!, ...cur.filter((x) => x.id !== data.item!.id)]);
       setSelected(data.item);
@@ -124,6 +129,10 @@ function MediaPickerDialog({
       role="dialog"
       aria-modal="true"
       aria-label={title}
+      onKeyDown={(e) => {
+        // The picker sits inside the page form: Enter in a text box must not save the page.
+        if (e.key === "Enter" && e.target instanceof HTMLInputElement) e.preventDefault();
+      }}
     >
       <div className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
         {/* Header */}
@@ -140,12 +149,7 @@ function MediaPickerDialog({
         {/* Upload bar */}
         <div className="border-b border-slate-200 bg-sand-50 px-5 py-3">
           <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto] sm:items-center">
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/avif"
-              className="input h-9 bg-white text-xs"
-            />
+            <ImageFileInput ref={fileRef} aria-label="Image file" className="input h-9 bg-white text-xs" />
             <input
               type="text"
               value={uploadAlt}

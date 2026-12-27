@@ -3,12 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { CheckCircle2, CreditCard, MessageSquareText } from "lucide-react";
 import { formatPriceOption, isOptionValid, todayISO } from "@/lib/pricing";
+import { fillText } from "@/lib/site-text";
 import { whatsappLink } from "@/lib/format";
 import { BookingForm, type BookablePackage, type BookableService } from "@/components/site/booking-form";
 import { PageHero } from "@/components/site/page-hero";
 import { RichText } from "@/components/site/rich-text";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
-import { getSettingsCached, getSitePageCached, listPackagesCached, listServicesCached } from "@/components/site/data";
+import { getSettingsCached, getSitePageCached, listPackagesCached, listServicesCached, getSiteTextCached } from "@/components/site/data";
 import { firstParam } from "@/components/site/site-utils";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -27,12 +28,13 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
   const requested = firstParam(sp.package);
   const requestedService = firstParam(sp.service);
   const requestedVehicle = firstParam(sp.vehicle);
-  const [tours, safaris, servicesList, settings, override] = await Promise.all([
+  const [tours, safaris, servicesList, settings, override, t] = await Promise.all([
     listPackagesCached("zanzibar_tour"),
     listPackagesCached("safari"),
     listServicesCached(),
     getSettingsCached(),
     getSitePageCached("book"),
+    getSiteTextCached(),
   ]);
   const today = todayISO();
 
@@ -148,7 +150,7 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
           {selected && selected.primaryImage && !selectedUnavailable && (
             <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
               <div className="relative aspect-[16/10]">
-                <Image src={selected.primaryImage} alt="" fill sizes="340px" className="object-cover" />
+                <Image src={selected.primaryImage} alt={selected.primaryImageAlt || selected.name} fill sizes="340px" className="object-cover" />
               </div>
               <div className="p-4">
                 <p className="text-xs font-semibold text-ocean-600 uppercase">You are requesting</p>
@@ -158,26 +160,25 @@ export default async function BookPage({ searchParams }: PageProps<"/book">) {
             </div>
           )}
           <div className="rounded-2xl bg-navy-900 p-6 text-white">
-            <h2 className="text-lg font-bold">How booking works</h2>
+            <h2 className="text-lg font-bold">{t["book.how.title"]}</h2>
             <ol className="mt-4 space-y-4 text-sm text-navy-100">
               <li className="flex gap-3">
                 <MessageSquareText className="h-5 w-5 shrink-0 text-gold-500" aria-hidden="true" />
                 <span>
-                  <strong className="text-white">1. Send your request.</strong> You get a booking reference straight away.
+                  <strong className="text-white">{t["book.how1.title"]}</strong> {t["book.how1.text"]}
                 </span>
               </li>
               <li className="flex gap-3">
                 <CheckCircle2 className="h-5 w-5 shrink-0 text-gold-500" aria-hidden="true" />
                 <span>
-                  <strong className="text-white">2. We confirm your final price</strong> after checking dates, guests, fees and
-                  transport.
+                  <strong className="text-white">{t["book.how2.title"]}</strong> {t["book.how2.text"]}
                 </span>
               </li>
               <li className="flex gap-3">
                 <CreditCard className="h-5 w-5 shrink-0 text-gold-500" aria-hidden="true" />
                 <span>
-                  <strong className="text-white">3. Pay securely</strong> by card or mobile money. A {settings.depositPercent}%
-                  deposit secures your booking.
+                  <strong className="text-white">{t["book.how3.title"]}</strong>{" "}
+                  {fillText(t["book.how3.text"], { deposit: settings.depositPercent })}
                 </span>
               </li>
             </ol>

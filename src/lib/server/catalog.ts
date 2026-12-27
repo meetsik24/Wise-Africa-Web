@@ -19,6 +19,7 @@ export type FullPackage = Package & {
   images: { id: number; url: string; alt: string | null; isPrimary: boolean; sort: number }[];
   categories: { id: number; slug: string; name: string; kind: "safari" | "zanzibar_tour" }[];
   primaryImage: string | null;
+  primaryImageAlt: string | null;
 };
 
 async function hydrate(rows: Package[]): Promise<FullPackage[]> {
@@ -37,6 +38,7 @@ async function hydrate(rows: Package[]): Promise<FullPackage[]> {
   ]);
   return rows.map((p) => {
     const images = imgs.filter((i) => i.packageId === p.id).map(({ id, url, alt, isPrimary, sort }) => ({ id, url, alt, isPrimary, sort }));
+    const primary = images.find((i) => i.isPrimary) ?? images[0];
     return {
       ...p,
       priceOptions: opts.filter((o) => o.packageId === p.id),
@@ -44,7 +46,8 @@ async function hydrate(rows: Package[]): Promise<FullPackage[]> {
       exclusions: items.filter((i) => i.packageId === p.id && i.kind === "exclusion").map((i) => i.text),
       images,
       categories: cats.filter((c) => c.packageId === p.id).map(({ id, slug, name, kind }) => ({ id, slug, name, kind })),
-      primaryImage: (images.find((i) => i.isPrimary) ?? images[0])?.url ?? null,
+      primaryImage: primary?.url ?? null,
+      primaryImageAlt: primary?.alt ?? null,
     };
   });
 }

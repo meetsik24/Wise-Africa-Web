@@ -6,7 +6,7 @@ import { ZANZIBAR_CLIPS } from "@/components/site/hero-clips";
 import { PackageCard } from "@/components/site/package-card";
 import { JsonLd } from "@/components/site/json-ld";
 import { RichText } from "@/components/site/rich-text";
-import { getSitePageCached, groupByCategory, listCategoriesCached, listPackagesCached } from "@/components/site/data";
+import { getSitePageCached, groupByCategory, listCategoriesCached, listPackagesCached, getSiteTextCached } from "@/components/site/data";
 import { absoluteUrl } from "@/components/site/site-utils";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -29,10 +29,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ZanzibarToursPage() {
-  const [categories, tours, override] = await Promise.all([
+  const [categories, tours, override, t] = await Promise.all([
     listCategoriesCached("zanzibar_tour"),
     listPackagesCached("zanzibar_tour"),
     getSitePageCached("zanzibar-tours"),
+    getSiteTextCached(),
   ]);
   const groups = groupByCategory(categories, tours).filter((g) => g.packages.length > 0);
   const uncategorised = tours.filter((t) => t.categories.length === 0);
@@ -48,7 +49,7 @@ export default async function ZanzibarToursPage() {
         }}
       />
       <PageHero
-        eyebrow="Karibu Zanzibar"
+        eyebrow={t["zanzibar.eyebrow"]}
         title={override?.heading || "Zanzibar Tours"}
         intro={
           override?.excerpt ||
@@ -84,10 +85,7 @@ export default async function ZanzibarToursPage() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <p className="mt-8 flex items-start gap-2 rounded-xl bg-sand-100 p-4 text-sm text-slate-700">
           <Info className="mt-0.5 h-4 w-4 shrink-0 text-navy-800" aria-hidden="true" />
-          <span>
-            Listed prices are per person in USD for shared tours. Private tours are <strong>Price on Request</strong>: we send a
-            separate quotation. Prices are indicative; WiseAfrica confirms your final price before payment.
-          </span>
+          <span>{t["zanzibar.notice"]}</span>
         </p>
 
         {groups.map(({ category, packages }, gi) => (

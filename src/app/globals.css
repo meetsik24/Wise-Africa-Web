@@ -70,6 +70,7 @@ h1, h2, h3, h4 {
 
 /* Rich HTML content (public pages + TipTap visual editor) */
 .rich-content h2,
+.ProseMirror h1,
 .ProseMirror h2 {
   @apply mt-6 mb-2 text-2xl font-bold text-navy-900 first:mt-0;
 }
@@ -78,7 +79,11 @@ h1, h2, h3, h4 {
   @apply mt-5 mb-2 text-xl font-bold text-navy-900 first:mt-0;
 }
 .rich-content h4,
-.ProseMirror h4 {
+.rich-content h5,
+.rich-content h6,
+.ProseMirror h4,
+.ProseMirror h5,
+.ProseMirror h6 {
   @apply mt-4 mb-1.5 text-lg font-semibold text-navy-900 first:mt-0;
 }
 .rich-content p,
@@ -121,8 +126,30 @@ h1, h2, h3, h4 {
 .ProseMirror td {
   @apply border border-slate-300 bg-white px-3 py-2 align-top text-slate-700;
 }
+.rich-content .table-scroll {
+  @apply my-5 max-w-full overflow-x-auto;
+}
+.rich-content .table-scroll > table {
+  @apply my-0;
+}
+.rich-content figcaption,
+.ProseMirror figcaption {
+  @apply mt-1 text-sm text-slate-500;
+}
+.rich-content summary {
+  @apply cursor-pointer font-semibold text-navy-900;
+}
+.ProseMirror summary {
+  @apply block font-semibold text-navy-900;
+}
+.ProseMirror .editor-details {
+  @apply my-4 rounded-lg border border-dashed border-slate-300 p-3;
+}
+.ProseMirror img.ProseMirror-selectednode {
+  @apply ring-2 ring-ocean-500 ring-offset-2;
+}
 .ProseMirror {
-  @apply min-h-[300px] px-4 py-3 text-sm text-slate-800 focus:outline-none;
+  @apply min-h-[300px] overflow-x-auto px-4 py-3 text-sm text-slate-800 focus:outline-none;
 }
 .ProseMirror .selectedCell::after {
   content: "";

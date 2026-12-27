@@ -16,6 +16,7 @@ import {
   BookOpen,
   Compass,
   Images,
+  Type,
   SearchCheck,
   CalendarDays,
   BarChart3,
@@ -56,6 +57,7 @@ const CONTENT_SEO: NavItem[] = [
   { href: "/admin/content?kind=destination", label: "Destinations", icon: Compass, perm: "content:view", matchKind: "destination" },
   { href: "/admin/content", label: "All Pages & SEO", icon: FileText, perm: "content:view" },
   { href: "/admin/media", label: "Media Library", icon: Images, perm: "media:manage" },
+  { href: "/admin/page-text", label: "Page Text", icon: Type, perm: "content:publish" },
   { href: "/admin/seo", label: "SEO & Redirects", icon: SearchCheck, perm: "redirects:edit" },
 ];
 

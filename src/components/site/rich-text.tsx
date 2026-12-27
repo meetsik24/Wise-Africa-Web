@@ -72,7 +72,10 @@ export function RichText({
   if (!content?.trim()) return null;
 
   if (isHtmlContent(content)) {
-    const clean = sanitizeHtmlContent(content);
+    // Wide tables scroll inside their own box instead of widening the whole page on phones.
+    const clean = sanitizeHtmlContent(content)
+      .replace(/<table\b/g, '<div class="table-scroll"><table')
+      .replace(/<\/table>/g, "</table></div>");
     if (!clean.trim()) return null;
     return <div className={`rich-content ${className}`} dangerouslySetInnerHTML={{ __html: clean }} />;
   }

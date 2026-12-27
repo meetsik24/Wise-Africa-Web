@@ -7,13 +7,14 @@ import { whatsappLink } from "@/lib/format";
 import { servicePublicPath } from "@/lib/cms";
 import type { FullPackage } from "@/lib/server/catalog";
 import { PackageCard } from "@/components/site/package-card";
+import { fillText } from "@/lib/site-text";
 import { SectionHeading } from "@/components/site/section-heading";
 import { HeroVideo } from "@/components/site/hero-video";
 import { HOME_CLIPS } from "@/components/site/hero-clips";
 import { JsonLd } from "@/components/site/json-ld";
 import { RichText } from "@/components/site/rich-text";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
-import { getSettingsCached, getSitePageCached, groupByCategory, listCategoriesCached, listPackagesCached, listServicesCached } from "@/components/site/data";
+import { getSettingsCached, getSitePageCached, groupByCategory, listCategoriesCached, listPackagesCached, listServicesCached, getSiteTextCached } from "@/components/site/data";
 import { absoluteUrl } from "@/components/site/site-utils";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -50,13 +51,14 @@ function lowestPerPerson(pkgs: FullPackage[]): { amount: number; currency: strin
 
 
 export default async function HomePage() {
-  const [categories, tours, safaris, servicesList, settings, override] = await Promise.all([
+  const [categories, tours, safaris, servicesList, settings, override, t] = await Promise.all([
     listCategoriesCached("zanzibar_tour"),
     listPackagesCached("zanzibar_tour"),
     listPackagesCached("safari"),
     listServicesCached(),
     getSettingsCached(),
     getSitePageCached("home"),
+    getSiteTextCached(),
   ]);
   const groups = groupByCategory(categories, tours);
   const featuredTours = pickFeatured(tours, 6);
@@ -89,7 +91,7 @@ export default async function HomePage() {
         <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy-950/90 via-navy-950/55 to-navy-950/10" />
         <div className="absolute inset-x-0 bottom-0 -z-10 h-32 bg-gradient-to-t from-navy-950/60 to-transparent" />
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 sm:py-28 lg:px-8 lg:py-36">
-          <p className="text-sm font-semibold tracking-wide text-gold-400">Stone Town, Zanzibar</p>
+          <p className="text-sm font-semibold tracking-wide text-gold-400">{t["home.eyebrow"]}</p>
           <h1 className="mt-3 max-w-3xl text-4xl leading-[1.05] font-extrabold text-balance sm:text-6xl">
             {override?.heading || "Zanzibar day tours and Tanzania safaris"}
           </h1>
@@ -124,8 +126,8 @@ export default async function HomePage() {
       <section aria-label="Zanzibar tour categories" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <SectionHeading
-            title="Zanzibar tours"
-            description={`${tours.length} tours in six groups. Prices are per person in USD.`}
+            title={t["home.categories.title"]}
+            description={fillText(t["home.categories.text"], { tours: tours.length, groups: groups.length })}
           />
           <Link href="/zanzibar-tours" className="inline-flex items-center gap-1 text-sm font-semibold text-navy-800 hover:text-navy-600">
             All Zanzibar tours <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -176,9 +178,9 @@ export default async function HomePage() {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div className="max-w-2xl">
                 <h2 id="featured-tours" className="text-3xl font-bold text-navy-900 sm:text-4xl">
-                  Popular day tours
+                  {t["home.tours.title"]}
                 </h2>
-                <p className="mt-3 text-slate-600">Shared-tour prices per person. Ask us for a private tour quote.</p>
+                <p className="mt-3 text-slate-600">{t["home.tours.text"]}</p>
               </div>
               <Link href="/zanzibar-tours" className="btn btn-primary self-start sm:self-auto">
                 View all tours
@@ -199,11 +201,10 @@ export default async function HomePage() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div className="max-w-2xl">
               <h2 id="featured-safaris" className="text-3xl font-bold text-navy-900 sm:text-4xl">
-                Safaris
+                {t["home.safaris.title"]}
               </h2>
               <p className="mt-3 text-slate-600">
-                By road from Arusha or Dar es Salaam, or a short flight from Zanzibar. Prices are starting prices for two or
-                more guests sharing.
+                {t["home.safaris.text"]}
               </p>
             </div>
             <Link href="/safaris" className="btn btn-primary self-start sm:self-auto">
@@ -242,10 +243,10 @@ export default async function HomePage() {
             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div className="max-w-2xl">
                 <h2 id="home-services" className="text-3xl font-bold text-navy-900 sm:text-4xl">
-                  Transfers &amp; Car Hire
+                  {t["home.services.title"]}
                 </h2>
                 <p className="mt-3 text-slate-600">
-                  Private airport, hotel and destination transfers plus comfortable vehicles for hire in Zanzibar.
+                  {t["home.services.text"]}
                 </p>
               </div>
               <Link href="/services" className="btn btn-primary self-start sm:self-auto">
@@ -313,26 +314,25 @@ export default async function HomePage() {
       <section aria-labelledby="why" className="bg-navy-900 py-20 text-white">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-[1fr_2fr] lg:px-8">
           <h2 id="why" className="text-3xl font-bold sm:text-4xl">
-            Who you&apos;re booking with
+            {t["home.why.title"]}
           </h2>
           <dl className="grid gap-8 sm:grid-cols-3">
             <div>
-              <dt className="font-semibold text-gold-400">An office in Stone Town</dt>
+              <dt className="font-semibold text-gold-400">{t["home.why1.title"]}</dt>
               <dd className="mt-2 text-sm leading-relaxed text-navy-100">
-                We&apos;re at the Old Custom House on Mizingani Road. Drop in, or message us on WhatsApp.
+                {t["home.why1.text"]}
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-gold-400">Prices before you book</dt>
+              <dt className="font-semibold text-gold-400">{t["home.why2.title"]}</dt>
               <dd className="mt-2 text-sm leading-relaxed text-navy-100">
-                Every tour shows its price. For safaris we confirm the total for your dates and group before asking for
-                payment.
+                {t["home.why2.text"]}
               </dd>
             </div>
             <div>
-              <dt className="font-semibold text-gold-400">Shared or private</dt>
+              <dt className="font-semibold text-gold-400">{t["home.why3.title"]}</dt>
               <dd className="mt-2 text-sm leading-relaxed text-navy-100">
-                Join a shared tour, or ask for a private one with your own vehicle and guide.
+                {t["home.why3.text"]}
               </dd>
             </div>
           </dl>
@@ -341,23 +341,23 @@ export default async function HomePage() {
 
       {/* How booking works */}
       <section aria-labelledby="how" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
-        <SectionHeading title="How booking works" description="You don't pay anything until we've confirmed your price." />
+        <SectionHeading title={t["home.how.title"]} description={t["home.how.text"]} />
         <ol className="mt-10 grid gap-8 md:grid-cols-3">
           {[
             {
-              title: "Send a request",
-              text: "Pick a tour or safari, shared or private, a date and your group size. You get a booking reference straight away.",
+              title: t["home.how1.title"],
+              text: t["home.how1.text"],
             },
             {
-              title: "We confirm the price",
-              text: "We check availability, park and marine fees and transport, then send you the final price by email or WhatsApp.",
+              title: t["home.how2.title"],
+              text: t["home.how2.text"],
             },
             {
-              title: "Pay online",
-              text: `Pay by card or mobile money through a secure link. A ${settings.depositPercent}% deposit holds your booking.`,
+              title: t["home.how3.title"],
+              text: fillText(t["home.how3.text"], { deposit: settings.depositPercent }),
             },
           ].map((s, i) => (
-            <li key={s.title} className="border-t-2 border-navy-900 pt-5">
+            <li key={i} className="border-t-2 border-navy-900 pt-5">
               <h3 className="text-lg font-bold text-navy-900">
                 <span className="mr-2 text-ocean-600">{i + 1}.</span>
                 {s.title}
@@ -373,9 +373,9 @@ export default async function HomePage() {
         <div className="flex flex-col gap-8 rounded-2xl bg-sand-100 px-6 py-10 sm:px-10 lg:flex-row lg:items-center lg:justify-between">
           <div className="max-w-2xl">
             <h2 id="cta" className="text-2xl font-bold text-navy-900 sm:text-3xl">
-              Not sure which trip to choose?
+              {t["home.cta.title"]}
             </h2>
-            <p className="mt-2 text-slate-600">Send us your dates, group size and what you&apos;d like to see, and we&apos;ll suggest a plan.</p>
+            <p className="mt-2 text-slate-600">{t["home.cta.text"]}</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row">
             {wa && (

@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { stripMarkdown } from "@/lib/markdown";
 import { PageHero } from "@/components/site/page-hero";
 import { RichText } from "@/components/site/rich-text";
-import { getSitePageCached, listContentPagesCached } from "@/components/site/data";
+import { getSitePageCached, listContentPagesCached, getSiteTextCached } from "@/components/site/data";
 import { truncate } from "@/components/site/site-utils";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,15 +20,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function DestinationsIndexPage() {
-  const [destinations, override] = await Promise.all([
+  const [destinations, override, t] = await Promise.all([
     listContentPagesCached("destination"),
     getSitePageCached("destinations"),
+    getSiteTextCached(),
   ]);
 
   return (
     <>
       <PageHero
-        eyebrow="Where we travel"
+        eyebrow={t["destinations.eyebrow"]}
         title={override?.heading || "Zanzibar & Tanzania Destinations"}
         intro={
           override?.excerpt ||

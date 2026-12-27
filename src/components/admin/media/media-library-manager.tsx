@@ -8,8 +8,8 @@ import { deleteMediaAssetAction, updateMediaAssetAction, uploadMediaAssetsAction
 import { FormMessage, SubmitButton } from "@/components/admin/forms";
 import { ActionDialog, InlineActionForm, initialActionState, useResultEffect } from "@/components/admin/catalog/action-dialog";
 import { toast } from "@/components/admin/catalog/toast";
+import { IMAGE_ACCEPT, IMAGE_HINT, ImageFileInput } from "@/components/admin/media/image-file-input";
 
-const ACCEPT = "image/jpeg,image/png,image/webp,image/avif";
 const MAX_BYTES = 6 * 1024 * 1024;
 
 const FOLDERS = [
@@ -31,7 +31,7 @@ function formatBytes(bytes: number | null): string {
 function checkFiles(files: FileList | null): string | null {
   if (!files?.length) return "Choose at least one image.";
   for (const f of Array.from(files)) {
-    if (!ACCEPT.split(",").includes(f.type)) return `${f.name}: only JPG, PNG, WebP or AVIF images are allowed.`;
+    if (!IMAGE_ACCEPT.split(",").includes(f.type)) return `${f.name}: only JPG, PNG, WebP or AVIF images are allowed.`;
     if (f.size > MAX_BYTES) return `${f.name}: image must be 6 MB or smaller.`;
   }
   return null;
@@ -86,16 +86,14 @@ export function MediaLibraryManager({ items }: { items: MediaAsset[] }) {
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <div>
             <label className="label" htmlFor="ml-files">Image files *</label>
-            <input
+            <ImageFileInput
               id="ml-files"
               name="files"
-              type="file"
-              accept={ACCEPT}
               multiple
               className="input bg-white"
-              onChange={(e) => setClientError(checkFiles(e.target.files))}
+              onReady={(input) => setClientError(checkFiles(input.files))}
             />
-            <p className="mt-1 text-xs text-slate-500">JPG, PNG, WebP or AVIF · max 6 MB each · up to 12 at once.</p>
+            <p className="mt-1 text-xs text-slate-500">{IMAGE_HINT} · up to 12 at once.</p>
           </div>
           <div>
             <label className="label" htmlFor="ml-alt">Default alt text (SEO)</label>
@@ -218,8 +216,8 @@ function MediaCard({ item }: { item: MediaAsset }) {
             className="input h-8 text-xs"
           />
           <div className="flex items-center justify-between gap-2">
-            <label className="inline-flex items-center gap-1 text-[11px] text-slate-500">
-              <input type="checkbox" name="syncPackages" defaultChecked /> Sync tour alt
+            <label className="inline-flex items-center gap-1 text-[11px] text-slate-500" title="Updates tours, pages, services and categories that use this photo with the old alt text. Alt text you wrote specially for one page is kept.">
+              <input type="checkbox" name="syncUses" defaultChecked /> Update where used
             </label>
             <SubmitButton className="btn btn-outline h-7 px-2.5 text-xs" pendingText="…" disabled={alt === (item.alt ?? "")}>
               Save alt

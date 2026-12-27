@@ -39,7 +39,7 @@ export function SiteHeader({ phone, email }: { phone: string | null; email: stri
       </div>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
         <Link href="/" className="flex items-center gap-2" aria-label="WiseAfrica Travel & Tours home">
-          <Image src="/brand/logo-mark.png" alt="" width={44} height={44} priority />
+          <Image src="/brand/logo-mark.png" alt="WiseAfrica Travel & Tours logo" width={44} height={44} priority />
           <div className="leading-tight">
             <div className="font-display text-lg font-extrabold text-navy-900">WiseAfrica</div>
             <div className="text-[10px] font-semibold tracking-[0.2em] text-gold-600">TRAVEL & TOURS</div>

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { Images, Trash2 } from "lucide-react";
 import type { Service } from "@/db/schema";
 import type { ActionResult } from "@/lib/action-result";
@@ -11,12 +11,13 @@ import { deleteServiceAction, saveServiceAction } from "@/lib/actions/cms";
 import { CONTENT_STATUSES, CONTENT_STATUS_LABEL, servicePublicPath } from "@/lib/cms";
 import { slugify } from "@/lib/format";
 import { FormMessage } from "@/components/admin/forms";
-import { ActionDialog, useResultEffect } from "@/components/admin/catalog/action-dialog";
+import { ActionDialog, clearImageInputs, submitWithoutReset, useResultEffect } from "@/components/admin/catalog/action-dialog";
 import { toast } from "@/components/admin/catalog/toast";
 import { RichEditor } from "@/components/admin/rich-editor";
+import { IMAGE_HINT, ImageFileInput } from "@/components/admin/media/image-file-input";
 import { MediaPickerModal } from "@/components/admin/media/media-picker";
 
-const initialSave: ActionResult<{ id: number }> = { ok: true };
+const initialSave: ActionResult<{ id: number; imageUrl?: string | null }> = { ok: true };
 
 export function ServiceEditor({
   service,
@@ -26,16 +27,23 @@ export function ServiceEditor({
   linkTargets: InternalLinkTarget[];
 }) {
   const [state, formAction, pending] = useActionState(saveServiceAction, initialSave);
-  useResultEffect(state as ActionResult, (s) => {
-    if (s.ok && s.message) toast(s.message);
-    if (!s.ok) window.scrollTo({ top: 0, behavior: "smooth" });
-  });
+  const formRef = useRef<HTMLFormElement>(null);
 
   const [name, setName] = useState(service?.name ?? "");
   const [slug, setSlug] = useState(service?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(service));
   const [description, setDescription] = useState(service?.description ?? "");
   const [imageUrl, setImageUrl] = useState(service?.imageUrl ?? "");
+  useResultEffect(state as ActionResult, () => {
+    if (!state.ok) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (state.message) toast(state.message);
+    // Follow an uploaded or removed image, so the next Save does not send the previous one back.
+    if (state.data?.imageUrl !== undefined) setImageUrl(state.data.imageUrl ?? "");
+    clearImageInputs(formRef.current);
+  });
   const [imageAlt, setImageAlt] = useState(service?.imageAlt ?? "");
   const [showPicker, setShowPicker] = useState(false);
   const [metaTitle, setMetaTitle] = useState(service?.metaTitle ?? "");
@@ -48,7 +56,7 @@ export function ServiceEditor({
     <div className="space-y-4">
       {!state.ok && <FormMessage state={state} />}
 
-      <form action={formAction} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <form ref={formRef} onSubmit={submitWithoutReset(formAction)} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         {service && <input type="hidden" name="id" value={service.id} />}
         <input type="hidden" name="selectedImageUrl" value={imageUrl} />
 
@@ -211,8 +219,8 @@ export function ServiceEditor({
                 </div>
               )}
               <div>
-                <label className="label" htmlFor="svc-image">Or upload a new image (JPG, PNG, WebP, AVIF · max 6 MB)</label>
-                <input id="svc-image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="input" />
+                <label className="label" htmlFor="svc-image">Or upload a new image ({IMAGE_HINT})</label>
+                <ImageFileInput id="svc-image" name="image" className="input" />
               </div>
               <div>
                 <label className="label" htmlFor="svc-alt">Image alt text</label>

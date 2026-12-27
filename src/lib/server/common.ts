@@ -3,6 +3,7 @@ import { and, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { auditLogs, bookingCounters, notifications, rateLimits, settings } from "@/db/schema";
 import { clientIp } from "@/lib/auth";
+import { mergeSiteText, type SiteText } from "@/lib/site-text";
 
 // ---------- Audit ----------
 export async function audit(
@@ -125,6 +126,19 @@ export async function saveSettings(value: Partial<SiteSettings>) {
     .values({ key: "site", value: merged })
     .onConflictDoUpdate({ target: settings.key, set: { value: merged, updatedAt: new Date() } });
   return merged;
+}
+
+// ---------- Editable wording on core pages ----------
+export async function getSiteText(): Promise<SiteText> {
+  const [row] = await db.select().from(settings).where(eq(settings.key, "site_text")).limit(1);
+  return mergeSiteText(row?.value);
+}
+
+export async function saveSiteText(value: Partial<SiteText>) {
+  await db
+    .insert(settings)
+    .values({ key: "site_text", value })
+    .onConflictDoUpdate({ target: settings.key, set: { value, updatedAt: new Date() } });
 }
 
 export { and, eq };

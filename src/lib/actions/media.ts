@@ -8,7 +8,7 @@ import { mediaAssets, packageImages, packages } from "@/db/schema";
 import { assertPermission } from "@/lib/auth";
 import { runAction, type ActionResult } from "@/lib/action-result";
 import { audit } from "@/lib/server/common";
-import { countMediaReferences, getMediaAssetById, registerMediaAsset } from "@/lib/server/media";
+import { countMediaReferences, getMediaAssetById, registerMediaAsset, syncMediaAlt } from "@/lib/server/media";
 import { deleteImage, uploadImage } from "@/lib/server/storage";
 import { formObject, idSchema } from "@/components/admin/catalog/schemas";
 
@@ -66,7 +66,7 @@ export async function updateMediaAssetAction(_prev: ActionResult, fd: FormData):
         id: z.coerce.number().int().positive(),
         alt: z.string().trim().max(255).optional().default(""),
         caption: z.string().trim().max(300).optional().default(""),
-        syncPackages: z.string().optional(),
+        syncUses: z.string().optional(),
       })
       .parse(formObject(fd));
 
@@ -80,14 +80,18 @@ export async function updateMediaAssetAction(_prev: ActionResult, fd: FormData):
       .set({ alt, caption, updatedAt: new Date() })
       .where(eq(mediaAssets.id, parsed.id));
 
-    if (parsed.syncPackages === "on" || parsed.syncPackages === "true") {
-      await db.update(packageImages).set({ alt }).where(eq(packageImages.url, existing.url));
-      revalidatePath("/admin/packages");
+    let updated = 0;
+    if (alt && (parsed.syncUses === "on" || parsed.syncUses === "true")) {
+      updated = await syncMediaAlt(existing, alt);
+      if (updated) revalidatePath("/", "layout");
     }
 
-    await audit(user.id, "media.update", "media_asset", parsed.id, { alt: [existing.alt, alt], caption: [existing.caption, caption] });
+    await audit(user.id, "media.update", "media_asset", parsed.id, { alt: [existing.alt, alt], caption: [existing.caption, caption], updatedUses: updated });
     revalidatePath("/admin/media");
-    return { ok: true, message: "Image alt text saved." };
+    return {
+      ok: true,
+      message: updated ? `Image alt text saved and updated in ${updated} place${updated === 1 ? "" : "s"} that use${updated === 1 ? "s" : ""} it.` : "Image alt text saved.",
+    };
   });
 }
 

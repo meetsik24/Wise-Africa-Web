@@ -5,7 +5,7 @@ import { PageHero } from "@/components/site/page-hero";
 import { ContactForm } from "@/components/site/contact-form";
 import { RichText } from "@/components/site/rich-text";
 import { WhatsAppIcon } from "@/components/site/whatsapp-icon";
-import { getSettingsCached, getSitePageCached } from "@/components/site/data";
+import { getSettingsCached, getSitePageCached, getSiteTextCached } from "@/components/site/data";
 import { socialLabel } from "@/components/site/site-utils";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const [s, override] = await Promise.all([getSettingsCached(), getSitePageCached("contact")]);
+  const [s, override, t] = await Promise.all([getSettingsCached(), getSitePageCached("contact"), getSiteTextCached()]);
   const wa = whatsappLink(s.whatsapp, "Hello WiseAfrica, I'd like to ask about a tour.");
   const socials = Object.entries(s.socials ?? {}).filter((e): e is [string, string] => Boolean(e[1]));
 
@@ -91,12 +91,12 @@ export default async function ContactPage() {
             ))}
           </ul>
           <p className="text-sm text-slate-500">
-            Already sent a booking request? Please include your booking reference (WA-…) in your message.
+            {t["contact.note"]}
           </p>
         </aside>
 
         <section aria-labelledby="form-title" className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
-          <h2 id="form-title" className="text-2xl font-bold text-navy-900">Send us a message</h2>
+          <h2 id="form-title" className="text-2xl font-bold text-navy-900">{t["contact.form.title"]}</h2>
           <p className="mt-1 mb-6 text-sm text-slate-600">Fields marked * are required.</p>
           <ContactForm />
           {override?.body && (

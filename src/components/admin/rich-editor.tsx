@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, useEditor, type Editor } from "@tiptap/react";
+import { NodeSelection } from "@tiptap/pm/state";
 import StarterKit from "@tiptap/starter-kit";
 import LinkExt from "@tiptap/extension-link";
 import ImageExt from "@tiptap/extension-image";
@@ -38,13 +39,15 @@ import type { InternalLinkTarget } from "@/lib/server/cms";
 import { ensureHtml, formatHtmlForEditing, stripRichText } from "@/lib/html-content";
 import { MediaPickerModal } from "@/components/admin/media/media-picker";
 import { RichText } from "@/components/site/rich-text";
+import { customHtmlExtensions, lostInVisual } from "@/components/admin/rich-editor-html";
 
 type EditorMode = "visual" | "html" | "preview";
 
 /**
  * WordPress-style Visual WYSIWYG + Tables + HTML Code editor.
  * - Backward-compatible with existing Markdown / plain-text descriptions (converted to clean HTML on load).
- * - Visual mode <-> HTML mode stay synchronized; editing raw HTML and saving directly in HTML mode preserves custom HTML untouched.
+ * - Visual mode <-> HTML mode stay synchronized. Looking at another mode never changes the content.
+ * - Content the visual editor cannot fully keep opens in HTML mode, and Visual asks before simplifying it.
  */
 export function RichEditor({
   id,
@@ -76,15 +79,20 @@ export function RichEditor({
   const [linkText, setLinkText] = useState("");
   const [linkQuery, setLinkQuery] = useState("");
   const [showMedia, setShowMedia] = useState(false);
+  /** Custom HTML parts that Visual would remove; set = Visual is waiting for the person's decision. */
+  const [visualLoss, setVisualLoss] = useState<string[] | null>(null);
+  /** True while `htmlValue` holds content the visual editor has not taken over. */
   const htmlDirtyRef = useRef(false);
   const syncingRef = useRef(false);
   const htmlTextareaRef = useRef<HTMLTextAreaElement>(null);
 
   const editor = useEditor({
     immediatelyRender: false,
+    // Keeps the toolbar (table controls, image alt text) in step with the cursor.
+    shouldRerenderOnTransaction: true,
     extensions: [
       StarterKit.configure({
-        heading: { levels: [2, 3, 4] },
+        heading: { levels: [1, 2, 3, 4, 5, 6] },
         link: false,
         underline: false,
       }),
@@ -106,6 +114,7 @@ export function RichEditor({
       TableRow,
       TableHeader,
       TableCell,
+      ...customHtmlExtensions,
     ],
     content: initialHtml,
     editorProps: {
@@ -116,10 +125,18 @@ export function RichEditor({
         "data-placeholder": placeholder,
       },
     },
+    onCreate: ({ editor: ed }) => {
+      const lost = lostInVisual(initialHtml, ed.getHTML());
+      if (!lost.length) return;
+      htmlDirtyRef.current = true;
+      setVisualLoss(lost);
+      setHtmlValue(readableHtml(initialHtml));
+      setMode("html");
+    },
     onUpdate: ({ editor: ed }) => {
       if (syncingRef.current) return;
-      const html = ed.getHTML();
-      const cleaned = html === "<p></p>" ? "" : html;
+      // The editor keeps an empty last line for typing; it is not part of the content.
+      const cleaned = ed.getHTML().replace(/(?:<p><\/p>)+$/, "");
       htmlDirtyRef.current = false;
       setHtmlValue(cleaned);
       onChange(cleaned);
@@ -128,19 +145,32 @@ export function RichEditor({
 
   function switchMode(next: EditorMode) {
     if (next === mode) return;
-    if (mode === "visual" && editor) {
-      const current = editor.getHTML();
-      const cleaned = current === "<p></p>" ? "" : current;
-      const formatted = next === "html" ? formatHtmlForEditing(cleaned) : cleaned;
-      setHtmlValue(formatted);
-      onChange(cleaned);
-    } else if (mode === "html" && next === "visual" && editor && htmlDirtyRef.current) {
+    // Visual edits are already in htmlValue, so switching only changes the view.
+    if (next === "html") setHtmlValue(readableHtml(htmlValue));
+    if (next === "visual" && editor && htmlDirtyRef.current) {
       syncingRef.current = true;
       editor.commands.setContent(htmlValue, { emitUpdate: false });
       syncingRef.current = false;
+      const lost = lostInVisual(htmlValue, editor.getHTML());
+      if (lost.length) {
+        setVisualLoss(lost);
+        setMode("html");
+        return;
+      }
       htmlDirtyRef.current = false;
     }
+    setVisualLoss(null);
     setMode(next);
+  }
+
+  function openVisualAnyway() {
+    if (!editor) return;
+    syncingRef.current = true;
+    editor.commands.setContent(htmlValue, { emitUpdate: false });
+    syncingRef.current = false;
+    htmlDirtyRef.current = false;
+    setVisualLoss(null);
+    setMode("visual");
   }
 
   function handleHtmlInput(nextRaw: string) {
@@ -407,6 +437,22 @@ export function RichEditor({
                 </button>
               </div>
             )}
+
+            {/* Selected image: alt text */}
+            {editor.isActive("image") && <ImageAltBar key={editor.state.selection.from} editor={editor} />}
+          </div>
+        )}
+
+        {/* Custom HTML that Visual cannot keep */}
+        {mode === "html" && visualLoss && (
+          <div role="status" className="flex flex-wrap items-center justify-between gap-2 border-b border-gold-400 bg-sand-50 px-3 py-2 text-xs text-slate-700">
+            <span className="max-w-xl">
+              <strong className="text-navy-900">This content has custom HTML that Visual mode cannot keep</strong> ({visualLoss.join(", ")}). Edit it here to
+              keep everything. In Visual mode these parts are removed as soon as you change something.
+            </span>
+            <button type="button" onClick={openVisualAnyway} className="btn btn-outline h-7 px-2.5 text-xs">
+              Open Visual anyway
+            </button>
           </div>
         )}
 
@@ -414,7 +460,7 @@ export function RichEditor({
         {mode === "html" && (
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
             <span>
-              Paste or edit custom HTML directly (headings, tables, divs, styled sections). Saving in HTML mode keeps your markup intact.
+              Paste or edit custom HTML directly (headings, tables, divs, styled sections). Your markup is saved as you write it.
             </span>
             <div className="flex items-center gap-1.5">
               <button type="button" onClick={() => setShowLinkBar((s) => !s)} className="btn btn-outline h-7 px-2.5 text-xs">
@@ -429,7 +475,13 @@ export function RichEditor({
 
         {/* Link & Internal Link Picker Bar */}
         {showLinkBar && mode !== "preview" && (
-          <div className="space-y-2.5 border-b border-slate-200 bg-sand-50 p-3 text-xs">
+          <div
+            className="space-y-2.5 border-b border-slate-200 bg-sand-50 p-3 text-xs"
+            onKeyDown={(e) => {
+              // Enter in these boxes must not save the whole page.
+              if (e.key === "Enter" && e.target instanceof HTMLInputElement) e.preventDefault();
+            }}
+          >
             <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
               <input
                 type="text"
@@ -520,6 +572,53 @@ export function RichEditor({
         defaultFolder={mediaFolder}
         title="Insert image from Media Library"
       />
+    </div>
+  );
+}
+
+function readableHtml(html: string): string {
+  return html.includes("\n") ? html : formatHtmlForEditing(html);
+}
+
+/** Alt text of the image that is selected in the visual editor. */
+function ImageAltBar({ editor }: { editor: Editor }) {
+  const [alt, setAlt] = useState<string>(editor.getAttributes("image").alt ?? "");
+
+  function save(next: string) {
+    setAlt(next);
+    editor.commands.command(({ tr, state }) => {
+      const { from } = state.selection;
+      const node = state.doc.nodeAt(from);
+      if (node?.type.name !== "image") return false;
+      tr.setNodeMarkup(from, undefined, { ...node.attrs, alt: next });
+      tr.setSelection(NodeSelection.create(tr.doc, from));
+      return true;
+    });
+  }
+
+  return (
+    <div className="mt-1.5 flex flex-wrap items-center gap-2 border-t border-slate-200 pt-1.5 text-xs">
+      <label className="flex min-w-60 flex-1 items-center gap-2 font-semibold text-navy-900">
+        Image alt text:
+        <input
+          type="text"
+          value={alt}
+          maxLength={255}
+          onChange={(e) => save(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") e.preventDefault();
+          }}
+          placeholder="Describe this image for Google and screen readers"
+          className="input h-8 flex-1 bg-white text-xs font-normal"
+        />
+      </label>
+      <button
+        type="button"
+        onClick={() => editor.chain().focus().deleteSelection().run()}
+        className="inline-flex items-center gap-1 rounded border border-red-200 bg-white px-2 py-0.5 text-xs font-medium text-red-700 hover:bg-red-50"
+      >
+        <Trash2 className="h-3 w-3" /> Remove image
+      </button>
     </div>
   );
 }

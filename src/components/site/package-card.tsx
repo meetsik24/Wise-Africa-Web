@@ -34,7 +34,7 @@ export function PackageCard({
         {pkg.primaryImage && (
           <Image
             src={pkg.primaryImage}
-            alt=""
+            alt={pkg.primaryImageAlt || pkg.name}
             fill
             priority={priority}
             sizes="(min-width: 1280px) 400px, (min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"

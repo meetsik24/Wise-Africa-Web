@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useActionState, useState } from "react";
+import { useActionState, useRef, useState } from "react";
 import { Images, Trash2 } from "lucide-react";
 import type { ContentKind, ContentPage } from "@/db/schema";
 import type { ActionResult } from "@/lib/action-result";
@@ -18,12 +18,13 @@ import {
 } from "@/lib/cms";
 import { slugify } from "@/lib/format";
 import { FormMessage } from "@/components/admin/forms";
-import { ActionDialog, useResultEffect } from "@/components/admin/catalog/action-dialog";
+import { ActionDialog, clearImageInputs, submitWithoutReset, useResultEffect } from "@/components/admin/catalog/action-dialog";
 import { toast } from "@/components/admin/catalog/toast";
 import { RichEditor } from "@/components/admin/rich-editor";
+import { IMAGE_HINT, ImageFileInput } from "@/components/admin/media/image-file-input";
 import { MediaPickerModal } from "@/components/admin/media/media-picker";
 
-const initialSave: ActionResult<{ id: number }> = { ok: true };
+const initialSave: ActionResult<{ id: number; status?: ContentPage["status"]; imageUrl?: string | null }> = { ok: true };
 
 export function ContentEditor({
   page,
@@ -41,10 +42,6 @@ export function ContentEditor({
   linkTargets: InternalLinkTarget[];
 }) {
   const [state, formAction, pending] = useActionState(saveContentPageAction, initialSave);
-  useResultEffect(state as ActionResult, (s) => {
-    if (s.ok && s.message) toast(s.message);
-    if (!s.ok) window.scrollTo({ top: 0, behavior: "smooth" });
-  });
 
   const [kind, setKind] = useState<ContentKind>(page?.kind ?? defaultKind);
   const coreDefault = kind === "site_page" ? CORE_SITE_PAGES.find((c) => c.slug === (page?.slug || defaultSlug)) : null;
@@ -61,6 +58,19 @@ export function ContentEditor({
   const [status, setStatus] = useState<ContentPage["status"]>(
     page?.status ?? (kind === "site_page" && canPublish ? "published" : "draft"),
   );
+  const formRef = useRef<HTMLFormElement>(null);
+  useResultEffect(state as ActionResult, () => {
+    if (!state.ok) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (state.message) toast(state.message);
+    // "Save & publish" / "Save as draft" change the status on the server; keep the next Save consistent with it.
+    if (state.data?.status) setStatus(state.data.status);
+    // Follow an uploaded or removed image, so the next Save does not send the previous one back.
+    if (state.data?.imageUrl !== undefined) setHeroUrl(state.data.imageUrl ?? "");
+    clearImageInputs(formRef.current);
+  });
 
   const fe = state.ok ? undefined : state.fieldErrors;
   const err = (k: string) => fe?.[k]?.[0];
@@ -71,7 +81,7 @@ export function ContentEditor({
     <div className="space-y-4">
       {!state.ok && <FormMessage state={state} />}
 
-      <form action={formAction} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+      <form ref={formRef} onSubmit={submitWithoutReset(formAction)} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         {page && <input type="hidden" name="id" value={page.id} />}
         <input type="hidden" name="selectedHeroImageUrl" value={heroUrl} />
 
@@ -274,8 +284,8 @@ export function ContentEditor({
                 </div>
               )}
               <div>
-                <label className="label" htmlFor="cp-img">Or upload a new hero image (JPG, PNG, WebP, AVIF · max 6 MB)</label>
-                <input id="cp-img" name="heroImage" type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="input" />
+                <label className="label" htmlFor="cp-img">Or upload a new hero image ({IMAGE_HINT})</label>
+                <ImageFileInput id="cp-img" name="heroImage" className="input" />
               </div>
               <div>
                 <label className="label" htmlFor="cp-alt">Hero image alt text</label>

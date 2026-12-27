@@ -9,7 +9,6 @@ import {
   bookings,
   categories,
   groupDiscounts,
-  mediaAssets,
   packageCategories,
   packageImages,
   packageItems,
@@ -21,7 +20,7 @@ import { runAction, type ActionResult } from "@/lib/action-result";
 import { audit, diffObjects } from "@/lib/server/common";
 import { getPackageById, type FullPackage } from "@/lib/server/catalog";
 import { recordAutoRedirect } from "@/lib/server/cms";
-import { countMediaReferences, registerMediaAsset } from "@/lib/server/media";
+import { deleteImageIfUnused, registerMediaAsset } from "@/lib/server/media";
 import { deleteImage, uploadImage } from "@/lib/server/storage";
 import { slugify } from "@/lib/format";
 import { can } from "@/lib/permissions";
@@ -80,13 +79,6 @@ function requireStatusPermission(user: CurrentUser, from: PackageStatusValue, to
   if (!can(user.role, "packages:publish")) {
     throw new Error("You do not have permission to change the package status (publish / unpublish / archive).");
   }
-}
-
-/** Image URLs are shared by duplicated packages / categories / Media Library: only remove the file when nothing references it. */
-async function deleteImageIfUnused(url: string) {
-  const refs = await countMediaReferences(url);
-  const [{ m }] = await db.select({ m: count() }).from(mediaAssets).where(eq(mediaAssets.url, url));
-  if (refs === 0 && m === 0) await deleteImage(url);
 }
 
 function packageRow(d: PackageData) {
@@ -726,7 +718,8 @@ export async function saveCategory(_prev: ActionResult, fd: FormData): Promise<A
         sizeBytes: file.size,
         uploadedBy: user.id,
       });
-    } else if (d.removeImage) {
+    } else if (d.removeImage || (fd.has("selectedImageUrl") && !selectedImageUrl)) {
+      // The editor sends an empty selection when the image was removed.
       imageUrl = null;
     } else if (selectedImageUrl && ((selectedImageUrl.startsWith("/") && !selectedImageUrl.startsWith("//")) || /^https:\/\/\S+$/i.test(selectedImageUrl))) {
       imageUrl = selectedImageUrl;

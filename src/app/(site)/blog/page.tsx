@@ -6,7 +6,7 @@ import { formatDate } from "@/lib/format";
 import { stripMarkdown } from "@/lib/markdown";
 import { PageHero } from "@/components/site/page-hero";
 import { RichText } from "@/components/site/rich-text";
-import { getSitePageCached, listContentPagesCached } from "@/components/site/data";
+import { getSitePageCached, listContentPagesCached, getSiteTextCached } from "@/components/site/data";
 import { truncate } from "@/components/site/site-utils";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,12 +21,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BlogIndexPage() {
-  const [posts, override] = await Promise.all([listContentPagesCached("blog"), getSitePageCached("blog")]);
+  const [posts, override, t] = await Promise.all([listContentPagesCached("blog"), getSitePageCached("blog"), getSiteTextCached()]);
 
   return (
     <>
       <PageHero
-        eyebrow="WiseAfrica Journal"
+        eyebrow={t["blog.eyebrow"]}
         title={override?.heading || "Travel Blog & Guides"}
         intro={override?.excerpt || "Planning guides, destination tips and stories from Zanzibar and Tanzania's national parks."}
         image={override?.heroImageUrl || "/images/site/stone-town-dhow.webp"}

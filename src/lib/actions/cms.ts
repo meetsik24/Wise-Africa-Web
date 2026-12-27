@@ -9,10 +9,11 @@ import { bookings, contentPages, redirects, services } from "@/db/schema";
 import { assertPermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { runAction, type ActionResult } from "@/lib/action-result";
-import { audit, diffObjects, getSettings, saveSettings } from "@/lib/server/common";
+import { audit, diffObjects, getSettings, getSiteText, saveSettings, saveSiteText } from "@/lib/server/common";
+import { SITE_TEXT_MAX, mergeSiteText, siteTextOverrides } from "@/lib/site-text";
 import { getContentPageById, getServiceById, recordAutoRedirect } from "@/lib/server/cms";
-import { registerMediaAsset } from "@/lib/server/media";
-import { deleteImage, uploadImage } from "@/lib/server/storage";
+import { deleteImageIfUnused, registerMediaAsset } from "@/lib/server/media";
+import { uploadImage } from "@/lib/server/storage";
 import { slugify } from "@/lib/format";
 import { copyName, copySlugBase, formObject, idSchema, uniqueSlug } from "@/components/admin/catalog/schemas";
 import {
@@ -52,9 +53,11 @@ function revalidateContent(kind: "blog" | "destination" | "landing" | "site_page
 // Services (Transfer, Car Hire, etc.)
 // ======================================================================
 
-export async function saveServiceAction(_prev: ActionResult<{ id: number }>, fd: FormData): Promise<ActionResult<{ id: number }>> {
+type SavedService = { id: number; imageUrl?: string | null };
+
+export async function saveServiceAction(_prev: ActionResult<SavedService>, fd: FormData): Promise<ActionResult<SavedService>> {
   let createdId: number | null = null;
-  const result = await runAction<{ id: number }>(async () => {
+  const result = await runAction<SavedService>(async () => {
     const user = await assertPermission("services:edit");
     const d = serviceSchema.parse(formObject(fd));
     const slug = d.slug || slugify(d.name);
@@ -84,7 +87,8 @@ export async function saveServiceAction(_prev: ActionResult<{ id: number }>, fd:
         sizeBytes: file.size,
         uploadedBy: user.id,
       });
-    } else if (d.removeImage) {
+    } else if (d.removeImage || (fd.has("selectedImageUrl") && !selectedImageUrl)) {
+      // The editor sends an empty selection when the image was removed.
       imageUrl = null;
     } else if (selectedImageUrl && ((selectedImageUrl.startsWith("/") && !selectedImageUrl.startsWith("//")) || /^https:\/\/\S+$/i.test(selectedImageUrl))) {
       imageUrl = selectedImageUrl;
@@ -118,7 +122,7 @@ export async function saveServiceAction(_prev: ActionResult<{ id: number }>, fd:
         await recordAutoRedirect(servicePublicPath(before.slug), servicePublicPath(slug), `Service "${d.name}" slug updated`);
         revalidatePath("/admin/seo");
       }
-      if (before.imageUrl && before.imageUrl !== imageUrl) await deleteImage(before.imageUrl).catch(() => {});
+      if (before.imageUrl && before.imageUrl !== imageUrl) await deleteImageIfUnused(before.imageUrl).catch(() => {});
       await audit(user.id, "service.update", "service", id, diffObjects(before as unknown as Record<string, unknown>, values));
     } else {
       const [ins] = await db.insert(services).values(values).returning({ id: services.id });
@@ -128,7 +132,7 @@ export async function saveServiceAction(_prev: ActionResult<{ id: number }>, fd:
     }
 
     revalidateServices([slug, ...(before && before.slug !== slug ? [before.slug] : [])]);
-    return { ok: true, message: before ? "Service saved." : "Service created.", data: { id } };
+    return { ok: true, message: before ? "Service saved." : "Service created.", data: { id, imageUrl } };
   });
 
   if (result.ok && createdId) redirect(`/admin/services/${createdId}?created=1`);
@@ -153,7 +157,7 @@ export async function deleteServiceAction(_prev: ActionResult, fd: FormData): Pr
     }
 
     await db.delete(services).where(eq(services.id, id));
-    if (svc.imageUrl) await deleteImage(svc.imageUrl).catch(() => {});
+    if (svc.imageUrl) await deleteImageIfUnused(svc.imageUrl).catch(() => {});
     await audit(user.id, "service.delete", "service", id, { name: svc.name, slug: svc.slug });
     revalidateServices([svc.slug]);
     deleted = true;
@@ -167,9 +171,11 @@ export async function deleteServiceAction(_prev: ActionResult, fd: FormData): Pr
 // Content Pages (Blog, Destinations, Landing Pages, Core Site Pages)
 // ======================================================================
 
-export async function saveContentPageAction(_prev: ActionResult<{ id: number }>, fd: FormData): Promise<ActionResult<{ id: number }>> {
+type SavedContent = { id: number; status?: (typeof CONTENT_STATUSES)[number]; imageUrl?: string | null };
+
+export async function saveContentPageAction(_prev: ActionResult<SavedContent>, fd: FormData): Promise<ActionResult<SavedContent>> {
   let createdId: number | null = null;
-  const result = await runAction<{ id: number }>(async () => {
+  const result = await runAction<SavedContent>(async () => {
     const user = await assertPermission("content:edit");
     const d = contentPageSchema.parse(formObject(fd));
     const intent = z.enum(["draft", "save", "publish"]).catch("save").parse(fd.get("intent"));
@@ -214,7 +220,8 @@ export async function saveContentPageAction(_prev: ActionResult<{ id: number }>,
         sizeBytes: file.size,
         uploadedBy: user.id,
       });
-    } else if (d.removeImage) {
+    } else if (d.removeImage || (fd.has("selectedHeroImageUrl") && !selectedHeroImageUrl)) {
+      // The editor sends an empty selection when the image was removed.
       heroImageUrl = null;
     } else if (selectedHeroImageUrl && ((selectedHeroImageUrl.startsWith("/") && !selectedHeroImageUrl.startsWith("//")) || /^https:\/\/\S+$/i.test(selectedHeroImageUrl))) {
       heroImageUrl = selectedHeroImageUrl;
@@ -252,7 +259,7 @@ export async function saveContentPageAction(_prev: ActionResult<{ id: number }>,
         );
         revalidatePath("/admin/seo");
       }
-      if (before.heroImageUrl && before.heroImageUrl !== heroImageUrl) await deleteImage(before.heroImageUrl).catch(() => {});
+      if (before.heroImageUrl && before.heroImageUrl !== heroImageUrl) await deleteImageIfUnused(before.heroImageUrl).catch(() => {});
       await audit(user.id, "content.update", "content_page", id, diffObjects(before as unknown as Record<string, unknown>, values));
     } else {
       const [ins] = await db
@@ -270,7 +277,7 @@ export async function saveContentPageAction(_prev: ActionResult<{ id: number }>,
     return {
       ok: true,
       message: d.status === "published" ? "Saved and published." : "Saved.",
-      data: { id },
+      data: { id, status: d.status, imageUrl: heroImageUrl },
     };
   });
 
@@ -288,7 +295,7 @@ export async function deleteContentPageAction(_prev: ActionResult, fd: FormData)
     if (!page) return fail("Content page not found.");
 
     await db.delete(contentPages).where(eq(contentPages.id, id));
-    if (page.heroImageUrl) await deleteImage(page.heroImageUrl).catch(() => {});
+    if (page.heroImageUrl) await deleteImageIfUnused(page.heroImageUrl).catch(() => {});
     await audit(user.id, "content.delete", "content_page", id, { kind: page.kind, title: page.title, slug: page.slug });
     revalidateContent(page.kind, [page.slug]);
     deleted = true;
@@ -386,6 +393,27 @@ export async function uploadContentImageAction(fd: FormData): Promise<ActionResu
     });
     revalidatePath("/admin/media");
     return { ok: true, message: "Image uploaded and inserted.", data: { url, alt: finalAlt } };
+  });
+}
+
+// ======================================================================
+// Page text (fixed wording on core pages)
+// ======================================================================
+
+export async function saveSiteTextAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  return runAction(async () => {
+    // Saving goes live immediately, so this needs publish rights.
+    const user = await assertPermission("content:publish");
+    const overrides = siteTextOverrides((key) => fd.get(key));
+    if (Object.values(overrides).some((v) => v.length > SITE_TEXT_MAX)) {
+      return fail(`Each text must be ${SITE_TEXT_MAX} characters or fewer.`);
+    }
+    const diff = diffObjects(await getSiteText(), mergeSiteText(overrides));
+    if (Object.keys(diff).length === 0) return { ok: true, message: "No changes." };
+    await saveSiteText(overrides);
+    await audit(user.id, "content.page_text", "settings", "site_text", diff);
+    revalidatePath("/", "layout");
+    return { ok: true, message: "Page text saved. It is live now." };
   });
 }
 

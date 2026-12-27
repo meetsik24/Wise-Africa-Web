@@ -5,6 +5,7 @@ import { useState } from "react";
 import { Images, Pencil, Plus, Trash2 } from "lucide-react";
 import { deleteCategory, deleteGroupDiscount, saveCategory, saveGroupDiscount } from "@/lib/actions/catalog";
 import { slugify } from "@/lib/format";
+import { IMAGE_HINT, ImageFileInput } from "@/components/admin/media/image-file-input";
 import { MediaPickerModal } from "@/components/admin/media/media-picker";
 import { ActionDialog } from "./action-dialog";
 import { KIND_LABEL, type PackageKind } from "./schemas";
@@ -81,7 +82,7 @@ function CategoryFields({ cat, kind }: { cat?: CategoryRow; kind: PackageKind })
       </div>
       <div className="sm:col-span-2">
         <div className="mb-1 flex items-center justify-between gap-2">
-          <label className="label mb-0" htmlFor={`${p}-img`}>Image (JPG, PNG, WebP, AVIF · max 6 MB)</label>
+          <label className="label mb-0" htmlFor={`${p}-img`}>Image</label>
           <button type="button" onClick={() => setShowPicker(true)} className="btn btn-outline h-7 px-2 text-xs">
             <Images className="h-3.5 w-3.5" /> Media Library
           </button>
@@ -103,7 +104,8 @@ function CategoryFields({ cat, kind }: { cat?: CategoryRow; kind: PackageKind })
             </label>
           </div>
         )}
-        <input id={`${p}-img`} name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="input" />
+        <ImageFileInput id={`${p}-img`} name="image" className="input" />
+        <p className="mt-1 text-xs text-slate-500">{IMAGE_HINT}.</p>
       </div>
       <div className="sm:col-span-2">
         <label className="label" htmlFor={`${p}-alt`}>Image alt text</label>

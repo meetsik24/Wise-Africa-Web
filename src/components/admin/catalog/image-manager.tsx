@@ -13,20 +13,20 @@ import {
 } from "@/lib/actions/catalog";
 import { attachMediaToPackageAction } from "@/lib/actions/media";
 import { FormMessage, SubmitButton } from "@/components/admin/forms";
+import { IMAGE_ACCEPT, IMAGE_HINT, ImageFileInput } from "@/components/admin/media/image-file-input";
 import { MediaPickerModal } from "@/components/admin/media/media-picker";
 import { ActionDialog, InlineActionForm, initialActionState, useResultEffect } from "./action-dialog";
 import { toast } from "./toast";
 
 export type ManagedImage = { id: number; url: string; alt: string | null; isPrimary: boolean };
 
-const ACCEPT = "image/jpeg,image/png,image/webp,image/avif";
 const MAX_BYTES = 6 * 1024 * 1024;
 
 /** Client-side pre-check (the server validates again). Returns an error message or null. */
 function checkFiles(files: FileList | null): string | null {
   if (!files?.length) return "Choose at least one image.";
   for (const f of Array.from(files)) {
-    if (!ACCEPT.split(",").includes(f.type)) return `${f.name}: only JPG, PNG, WebP or AVIF images are allowed.`;
+    if (!IMAGE_ACCEPT.split(",").includes(f.type)) return `${f.name}: only JPG, PNG, WebP or AVIF images are allowed.`;
     if (f.size > MAX_BYTES) return `${f.name}: image must be 6 MB or smaller.`;
   }
   return null;
@@ -118,8 +118,8 @@ function UploadForm({ packageId, hasImages }: { packageId: number; hasImages: bo
           <label className="label" htmlFor="img-files">
             Upload images
           </label>
-          <input id="img-files" name="files" type="file" accept={ACCEPT} multiple className="input bg-white" onChange={(e) => setClientError(checkFiles(e.target.files))} />
-          <p className="mt-1 text-xs text-slate-500">JPG, PNG, WebP or AVIF · max 6 MB each · up to 12 at once.</p>
+          <ImageFileInput id="img-files" name="files" multiple className="input bg-white" onReady={(input) => setClientError(checkFiles(input.files))} />
+          <p className="mt-1 text-xs text-slate-500">{IMAGE_HINT} · up to 12 at once.</p>
         </div>
         <div>
           <label className="label" htmlFor="img-alt">
@@ -208,19 +208,11 @@ function ImageCard({
             <InlineActionForm action={replacePackageImage} fields={ids}>
               <label className="btn btn-ghost h-8 cursor-pointer px-2 text-xs" title="Replace image">
                 <RefreshCw className="h-4 w-4" /> Replace
-                <input
-                  type="file"
+                <ImageFileInput
                   name="file"
-                  accept={ACCEPT}
                   className="sr-only"
-                  onChange={(e) => {
-                    const msg = checkFiles(e.target.files);
-                    if (msg) {
-                      toast(msg, "error");
-                      e.target.value = "";
-                      return;
-                    }
-                    e.currentTarget.form?.requestSubmit();
+                  onReady={(input) => {
+                    if (input.files?.length) input.form?.requestSubmit();
                   }}
                 />
               </label>

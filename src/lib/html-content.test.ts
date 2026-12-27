@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ensureHtml, formatHtmlForEditing, isHtmlContent, markdownToHtml, stripRichText } from "./html-content";
+import { ensureHtml, formatHtmlForEditing, isHtmlContent, markdownToHtml, replaceImageAlt, stripRichText } from "./html-content";
 import { sanitizeHtmlContent } from "./html-sanitize";
 import { can } from "./permissions";
 
@@ -63,5 +63,21 @@ describe("Media Library RBAC", () => {
     expect(can("seo_editor", "media:manage")).toBe(true);
     expect(can("sales", "media:manage")).toBe(false);
     expect(can("accountant", "media:manage")).toBe(false);
+  });
+
+  it("does not add spaces between inline tags when formatting for HTML mode", () => {
+    const html = '<ul><li><p><a href="/safaris"><strong>Safaris</strong></a><strong>:</strong> go</p></li></ul><p>End</p>';
+    const out = formatHtmlForEditing(html);
+    expect(out).toContain('<a href="/safaris"><strong>Safaris</strong></a><strong>:</strong> go');
+    expect(out).toContain("</ul>\n<p>End</p>");
+  });
+
+  it("updates image alt text only where the old text was used", () => {
+    const isOld = (a: string) => a === "" || a === "Old";
+    const html = '<p>Old</p><img src="/a.webp" alt="Old"><img alt="Special" src="/a.webp"><img src="/b.webp" alt="Old"><img src="/a.webp">';
+    expect(replaceImageAlt(html, "/a.webp", isOld, 'New "x" $1')).toBe(
+      '<p>Old</p><img src="/a.webp" alt="New &quot;x&quot; $1"><img alt="Special" src="/a.webp"><img src="/b.webp" alt="Old"><img alt="New &quot;x&quot; $1" src="/a.webp">',
+    );
+    expect(replaceImageAlt("![Old](/a.webp) ![Own](/a.webp)", "/a.webp", isOld, "New")).toBe("![New](/a.webp) ![Own](/a.webp)");
   });
 });

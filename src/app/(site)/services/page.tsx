@@ -7,7 +7,7 @@ import { servicePublicPath } from "@/lib/cms";
 import { PageHero } from "@/components/site/page-hero";
 import { RichText } from "@/components/site/rich-text";
 import { JsonLd } from "@/components/site/json-ld";
-import { getSitePageCached, listServicesCached } from "@/components/site/data";
+import { getSitePageCached, listServicesCached, getSiteTextCached } from "@/components/site/data";
 import { absoluteUrl } from "@/components/site/site-utils";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -30,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ServicesPage() {
-  const [servicesList, override] = await Promise.all([listServicesCached(), getSitePageCached("services")]);
+  const [servicesList, override, t] = await Promise.all([listServicesCached(), getSitePageCached("services"), getSiteTextCached()]);
 
   return (
     <>
@@ -49,7 +49,7 @@ export default async function ServicesPage() {
       />
 
       <PageHero
-        eyebrow="WiseAfrica Services"
+        eyebrow={t["services.eyebrow"]}
         title={override?.heading || "Transfers & Car Hire"}
         intro={
           override?.excerpt ||

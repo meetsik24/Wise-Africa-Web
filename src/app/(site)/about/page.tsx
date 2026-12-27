@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/site/page-hero";
 import { RichText } from "@/components/site/rich-text";
-import { getSettingsCached, getSitePageCached } from "@/components/site/data";
+import { getSettingsCached, getSitePageCached, getSiteTextCached } from "@/components/site/data";
+import { linesToArray } from "@/lib/cms";
 import { whatsappLink } from "@/lib/format";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,18 +20,8 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-const ON_REQUEST = [
-  "Hotels and beach stays in Zanzibar",
-  "Airport and ferry transfers",
-  "Car hire (Toyota Alphard, Toyota Noah, Volkswagen)",
-  "Kilimanjaro and Mount Meru treks",
-  "Group, school and corporate trips",
-  "Honeymoon itineraries",
-  "Multi-day trips that combine a safari with the island",
-];
-
 export default async function AboutPage() {
-  const [s, override] = await Promise.all([getSettingsCached(), getSitePageCached("about")]);
+  const [s, override, t] = await Promise.all([getSettingsCached(), getSitePageCached("about"), getSiteTextCached()]);
   const wa = whatsappLink(s.whatsapp, "Hello WiseAfrica, I have a question.");
   return (
     <>
@@ -66,11 +57,11 @@ export default async function AboutPage() {
             </>
           )}
 
-          <h2 className="pt-6 text-2xl font-bold text-navy-900">Also on request</h2>
-          <p>Not everything we arrange is listed here. Ask us about:</p>
+          <h2 className="pt-6 text-2xl font-bold text-navy-900">{t["about.request.title"]}</h2>
+          <p>{t["about.request.text"]}</p>
           <ul className="list-disc space-y-1 pl-5">
-            {ON_REQUEST.map((o) => (
-              <li key={o}>{o}</li>
+            {linesToArray(t["about.request.items"], 40, 400).map((o, i) => (
+              <li key={i}>{o}</li>
             ))}
           </ul>
           <div className="flex flex-wrap gap-3 pt-4">
@@ -87,7 +78,7 @@ export default async function AboutPage() {
         </div>
 
         <aside className="h-fit rounded-xl border border-slate-200 bg-sand-50 p-6">
-          <h2 className="font-bold text-navy-900">Visit or contact us</h2>
+          <h2 className="font-bold text-navy-900">{t["about.contact.title"]}</h2>
           <dl className="mt-4 space-y-4 text-sm">
             {s.address && (
               <div>

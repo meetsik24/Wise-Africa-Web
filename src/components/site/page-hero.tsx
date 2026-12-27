@@ -8,6 +8,14 @@ export interface Crumb {
   label: string;
 }
 
+/** Descriptions for the built-in banner photos, used when a page has no alt text of its own. */
+const DEFAULT_ALT: Record<string, string> = {
+  "/images/site/stone-town-dhow.webp": "Zanzibar dhow sailing near Stone Town",
+  "/images/site/stone-town-street.webp": "Street in Stone Town, Zanzibar",
+  "/images/site/zanzibar.webp": "Zanzibar coastline",
+  "/images/site/safari.webp": "Wildlife safari in Tanzania",
+};
+
 /** Inner-page banner: image, navy overlay, breadcrumb, title and intro. */
 export function PageHero({
   title,
@@ -34,7 +42,7 @@ export function PageHero({
       {clips?.length ? (
         <HeroVideo clips={clips} />
       ) : (
-        image && <Image src={image} alt={imageAlt ?? ""} fill priority sizes="100vw" className="-z-10 object-cover opacity-40" />
+        image && <Image src={image} alt={imageAlt || DEFAULT_ALT[image] || title} fill priority sizes="100vw" className="-z-10 object-cover opacity-40" />
       )}
       <div className={`absolute inset-0 -z-10 bg-gradient-to-r ${clips?.length ? "from-navy-950/90 via-navy-950/60 to-navy-950/20" : "from-navy-950/90 via-navy-900/70 to-navy-900/30"}`} />
       <div className="mx-auto max-w-7xl px-4 pt-8 pb-12 sm:px-6 sm:pt-12 sm:pb-16 lg:px-8">
