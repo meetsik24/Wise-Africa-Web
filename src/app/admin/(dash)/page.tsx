@@ -84,6 +84,7 @@ export default async function DashboardPage(props: PageProps<"/admin">) {
               <Link href="/admin/content/new?kind=blog" className="btn btn-outline">New blog post</Link>
               <Link href="/admin/content/new?kind=destination" className="btn btn-outline">New destination page</Link>
               <Link href="/admin/content/new?kind=landing" className="btn btn-outline">New landing page</Link>
+              <Link href="/admin/media" className="btn btn-outline">Media Library</Link>
               <Link href="/admin/seo" className="btn btn-outline">SEO &amp; Search Console</Link>
             </div>
           </Panel>

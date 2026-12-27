@@ -172,7 +172,7 @@ export const packageSchema = z
     accommodation: optText(2000),
     pickup: optText(2000),
     shortDescription: optText(600),
-    description: optText(20000),
+    description: optText(100000),
     highlights: stringList(40, 300, "Highlights"),
     itinerary: z
       .array(itineraryDaySchema)

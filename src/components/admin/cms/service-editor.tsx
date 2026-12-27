@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { Images, Trash2 } from "lucide-react";
 import type { Service } from "@/db/schema";
 import type { ActionResult } from "@/lib/action-result";
 import type { InternalLinkTarget } from "@/lib/server/cms";
@@ -13,7 +13,8 @@ import { slugify } from "@/lib/format";
 import { FormMessage } from "@/components/admin/forms";
 import { ActionDialog, useResultEffect } from "@/components/admin/catalog/action-dialog";
 import { toast } from "@/components/admin/catalog/toast";
-import { InternalLinkHelper } from "@/components/admin/internal-link-helper";
+import { RichEditor } from "@/components/admin/rich-editor";
+import { MediaPickerModal } from "@/components/admin/media/media-picker";
 
 const initialSave: ActionResult<{ id: number }> = { ok: true };
 
@@ -34,6 +35,9 @@ export function ServiceEditor({
   const [slug, setSlug] = useState(service?.slug ?? "");
   const [slugTouched, setSlugTouched] = useState(Boolean(service));
   const [description, setDescription] = useState(service?.description ?? "");
+  const [imageUrl, setImageUrl] = useState(service?.imageUrl ?? "");
+  const [imageAlt, setImageAlt] = useState(service?.imageAlt ?? "");
+  const [showPicker, setShowPicker] = useState(false);
   const [metaTitle, setMetaTitle] = useState(service?.metaTitle ?? "");
   const [metaDescription, setMetaDescription] = useState(service?.metaDescription ?? "");
 
@@ -46,6 +50,8 @@ export function ServiceEditor({
 
       <form action={formAction} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         {service && <input type="hidden" name="id" value={service.id} />}
+        <input type="hidden" name="selectedImageUrl" value={imageUrl} />
+
         <div className="min-w-0 space-y-6">
           <section className="card">
             <div className="border-b border-slate-100 px-5 py-4">
@@ -139,19 +145,16 @@ export function ServiceEditor({
                 />
               </div>
 
-              <div className="sm:col-span-2 space-y-2">
-                <label className="label" htmlFor="svc-desc">Full description (Markdown &amp; internal links supported)</label>
-                <textarea
+              <div className="sm:col-span-2">
+                <RichEditor
                   id="svc-desc"
                   name="description"
-                  rows={7}
+                  label="Full description"
                   value={description}
-                  onChange={(e) => setDescription(e.target.value)}
-                  className="input"
-                />
-                <InternalLinkHelper
-                  targets={linkTargets}
-                  onInsert={(md) => setDescription((cur) => (cur ? `${cur.trimEnd()} ${md}` : md))}
+                  onChange={setDescription}
+                  linkTargets={linkTargets}
+                  mediaFolder="services"
+                  minHeightClass="min-h-[240px]"
                 />
               </div>
 
@@ -183,22 +186,32 @@ export function ServiceEditor({
           </section>
 
           <section className="card">
-            <div className="border-b border-slate-100 px-5 py-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
               <h2 className="font-semibold text-navy-900">Image &amp; alt text</h2>
+              <button type="button" onClick={() => setShowPicker(true)} className="btn btn-outline text-xs">
+                <Images className="h-4 w-4" /> Choose from Media Library
+              </button>
             </div>
             <div className="space-y-4 p-5">
-              {service?.imageUrl && (
+              {imageUrl && (
                 <div className="flex items-center gap-4">
                   <div className="relative h-20 w-32 overflow-hidden rounded-lg bg-slate-100">
-                    <Image src={service.imageUrl} alt={service.imageAlt || service.name} fill sizes="128px" className="object-cover" />
+                    <Image src={imageUrl} alt={imageAlt || name || "Service preview"} fill sizes="128px" className="object-cover" />
                   </div>
                   <label className="inline-flex items-center gap-2 text-sm text-slate-700">
-                    <input type="checkbox" name="removeImage" /> Remove current image
+                    <input
+                      type="checkbox"
+                      name="removeImage"
+                      onChange={(e) => {
+                        if (e.target.checked) setImageUrl("");
+                      }}
+                    />{" "}
+                    Remove current image
                   </label>
                 </div>
               )}
               <div>
-                <label className="label" htmlFor="svc-image">Upload image (JPG, PNG, WebP, AVIF · max 6 MB)</label>
+                <label className="label" htmlFor="svc-image">Or upload a new image (JPG, PNG, WebP, AVIF · max 6 MB)</label>
                 <input id="svc-image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="input" />
               </div>
               <div>
@@ -207,7 +220,8 @@ export function ServiceEditor({
                   id="svc-alt"
                   name="imageAlt"
                   maxLength={255}
-                  defaultValue={service?.imageAlt ?? ""}
+                  value={imageAlt}
+                  onChange={(e) => setImageAlt(e.target.value)}
                   placeholder="Describe the image for accessibility & SEO"
                   className="input"
                 />
@@ -313,6 +327,17 @@ export function ServiceEditor({
           </ActionDialog>
         </div>
       )}
+
+      <MediaPickerModal
+        open={showPicker}
+        onClose={() => setShowPicker(false)}
+        onSelect={(picked) => {
+          setImageUrl(picked.url);
+          if (picked.alt) setImageAlt(picked.alt);
+        }}
+        defaultFolder="services"
+        title="Choose service image from Media Library"
+      />
     </div>
   );
 }

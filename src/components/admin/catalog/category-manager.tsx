@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { Images, Pencil, Plus, Trash2 } from "lucide-react";
 import { deleteCategory, deleteGroupDiscount, saveCategory, saveGroupDiscount } from "@/lib/actions/catalog";
 import { slugify } from "@/lib/format";
+import { MediaPickerModal } from "@/components/admin/media/media-picker";
 import { ActionDialog } from "./action-dialog";
 import { KIND_LABEL, type PackageKind } from "./schemas";
 
@@ -27,10 +28,14 @@ function CategoryFields({ cat, kind }: { cat?: CategoryRow; kind: PackageKind })
   const [name, setName] = useState(cat?.name ?? "");
   const [slug, setSlug] = useState(cat?.slug ?? "");
   const [touched, setTouched] = useState(!!cat);
+  const [imageUrl, setImageUrl] = useState(cat?.imageUrl ?? "");
+  const [imageAlt, setImageAlt] = useState(cat?.imageAlt ?? "");
+  const [showPicker, setShowPicker] = useState(false);
   const p = cat ? `cat-${cat.id}` : `cat-new-${kind}`;
   return (
     <div className="grid gap-3 text-slate-800 sm:grid-cols-2">
       {cat && <input type="hidden" name="id" value={cat.id} />}
+      <input type="hidden" name="selectedImageUrl" value={imageUrl} />
       <div>
         <label className="label" htmlFor={`${p}-kind`}>Type</label>
         <select id={`${p}-kind`} name="kind" defaultValue={cat?.kind ?? kind} className="input">
@@ -75,14 +80,26 @@ function CategoryFields({ cat, kind }: { cat?: CategoryRow; kind: PackageKind })
         <textarea id={`${p}-desc`} name="description" rows={3} maxLength={2000} defaultValue={cat?.description ?? ""} className="input" />
       </div>
       <div className="sm:col-span-2">
-        <label className="label" htmlFor={`${p}-img`}>Image (JPG, PNG, WebP, AVIF · max 6 MB)</label>
-        {cat?.imageUrl && (
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <label className="label mb-0" htmlFor={`${p}-img`}>Image (JPG, PNG, WebP, AVIF · max 6 MB)</label>
+          <button type="button" onClick={() => setShowPicker(true)} className="btn btn-outline h-7 px-2 text-xs">
+            <Images className="h-3.5 w-3.5" /> Media Library
+          </button>
+        </div>
+        {imageUrl && (
           <div className="mb-2 flex items-center gap-3">
             <div className="relative h-14 w-20 overflow-hidden rounded bg-slate-100">
-              <Image src={cat.imageUrl} alt="" fill sizes="80px" className="object-cover" />
+              <Image src={imageUrl} alt={imageAlt || name || ""} fill sizes="80px" className="object-cover" />
             </div>
             <label className="inline-flex items-center gap-2 text-sm">
-              <input type="checkbox" name="removeImage" /> Remove current image
+              <input
+                type="checkbox"
+                name="removeImage"
+                onChange={(e) => {
+                  if (e.target.checked) setImageUrl("");
+                }}
+              />{" "}
+              Remove current image
             </label>
           </div>
         )}
@@ -90,8 +107,26 @@ function CategoryFields({ cat, kind }: { cat?: CategoryRow; kind: PackageKind })
       </div>
       <div className="sm:col-span-2">
         <label className="label" htmlFor={`${p}-alt`}>Image alt text</label>
-        <input id={`${p}-alt`} name="imageAlt" maxLength={255} defaultValue={cat?.imageAlt ?? ""} className="input" placeholder="Describe the category photo for SEO & accessibility" />
+        <input
+          id={`${p}-alt`}
+          name="imageAlt"
+          maxLength={255}
+          value={imageAlt}
+          onChange={(e) => setImageAlt(e.target.value)}
+          className="input"
+          placeholder="Describe the category photo for SEO & accessibility"
+        />
       </div>
+      <MediaPickerModal
+        open={showPicker}
+        onClose={() => setShowPicker(false)}
+        defaultFolder="categories"
+        title="Choose category image from Media Library"
+        onSelect={(picked) => {
+          setImageUrl(picked.url);
+          if (picked.alt) setImageAlt(picked.alt);
+        }}
+      />
       <div className="sm:col-span-2 border-t border-slate-100 pt-3">
         <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">SEO metadata (optional)</p>
       </div>

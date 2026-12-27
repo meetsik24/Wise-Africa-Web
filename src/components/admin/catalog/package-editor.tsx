@@ -5,7 +5,7 @@ import { useActionState, useEffect, useMemo, useState, type ReactNode } from "re
 import { CheckCircle2, Circle, Eye, XCircle } from "lucide-react";
 import { savePackage } from "@/lib/actions/catalog";
 import { FormMessage } from "@/components/admin/forms";
-import { InternalLinkHelper } from "@/components/admin/internal-link-helper";
+import { RichEditor } from "@/components/admin/rich-editor";
 import type { InternalLinkTarget } from "@/lib/server/cms";
 import { canPublish } from "@/lib/pricing";
 import { slugify } from "@/lib/format";
@@ -162,9 +162,27 @@ function EditorBody({
         </div>
       )}
 
+      <nav aria-label="Editor sections" className="mb-4 flex flex-wrap gap-2 text-xs">
+        <a href="#package-basics" className="rounded-full border border-slate-200 bg-white px-3 py-1 font-medium text-slate-700 hover:border-navy-900 hover:text-navy-900">
+          Basics &amp; URL slug
+        </a>
+        <a href="#package-prices" className="rounded-full border border-slate-200 bg-white px-3 py-1 font-medium text-slate-700 hover:border-navy-900 hover:text-navy-900">
+          Prices
+        </a>
+        <a href="#package-description" className="rounded-full border border-slate-200 bg-white px-3 py-1 font-medium text-slate-700 hover:border-navy-900 hover:text-navy-900">
+          Description
+        </a>
+        <a href="#package-images" className="rounded-full border border-slate-200 bg-white px-3 py-1 font-medium text-slate-700 hover:border-navy-900 hover:text-navy-900">
+          Images &amp; alt text
+        </a>
+        <a href="#seo-metadata" className="rounded-full border border-navy-200 bg-navy-50 px-3 py-1 font-semibold text-navy-900 hover:bg-navy-100">
+          SEO &amp; metadata ↓
+        </a>
+      </nav>
+
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0 space-y-6">
-          <Section title="Basics" description="Fields marked * are required before the package can be published.">
+          <Section id="package-basics" title="Basics" description="Fields marked * are required before the package can be published.">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <span className="label">Package type *</span>
@@ -344,22 +362,23 @@ function EditorBody({
             </div>
           </Section>
 
-          <Section title="Prices" description="Shared and private prices are independent. Empty amount = Price on Request. Changing prices here only affects this package.">
+          <Section id="package-prices" title="Prices" description="Shared and private prices are independent. Empty amount = Price on Request. Changing prices here only affects this package.">
             <PriceOptionsEditor options={st.priceOptions} onChange={(o) => set("priceOptions", o)} errors={fe} />
           </Section>
 
-          <Section title="Description" description="Full description supports Markdown headings, lists, bold text, and internal links.">
+          <Section id="package-description" title="Description" description="Format visually with headings, lists, tables, photos, and internal links — or switch to HTML Code mode.">
             <div className="space-y-4">
               <TextArea id="shortDescription" label="Short description (cards & search results)" value={st.shortDescription} onChange={(v) => set("shortDescription", v)} rows={2} maxLength={600} error={err("shortDescription")} />
-              <div className="space-y-2">
-                <TextArea id="description" label="Full description" value={st.description} onChange={(v) => set("description", v)} rows={8} error={err("description")} />
-                {linkTargets.length > 0 && (
-                  <InternalLinkHelper
-                    targets={linkTargets}
-                    onInsert={(md) => set("description", st.description ? `${st.description.trimEnd()} ${md}` : md)}
-                  />
-                )}
-              </div>
+              <RichEditor
+                id="description"
+                label="Full description"
+                value={st.description}
+                onChange={(v) => set("description", v)}
+                linkTargets={linkTargets}
+                mediaFolder="packages"
+                minHeightClass="min-h-[260px]"
+              />
+              {err("description") && <p className="text-xs text-red-600">{err("description")!.join(", ")}</p>}
               <StringListEditor id="highlights" label="Highlights" items={st.highlights} onChange={(v) => set("highlights", v)} addLabel="Add highlight" error={err("highlights")} />
             </div>
           </Section>
@@ -376,11 +395,11 @@ function EditorBody({
             </div>
           </Section>
 
-          <Section title="Images" description="The primary image is used on cards and as the page hero.">
+          <Section id="package-images" title="Images" description="The primary image is used on cards and as the page hero. Upload new images or pick from the Media Library.">
             {images}
           </Section>
 
-          <Section title="SEO & on-page metadata" description="Leave blank to use the automatic title, heading and description generated from the package details.">
+          <Section id="seo-metadata" title="SEO & on-page metadata" description="Leave blank to use the automatic title, heading and description generated from the package details.">
             <div className="grid gap-4 sm:grid-cols-2">
               <TextField
                 id="heading"
@@ -578,9 +597,9 @@ function EditorBody({
   );
 }
 
-function Section({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
+function Section({ id, title, description, children }: { id?: string; title: string; description?: string; children: ReactNode }) {
   return (
-    <section className="card">
+    <section id={id} className="card scroll-mt-6">
       <div className="border-b border-slate-100 px-5 py-4">
         <h2 className="font-semibold text-navy-900">{title}</h2>
         {description && <p className="text-sm text-slate-500">{description}</p>}

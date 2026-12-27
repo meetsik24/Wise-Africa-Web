@@ -11,6 +11,7 @@ import { can } from "@/lib/permissions";
 import { runAction, type ActionResult } from "@/lib/action-result";
 import { audit, diffObjects, getSettings, saveSettings } from "@/lib/server/common";
 import { getContentPageById, getServiceById, recordAutoRedirect } from "@/lib/server/cms";
+import { registerMediaAsset } from "@/lib/server/media";
 import { deleteImage, uploadImage } from "@/lib/server/storage";
 import { slugify } from "@/lib/format";
 import { copyName, copySlugBase, formObject, idSchema, uniqueSlug } from "@/components/admin/catalog/schemas";
@@ -70,9 +71,24 @@ export async function saveServiceAction(_prev: ActionResult<{ id: number }>, fd:
     if (clash) return fail(`The slug "${slug}" is already used by "${clash.name}".`, { slug: ["Slug already in use."] });
 
     let imageUrl = before?.imageUrl ?? null;
+    const selectedImageUrl = String(fd.get("selectedImageUrl") ?? "").trim();
     const file = fd.get("image");
-    if (file instanceof File && file.size > 0) imageUrl = await uploadImage(file, "services");
-    else if (d.removeImage) imageUrl = null;
+    if (file instanceof File && file.size > 0) {
+      imageUrl = await uploadImage(file, "services");
+      await registerMediaAsset({
+        url: imageUrl,
+        filename: file.name,
+        alt: d.imageAlt || d.name,
+        folder: "services",
+        mimeType: file.type,
+        sizeBytes: file.size,
+        uploadedBy: user.id,
+      });
+    } else if (d.removeImage) {
+      imageUrl = null;
+    } else if (selectedImageUrl && ((selectedImageUrl.startsWith("/") && !selectedImageUrl.startsWith("//")) || /^https:\/\/\S+$/i.test(selectedImageUrl))) {
+      imageUrl = selectedImageUrl;
+    }
 
     const values = {
       slug,
@@ -185,9 +201,24 @@ export async function saveContentPageAction(_prev: ActionResult<{ id: number }>,
     if (clash) return fail(`The slug "${slug}" is already used by "${clash.title}".`, { slug: ["Slug already in use."] });
 
     let heroImageUrl = before?.heroImageUrl ?? null;
+    const selectedHeroImageUrl = String(fd.get("selectedHeroImageUrl") ?? "").trim();
     const file = fd.get("heroImage");
-    if (file instanceof File && file.size > 0) heroImageUrl = await uploadImage(file, "content");
-    else if (d.removeImage) heroImageUrl = null;
+    if (file instanceof File && file.size > 0) {
+      heroImageUrl = await uploadImage(file, "content");
+      await registerMediaAsset({
+        url: heroImageUrl,
+        filename: file.name,
+        alt: d.heroImageAlt || d.title,
+        folder: "content",
+        mimeType: file.type,
+        sizeBytes: file.size,
+        uploadedBy: user.id,
+      });
+    } else if (d.removeImage) {
+      heroImageUrl = null;
+    } else if (selectedHeroImageUrl && ((selectedHeroImageUrl.startsWith("/") && !selectedHeroImageUrl.startsWith("//")) || /^https:\/\/\S+$/i.test(selectedHeroImageUrl))) {
+      heroImageUrl = selectedHeroImageUrl;
+    }
 
     const becamePublished = d.status === "published" && before?.status !== "published";
     const values = {
@@ -338,12 +369,23 @@ export async function duplicateContentPageAction(_prev: ActionResult, fd: FormDa
 /** Upload an inline body image for blog posts, destination pages, or landing pages. */
 export async function uploadContentImageAction(fd: FormData): Promise<ActionResult<{ url: string; alt: string }>> {
   return runAction<{ url: string; alt: string }>(async () => {
-    await assertPermission("content:edit");
+    const user = await assertPermission("content:edit");
     const file = fd.get("file");
     if (!(file instanceof File) || file.size === 0) return fail("Choose an image to upload.");
     const alt = z.string().trim().max(255).catch("").parse(fd.get("alt") ?? "");
     const url = await uploadImage(file, "content");
-    return { ok: true, message: "Image uploaded and inserted.", data: { url, alt: alt || file.name.replace(/\.[^.]+$/, "") } };
+    const finalAlt = alt || file.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").trim();
+    await registerMediaAsset({
+      url,
+      filename: file.name,
+      alt: finalAlt,
+      folder: "content",
+      mimeType: file.type,
+      sizeBytes: file.size,
+      uploadedBy: user.id,
+    });
+    revalidatePath("/admin/media");
+    return { ok: true, message: "Image uploaded and inserted.", data: { url, alt: finalAlt } };
   });
 }
 

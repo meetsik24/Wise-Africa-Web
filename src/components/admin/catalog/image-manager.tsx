@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useActionState, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, ImagePlus, RefreshCw, Star, Trash2 } from "lucide-react";
+import { startTransition, useActionState, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, ImagePlus, Images, RefreshCw, Star, Trash2 } from "lucide-react";
 import {
   deletePackageImage,
   moveImage,
@@ -11,7 +11,9 @@ import {
   updateImageAlt,
   uploadPackageImages,
 } from "@/lib/actions/catalog";
+import { attachMediaToPackageAction } from "@/lib/actions/media";
 import { FormMessage, SubmitButton } from "@/components/admin/forms";
+import { MediaPickerModal } from "@/components/admin/media/media-picker";
 import { ActionDialog, InlineActionForm, initialActionState, useResultEffect } from "./action-dialog";
 import { toast } from "./toast";
 
@@ -44,7 +46,46 @@ export function ImageManager({ packageId, images, canEdit }: { packageId: number
           ))}
         </ul>
       )}
-      {canEdit && <UploadForm packageId={packageId} hasImages={images.length > 0} />}
+      {canEdit && (
+        <div className="space-y-3">
+          <UploadForm packageId={packageId} hasImages={images.length > 0} />
+          <LibraryAttachButton packageId={packageId} hasImages={images.length > 0} />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function LibraryAttachButton({ packageId, hasImages }: { packageId: number; hasImages: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [state, action, pending] = useActionState(attachMediaToPackageAction, initialActionState);
+  useResultEffect(state, (s) => {
+    if (s.ok && s.message) toast(s.message);
+    if (!s.ok) toast(s.error, "error");
+  });
+
+  return (
+    <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-4 py-3">
+      <div className="text-xs text-slate-600">
+        <strong className="text-navy-900">Reuse an existing photo:</strong> Pick any uploaded image from the central Media Library along with its alt text.
+      </div>
+      <button type="button" disabled={pending} onClick={() => setOpen(true)} className="btn btn-outline shrink-0 text-xs">
+        <Images className="h-4 w-4" /> {pending ? "Adding…" : "Add from Media Library"}
+      </button>
+      <MediaPickerModal
+        open={open}
+        onClose={() => setOpen(false)}
+        defaultFolder="packages"
+        title="Add image to package from Media Library"
+        onSelect={(picked) => {
+          const fd = new FormData();
+          fd.set("packageId", String(packageId));
+          fd.set("url", picked.url);
+          fd.set("alt", picked.alt);
+          if (!hasImages) fd.set("makePrimary", "true");
+          startTransition(() => action(fd));
+        }}
+      />
     </div>
   );
 }

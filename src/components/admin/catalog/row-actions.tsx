@@ -133,8 +133,8 @@ export function PackageRowActions({
   return (
     <div className="flex flex-wrap items-center gap-0.5">
       {perms.edit && !onEditPage && (
-        <Link href={`/admin/packages/${pkg.id}`} className={iconBtn} title="Edit" aria-label={`Edit ${pkg.name}`}>
-          <Pencil className="h-4 w-4" />
+        <Link href={`/admin/packages/${pkg.id}`} className="btn btn-outline h-8 px-2.5 text-xs" title="Edit content & SEO" aria-label={`Edit ${pkg.name}`}>
+          <Pencil className="h-3.5 w-3.5" /> Edit
         </Link>
       )}
       <Link href={`/admin/preview/${pkg.id}`} target="_blank" className={iconBtn} title="Preview" aria-label={`Preview ${pkg.name}`}>

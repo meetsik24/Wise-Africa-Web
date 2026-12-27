@@ -9,6 +9,7 @@ import {
   bookings,
   categories,
   groupDiscounts,
+  mediaAssets,
   packageCategories,
   packageImages,
   packageItems,
@@ -20,6 +21,7 @@ import { runAction, type ActionResult } from "@/lib/action-result";
 import { audit, diffObjects } from "@/lib/server/common";
 import { getPackageById, type FullPackage } from "@/lib/server/catalog";
 import { recordAutoRedirect } from "@/lib/server/cms";
+import { countMediaReferences, registerMediaAsset } from "@/lib/server/media";
 import { deleteImage, uploadImage } from "@/lib/server/storage";
 import { slugify } from "@/lib/format";
 import { can } from "@/lib/permissions";
@@ -80,11 +82,11 @@ function requireStatusPermission(user: CurrentUser, from: PackageStatusValue, to
   }
 }
 
-/** Image URLs are shared by duplicated packages / categories: only remove the file when nothing references it. */
+/** Image URLs are shared by duplicated packages / categories / Media Library: only remove the file when nothing references it. */
 async function deleteImageIfUnused(url: string) {
-  const [{ n }] = await db.select({ n: count() }).from(packageImages).where(eq(packageImages.url, url));
-  const [{ c }] = await db.select({ c: count() }).from(categories).where(eq(categories.imageUrl, url));
-  if (n === 0 && c === 0) await deleteImage(url);
+  const refs = await countMediaReferences(url);
+  const [{ m }] = await db.select({ m: count() }).from(mediaAssets).where(eq(mediaAssets.url, url));
+  if (refs === 0 && m === 0) await deleteImage(url);
 }
 
 function packageRow(d: PackageData) {
@@ -541,7 +543,19 @@ export async function uploadPackageImages(_prev: ActionResult, fd: FormData): Pr
 
     const urls: string[] = [];
     try {
-      for (const f of files) urls.push(await uploadImage(f, "packages"));
+      for (const f of files) {
+        const url = await uploadImage(f, "packages");
+        urls.push(url);
+        await registerMediaAsset({
+          url,
+          filename: f.name,
+          alt: alt || pkg.name,
+          folder: "packages",
+          mimeType: f.type,
+          sizeBytes: f.size,
+          uploadedBy: user.id,
+        });
+      }
     } catch (e) {
       for (const u of urls) await deleteImage(u);
       throw e;
@@ -575,6 +589,15 @@ export async function replacePackageImage(_prev: ActionResult, fd: FormData): Pr
     const pkg = await packageRef(packageId);
     if (!img || !pkg) return fail("Image not found for this package.");
     const url = await uploadImage(file, "packages");
+    await registerMediaAsset({
+      url,
+      filename: file.name,
+      alt: img.alt || pkg.name,
+      folder: "packages",
+      mimeType: file.type,
+      sizeBytes: file.size,
+      uploadedBy: user.id,
+    });
     await db.update(packageImages).set({ url }).where(eq(packageImages.id, imageId));
     await deleteImageIfUnused(img.url);
     await audit(user.id, "package.image_replace", "package", packageId, { name: pkg.name, imageId, url: [img.url, url] });
@@ -690,9 +713,24 @@ export async function saveCategory(_prev: ActionResult, fd: FormData): Promise<A
     }
 
     let imageUrl = before?.imageUrl ?? null;
+    const selectedImageUrl = String(fd.get("selectedImageUrl") ?? "").trim();
     const file = fd.get("image");
-    if (file instanceof File && file.size > 0) imageUrl = await uploadImage(file, "categories");
-    else if (d.removeImage) imageUrl = null;
+    if (file instanceof File && file.size > 0) {
+      imageUrl = await uploadImage(file, "categories");
+      await registerMediaAsset({
+        url: imageUrl,
+        filename: file.name,
+        alt: d.imageAlt || d.name,
+        folder: "categories",
+        mimeType: file.type,
+        sizeBytes: file.size,
+        uploadedBy: user.id,
+      });
+    } else if (d.removeImage) {
+      imageUrl = null;
+    } else if (selectedImageUrl && ((selectedImageUrl.startsWith("/") && !selectedImageUrl.startsWith("//")) || /^https:\/\/\S+$/i.test(selectedImageUrl))) {
+      imageUrl = selectedImageUrl;
+    }
 
     const values = {
       kind: d.kind,

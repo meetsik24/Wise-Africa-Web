@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { and, asc, count, desc, eq, exists, gte, ilike, inArray, isNull, lte, ne, or, sql, type SQL } from "drizzle-orm";
-import { Plus } from "lucide-react";
+import { Pencil, Plus } from "lucide-react";
 import { db } from "@/db";
 import { bookings, categories, packageCategories, packageImages, packagePriceOptions, packages } from "@/db/schema";
 import { requirePermission } from "@/lib/auth";
@@ -293,7 +293,23 @@ export default async function PackagesPage({ searchParams }: PageProps<"/admin/p
                             {p.name}
                           </Link>
                           <div className="text-xs text-slate-500">{p.destination ?? "— no destination —"}</div>
-                          {p.featured && <span className="text-xs font-medium text-gold-600">★ Featured</span>}
+                          {p.featured && <span className="block text-xs font-medium text-gold-600">★ Featured</span>}
+                          {perms.edit && (
+                            <div className="mt-1.5 flex flex-wrap gap-1.5">
+                              <Link
+                                href={`/admin/packages/${p.id}`}
+                                className="inline-flex items-center gap-1 rounded-md border border-navy-200 bg-navy-50 px-2 py-0.5 text-xs font-semibold text-navy-900 hover:bg-navy-100"
+                              >
+                                <Pencil className="h-3 w-3" /> Edit content &amp; SEO
+                              </Link>
+                              <Link
+                                href={`/admin/packages/${p.id}#seo-metadata`}
+                                className="inline-flex items-center rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-600 hover:border-navy-600 hover:text-navy-900"
+                              >
+                                SEO fields
+                              </Link>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </td>
