@@ -5,11 +5,11 @@ import { useFormStatus } from "react-dom";
 import { CreditCard, Smartphone } from "lucide-react";
 import { startCheckoutAction, type CheckoutState } from "../actions";
 
-function PayButton({ label }: { label: string }) {
+function PayButton({ label, provider }: { label: string; provider: string }) {
   const { pending } = useFormStatus();
   return (
     <button type="submit" disabled={pending} className="btn btn-gold w-full py-3 text-base">
-      {pending ? "Connecting to PayGrid…" : label}
+      {pending ? `Connecting to ${provider}…` : label}
     </button>
   );
 }
@@ -33,6 +33,8 @@ function Input({
 
 export function CheckoutForm({
   token,
+  provider,
+  hosted,
   amountLabel,
   allowMobile,
   mobileNote,
@@ -40,6 +42,9 @@ export function CheckoutForm({
   defaults,
 }: {
   token: string;
+  provider: string;
+  /** The provider's page offers card and mobile money itself. */
+  hosted: boolean;
   amountLabel: string;
   allowMobile: boolean;
   mobileNote: string | null;
@@ -47,7 +52,7 @@ export function CheckoutForm({
   defaults: { firstname: string; lastname: string; email: string; phone: string; country: string };
 }) {
   const [state, action] = useActionState<CheckoutState, FormData>(startCheckoutAction, {});
-  const [method, setMethod] = useState<"card" | "mobile">("card");
+  const [method, setMethod] = useState<"card" | "mobile" | "online">(hosted ? "online" : "card");
   const fe = state.fieldErrors ?? {};
   const v = (k: keyof typeof defaults | "address" | "city" | "state" | "postcode") =>
     state.values?.[k] ?? (k in defaults ? defaults[k as keyof typeof defaults] : "");
@@ -137,9 +142,9 @@ export function CheckoutForm({
         </p>
       )}
 
-      <PayButton label={`Pay ${amountLabel} securely`} />
+      <PayButton provider={provider} label={`Pay ${amountLabel} securely`} />
       <p className="text-center text-xs text-slate-500">
-        {method === "card" ? "You'll be redirected to PayGrid's secure card page." : "Keep this page open. We'll confirm automatically."}
+        {method !== "mobile" ? `You'll be redirected to ${provider}'s secure payment page.` : "Keep this page open. We'll confirm automatically."}
       </p>
     </form>
   );

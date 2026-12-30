@@ -1,7 +1,7 @@
 <?php
 $servername = "localhost";
 $username = "booking";
-$password = "Sikmrimi@123";
+$password = "";
 $dbname = "booking";
 
 // Create connection

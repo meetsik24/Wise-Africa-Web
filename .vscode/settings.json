@@ -12,7 +12,7 @@
             "name": "localhost",
             "database": "travel_bookings",
             "username": "user_booking",
-            "password": "Sikmrimi@123"
+            "password": ""
         },
         {
             "mysqlOptions": {
@@ -26,7 +26,7 @@
             "name": "booking",
             "database": "booking",
             "username": "booking",
-            "password": "Sikmrimi@123"
+            "password": ""
         }
     ]
 }

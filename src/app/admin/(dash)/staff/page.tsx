@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { randomBytes } from "node:crypto";
 import { asc, desc } from "drizzle-orm";
 import { db } from "@/db";
@@ -83,7 +84,7 @@ export default async function StaffPage() {
                   <td className="px-4 py-3 text-xs whitespace-nowrap">{u.lastLoginAt ? formatDateTime(u.lastLoginAt) : "Never"}</td>
                   <td className="px-4 py-3">
                     {self ? (
-                      <span className="text-xs text-slate-400">Use your account page</span>
+                      <Link href="/admin/account" className="text-xs text-navy-700 hover:underline">Change my password</Link>
                     ) : (
                       <div className="flex flex-wrap items-start gap-2">
                         <ActionButton

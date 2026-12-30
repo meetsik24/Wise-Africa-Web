@@ -2,43 +2,72 @@ import "server-only";
 import { headers } from "next/headers";
 import { simulatorGateway } from "./simulator";
 import { paygridConfigured, paygridGateway } from "./paygrid";
+import { pesapalConfigured, pesapalGateway, pesapalSandbox } from "./pesapal";
+import type { OnlineProvider } from "./providers";
 import { GatewayNotConfiguredError, type PaymentGateway } from "./types";
 
 export * from "./types";
-
-/** Value written to `payments.provider` for online payments. */
-export const GATEWAY_DB_PROVIDER = "paygrid" as const;
+export * from "./providers";
 
 export type GatewayMode =
-  | { mode: "live"; gateway: PaymentGateway }
-  | { mode: "test"; gateway: PaymentGateway }
+  | { mode: "live"; provider: OnlineProvider; gateway: PaymentGateway }
+  | { mode: "test"; provider: OnlineProvider; gateway: PaymentGateway }
   | { mode: "unconfigured"; reason: string };
 
-/**
- * PayGrid when PAYGRID_API_KEY is set; otherwise the local simulator outside production.
- * In production without credentials online payments are refused with a clear error, unless
- * PAYMENTS_TEST_MODE=1 is set explicitly (client review deployments): then the simulator runs
- * and every pay page shows the TEST MODE banner. Never set it on the live site.
- */
-export function resolveGateway(): GatewayMode {
-  if (paygridConfigured()) return { mode: "live", gateway: paygridGateway };
-  if (process.env.NODE_ENV !== "production" || process.env.PAYMENTS_TEST_MODE === "1")
-    return { mode: "test", gateway: simulatorGateway };
-  return { mode: "unconfigured", reason: "PAYGRID_API_KEY is not set." };
+/** Test payments must never count as real ones on the live site unless this is switched on explicitly. */
+function testAllowed(): boolean {
+  return process.env.NODE_ENV !== "production" || process.env.PAYMENTS_TEST_MODE === "1";
 }
 
-/** The active gateway. Throws GatewayNotConfiguredError in production without credentials. */
-export function getGateway(): PaymentGateway {
-  const r = resolveGateway();
+function resolveProvider(provider: OnlineProvider): GatewayMode {
+  if (provider === "pesapal") {
+    if (!pesapalConfigured()) return { mode: "unconfigured", reason: "PESAPAL_CONSUMER_KEY / PESAPAL_CONSUMER_SECRET are not set." };
+    if (!pesapalSandbox()) return { mode: "live", provider, gateway: pesapalGateway };
+    if (testAllowed()) return { mode: "test", provider, gateway: pesapalGateway };
+    return { mode: "unconfigured", reason: "Pesapal is in sandbox mode. Set PESAPAL_ENV=live with live keys." };
+  }
+  if (paygridConfigured()) return { mode: "live", provider, gateway: paygridGateway };
+  // Never simulate payments next to a live provider, even if PAYMENTS_TEST_MODE was left on.
+  const pesapalLive = pesapalConfigured() && !pesapalSandbox();
+  if (testAllowed() && !pesapalLive) return { mode: "test", provider, gateway: simulatorGateway };
+  return { mode: "unconfigured", reason: "No online payment provider is configured." };
+}
+
+/**
+ * The provider used for new payments: Pesapal when its keys are set, then PayGrid, otherwise the
+ * local simulator outside production. PAYMENTS_TEST_MODE=1 also allows the Pesapal sandbox and the
+ * simulator in production (client review); every pay page then shows the TEST MODE banner.
+ */
+export function resolveGateway(): GatewayMode {
+  return resolveProvider(pesapalConfigured() ? "pesapal" : "paygrid");
+}
+
+function orThrow(r: GatewayMode) {
   if (r.mode === "unconfigured") {
     console.error(`[payments] ${r.reason}`);
     throw new GatewayNotConfiguredError();
   }
-  return r.gateway;
+  return r;
+}
+
+/** Provider + gateway for new payments. Throws GatewayNotConfiguredError in production without credentials. */
+export function getActiveGateway() {
+  return orThrow(resolveGateway());
+}
+
+/** The gateway that handled an existing payment. */
+export function getGatewayFor(provider: OnlineProvider): PaymentGateway {
+  return orThrow(resolveProvider(provider)).gateway;
 }
 
 export function isTestMode(): boolean {
   return resolveGateway().mode === "test";
+}
+
+/** The local simulated checkout pages are only available while the simulator is the PayGrid stand-in. */
+export function isSimulatorActive(): boolean {
+  const r = resolveProvider("paygrid");
+  return r.mode === "test";
 }
 
 export function gatewayLabel(): string {
@@ -67,6 +96,6 @@ export async function getBaseUrl(): Promise<string> {
   return configured || "http://localhost:3000";
 }
 
-export function webhookUrl(baseUrl: string): string {
-  return new URL("/api/payments/paygrid/webhook", baseUrl).toString();
+export function webhookUrl(baseUrl: string, provider: OnlineProvider): string {
+  return new URL(provider === "pesapal" ? "/api/payments/pesapal/ipn" : "/api/payments/paygrid/webhook", baseUrl).toString();
 }

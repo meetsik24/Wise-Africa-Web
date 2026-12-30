@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { RecheckPending } from "@/components/admin/payments/recheck-pending";
 import { and, count, desc, eq, gte, ilike, lt, or, sql, type SQL } from "drizzle-orm";
 import { ArrowDownLeft, Clock, RotateCcw } from "lucide-react";
 import { db } from "@/db";
@@ -72,6 +73,7 @@ export default async function PaymentsPage({ searchParams }: PageProps<"/admin/p
 
   return (
     <div className="space-y-6">
+      <RecheckPending />
       <PageHeader eyebrow="Finance" title="Payments" description={`Online payments via ${gatewayLabel()}, manual payments and refunds. Only gateway-verified or staff-recorded payments count as received.`} />
       <TestModeBanner />
       <div className="grid gap-4 sm:grid-cols-3">

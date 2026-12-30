@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { RecheckPending } from "@/components/admin/payments/recheck-pending";
 import { and, asc, count, eq, gte, inArray, lt, lte, notInArray, sql } from "drizzle-orm";
 import { Bell, CalendarCheck, Car, CheckCircle2, Clock, DollarSign, FileText, Mail, Map, Plus, SearchCheck } from "lucide-react";
 import { db } from "@/db";
 import { bookings, contactMessages, contentPages, customers, notifications, packages, payments, redirects, services, type BookingStatus } from "@/db/schema";
 import { requirePermission } from "@/lib/auth";
-import { can } from "@/lib/permissions";
+import { can, visibleNotificationTypes } from "@/lib/permissions";
 import { getSettings } from "@/lib/server/common";
 import { formatDate } from "@/lib/format";
 import { todayISO } from "@/lib/pricing";
@@ -199,10 +200,11 @@ export default async function DashboardPage(props: PageProps<"/admin">) {
       )
       .orderBy(asc(bookings.travelDate))
       .limit(10),
-    db.select({ unread: count() }).from(notifications).where(eq(notifications.read, false)),
+    db.select({ unread: count() }).from(notifications).where(and(eq(notifications.read, false), inArray(notifications.type, visibleNotificationTypes(user.role)))),
     db.select({ openMessages: count() }).from(contactMessages).where(eq(contactMessages.handled, false)),
   ]);
 
+  const seesRevenue = can(user.role, "payments:view") || can(user.role, "reports:view");
   const revenueMain = revenue.find((r) => r.currency === currency)?.amount ?? 0;
   const pendingCount = pending.reduce((s, r) => s + r.n, 0);
 
@@ -226,6 +228,7 @@ export default async function DashboardPage(props: PageProps<"/admin">) {
 
   return (
     <>
+      {can(user.role, "payments:view") && <RecheckPending />}
       <PageHeader
         eyebrow="Business overview"
         title="Dashboard"
@@ -268,19 +271,19 @@ export default async function DashboardPage(props: PageProps<"/admin">) {
             </Link>
           }
         />
-        <StatCard
+        {seesRevenue && <StatCard
           label="Revenue received"
           value={<span className="text-xl sm:text-2xl">{moneyByCurrency(revenue)}</span>}
           tone="teal"
           icon={<DollarSign className="h-4 w-4" />}
           hint={pctChange(revenueMain, prevRevenue) ?? "Completed payments"}
-        />
+        />}
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-[1.65fr_1fr]">
-        <Panel title="Revenue overview" description={`Completed payments per month (${currency}, last 12 months)`}>
+        {seesRevenue && <Panel title="Revenue overview" description={`Completed payments per month (${currency}, last 12 months)`}>
           <RevenueChart data={months} currency={currency} />
-        </Panel>
+        </Panel>}
         <Panel title="Booking status" description={`Bookings created — ${range.label.toLowerCase()}`}>
           <StatusDoughnut data={statusData} />
         </Panel>

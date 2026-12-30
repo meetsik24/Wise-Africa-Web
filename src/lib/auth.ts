@@ -72,6 +72,13 @@ export async function requirePermission(permission: Permission): Promise<Current
   return u;
 }
 
+/** For server actions any signed-in user may use on their own account. */
+export async function assertUser(): Promise<CurrentUser> {
+  const u = await getCurrentUser();
+  if (!u) throw new AuthError("Your session has expired. Please sign in again.");
+  return u;
+}
+
 /** For server actions / route handlers: throws instead of redirecting. */
 export async function assertPermission(permission: Permission): Promise<CurrentUser> {
   const u = await getCurrentUser();

@@ -60,6 +60,7 @@ export const bookingSourceEnum = pgEnum("booking_source", ["website", "admin"]);
 
 export const paymentProviderEnum = pgEnum("payment_provider", [
   "paygrid",
+  "pesapal",
   "selcom",
   "cash",
   "bank",
@@ -361,6 +362,8 @@ export const customers = pgTable(
   (t) => [index("customers_email_idx").on(t.email)],
 );
 
+export type SubmittedContact = { name: string; phone: string; country: string | null };
+
 export const bookings = pgTable(
   "bookings",
   {
@@ -396,6 +399,10 @@ export const bookings = pgTable(
     source: bookingSourceEnum("source").notNull().default("website"),
     assignedTo: integer("assigned_to").references(() => users.id, { onDelete: "set null" }),
     internalNotes: text("internal_notes"),
+    /** Random secret kept in the customer's browser; the reference is guessable, this is not. */
+    viewToken: varchar("view_token", { length: 64 }),
+    /** Details typed on the public form when they differ from the existing customer; staff accept or dismiss them. */
+    submittedContact: jsonb("submitted_contact").$type<SubmittedContact>(),
     ...timestamps,
   },
   (t) => [

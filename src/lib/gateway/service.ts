@@ -1,6 +1,6 @@
 import "server-only";
 import { createHash } from "node:crypto";
-import { and, eq, gt, isNull, lt, or, sql } from "drizzle-orm";
+import { and, eq, gt, inArray, isNull, lt, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   auditLogs,
@@ -16,8 +16,9 @@ import { clientIp } from "@/lib/auth";
 import { statusAfterPayment } from "@/lib/booking-status";
 import { getSettings } from "@/lib/server/common";
 import { formatMoney } from "@/lib/format";
-import { GATEWAY_DB_PROVIDER, getGateway, webhookUrl } from "./index";
-import { TERMINAL_STATES, type BillingDetails, type CheckoutMethod, type GatewayPaymentState } from "./types";
+import { getActiveGateway, getGatewayFor, webhookUrl } from "./index";
+import { ONLINE_PROVIDERS, isOnlineProvider, providerName } from "./providers";
+import { TERMINAL_STATES, type BillingDetails, type CheckoutMethod, type GatewayPaymentState, type PaymentGateway } from "./types";
 import {
   LINKABLE_STATUSES,
   PRE_PAYMENT_STATUSES,
@@ -32,7 +33,8 @@ import {
 /*
  * DATA MODEL (no schema change)
  * -----------------------------
- * One `payments` row per payment link created by staff (provider = 'paygrid'):
+ * One `payments` row per payment link created by staff (provider = 'pesapal' or 'paygrid';
+ * the notes below describe PayGrid, Pesapal works the same way with its order_tracking_id):
  *   - public_token       long-lived secret for /pay/<token> (our link; PayGrid URLs die after ~30 min)
  *   - provider_order_id  stable link reference, e.g. "WA12-K3J9X2QF"
  *   - expires_at         OUR link expiry (default 7 days)
@@ -183,7 +185,7 @@ export async function applyVerifiedPayment(paymentId: number, v: Verification, u
         reason: "duplicate_charge",
         notice: [
           "Duplicate charge — refund needed",
-          `Link ${p.providerOrderId} was paid twice (second PayGrid payment ${v.providerPaymentId}, ${v.currency ?? ""} ${v.amount ?? ""}). Only the first was counted. Refund the duplicate in the PayGrid dashboard.`,
+          `Link ${p.providerOrderId} was paid twice (second ${providerName(p.provider)} payment ${v.providerPaymentId}, ${v.currency ?? ""} ${v.amount ?? ""}). Only the first was counted. Refund the duplicate in the ${providerName(p.provider)} dashboard.`,
           `/admin/payments/${p.id}`,
         ],
       };
@@ -204,7 +206,7 @@ export async function applyVerifiedPayment(paymentId: number, v: Verification, u
         reason: "amount_mismatch",
         notice: [
           "Payment needs review: amount mismatch",
-          `Link ${p.providerOrderId}: PayGrid reported ${v.currency ?? "?"} ${v.amount ?? "?"}, expected ${formatMoney(p.amount, p.currency)}. Not applied.`,
+          `Link ${p.providerOrderId}: ${providerName(p.provider)} reported ${v.currency ?? "?"} ${v.amount ?? "?"}, expected ${formatMoney(p.amount, p.currency)}. Not applied.`,
           `/admin/payments/${p.id}`,
         ],
       };
@@ -232,7 +234,7 @@ export async function applyVerifiedPayment(paymentId: number, v: Verification, u
       tx,
       p.bookingId,
       toCents(p.amount),
-      `Online payment received: ${formatMoney(p.amount, p.currency)} (${att.reference}, PayGrid ${v.providerPaymentId}). Verified server-to-server.`,
+      `Online payment received: ${formatMoney(p.amount, p.currency)} (${att.reference}, ${providerName(p.provider)} ${v.providerPaymentId}). Verified server-to-server.`,
       userId,
     );
     await txAudit(
@@ -347,10 +349,38 @@ const RANK: ReconcileOutcome[] = [
   "no_attempts",
 ];
 
+/** Money of a counted payment went back to the customer: tell staff once; they decide what to do with the booking. */
+async function flagReversal(paymentId: number) {
+  const ip = await requestIp();
+  await db.transaction(async (tx) => {
+    const [p] = await tx.select().from(payments).where(eq(payments.id, paymentId)).for("update");
+    const raw = p ? rawObj(p) : {};
+    if (!p || raw.reversed_at) return;
+    raw.reversed_at = new Date().toISOString();
+    await tx.update(payments).set({ rawPayload: raw }).where(eq(payments.id, p.id));
+    await tx.insert(bookingEvents).values({ bookingId: p.bookingId, type: "payment", message: `${providerName(p.provider)} reports payment ${p.providerOrderId} was reversed.` });
+    await txAudit(tx, null, "payment.reversed", "payment", p.id, { providerPaymentId: p.providerTransId }, ip);
+    await tx.insert(notifications).values({
+      type: "payment",
+      title: "Payment reversed: please check",
+      body: `${providerName(p.provider)} reports that ${formatMoney(p.amount, p.currency)} for link ${p.providerOrderId} was returned to the customer. The booking still shows it as paid. If this is right, record a refund.`,
+      link: `/admin/payments/${p.id}`,
+    });
+  });
+}
+
+async function cancelAtProvider(gateway: PaymentGateway, providerPaymentId: string): Promise<boolean> {
+  if (!gateway.cancel) return false;
+  return gateway.cancel(providerPaymentId).catch((e: unknown) => {
+    console.warn(`[payments] cancel failed: ${e instanceof Error ? e.message : e}`);
+    return false;
+  });
+}
+
 export async function reconcilePayment(paymentId: number, source: string, opts: ReconcileOptions = {}): Promise<ReconcileOutcome> {
   const [p] = await db.select().from(payments).where(eq(payments.id, paymentId)).limit(1);
   if (!p) return "not_found";
-  if (p.provider !== GATEWAY_DB_PROVIDER || !p.providerOrderId) return "not_gateway_payment";
+  if (!isOnlineProvider(p.provider) || !p.providerOrderId) return "not_gateway_payment";
 
   const now = Date.now();
   const all = attemptsOf(p).filter((a) => a.provider_payment_id);
@@ -360,7 +390,7 @@ export async function reconcilePayment(paymentId: number, source: string, opts: 
   if (p.appliedAt && !opts.providerPaymentId && targets.length === 0) return "already_applied";
 
   const outcomes: ReconcileOutcome[] = [];
-  const gateway = targets.length ? getGateway() : null;
+  const gateway = targets.length ? getGatewayFor(p.provider) : null;
   for (const a of targets) {
     if (!opts.force && a.last_checked_at && now - Date.parse(a.last_checked_at) < RECHECK_THROTTLE_MS) {
       outcomes.push("throttled");
@@ -397,6 +427,9 @@ export async function reconcilePayment(paymentId: number, source: string, opts: 
       outcomes.push(r.applied ? "applied" : r.reason === "not_found" || r.reason === "not_applicable" ? "unknown" : r.reason);
       continue;
     }
+    if (st.reversed && p.appliedAt && p.providerTransId === st.providerPaymentId) await flagReversal(p.id);
+    // Our link has expired: stop an unpaid order from being paid after we close the link.
+    if (st.state === "pending" && !p.appliedAt && isExpired(p) && (await cancelAtProvider(gateway!, st.providerPaymentId))) st.state = "cancelled";
     await saveAttemptState(p.id, a.provider_payment_id!, st.state, refresh ? { refreshed: true } : {});
     outcomes.push(
       st.state === "failed" ? "attempt_failed" : st.state === "cancelled" ? "attempt_cancelled" : st.state === "expired" ? "attempt_expired" : st.state === "pending" ? "still_pending" : "unknown",
@@ -421,10 +454,12 @@ export async function reconcilePendingPayments(limit = 25) {
     .from(payments)
     .where(
       and(
-        eq(payments.provider, GATEWAY_DB_PROVIDER),
+        inArray(payments.provider, [...ONLINE_PROVIDERS]),
         eq(payments.status, "pending"),
         isNull(payments.appliedAt),
         lt(payments.updatedAt, cutoff),
+        // Links nobody has tried to pay have nothing to check; they must not use up the limit.
+        or(sql`jsonb_array_length(coalesce(${payments.rawPayload}->'attempts', '[]'::jsonb)) > 0`, lt(payments.expiresAt, new Date())),
       ),
     )
     .orderBy(payments.updatedAt)
@@ -456,7 +491,7 @@ export async function findPaymentForProvider(providerPaymentId: string | null, r
       .from(payments)
       .where(
         and(
-          eq(payments.provider, GATEWAY_DB_PROVIDER),
+          inArray(payments.provider, [...ONLINE_PROVIDERS]),
           sql`${payments.rawPayload}->'attempts' @> ${JSON.stringify([{ provider_payment_id: providerPaymentId }])}::jsonb`,
         ),
       )
@@ -478,7 +513,7 @@ async function openLinksCents(tx: Tx | typeof db, bookingId: number) {
     .where(
       and(
         eq(payments.bookingId, bookingId),
-        eq(payments.provider, GATEWAY_DB_PROVIDER),
+        inArray(payments.provider, [...ONLINE_PROVIDERS]),
         eq(payments.status, "pending"),
         isNull(payments.appliedAt),
         or(isNull(payments.expiresAt), gt(payments.expiresAt, new Date())),
@@ -548,7 +583,7 @@ export interface CreatedLink {
  * just-in-time when the customer clicks Pay on /pay/<token> (see startCheckout).
  */
 export async function createPaymentLinkCore(input: CreateLinkInput): Promise<CreatedLink> {
-  getGateway(); // refuse early when no gateway is configured (production without credentials)
+  const { provider } = getActiveGateway(); // refuse early when no gateway is configured (production without credentials)
   const settings = await getSettings();
   const ip = await requestIp();
   const days = Math.min(30, Math.max(1, Math.round(input.expiresInDays ?? 7)));
@@ -596,7 +631,7 @@ export async function createPaymentLinkCore(input: CreateLinkInput): Promise<Cre
       .insert(payments)
       .values({
         bookingId: b.id,
-        provider: GATEWAY_DB_PROVIDER,
+        provider,
         amount: centsToString(amountC),
         currency: b.currency,
         status: "pending",
@@ -646,32 +681,36 @@ export type StartCheckoutResult =
  * derived from the row + attempt number, so a retry after a timeout replays the same PayGrid payment.
  */
 export async function startCheckoutCore(input: StartCheckoutInput): Promise<StartCheckoutResult> {
-  const gateway = getGateway();
+  const active = getActiveGateway();
   const ip = await requestIp();
   return db.transaction(async (tx): Promise<StartCheckoutResult> => {
     const [p] = await tx.select().from(payments).where(eq(payments.publicToken, input.token)).for("update");
-    if (!p || p.provider !== GATEWAY_DB_PROVIDER || !p.providerOrderId) return { ok: false, error: "Payment link not found." };
+    if (!p || !isOnlineProvider(p.provider) || !p.providerOrderId) return { ok: false, error: "Payment link not found." };
     if (p.appliedAt || p.status === "completed") return { ok: false, error: "This payment has already been received. Thank you!" };
     if (p.status !== "pending") return { ok: false, error: "This payment link is no longer active. Please contact us for a new link." };
     if (isExpired(p)) return { ok: false, error: "This payment link has expired. Please contact us for a new link." };
+    const attempts = attemptsOf(p);
+    // A link nobody has paid on yet moves to the current provider; otherwise its own provider finishes it.
+    const provider = attempts.some((a) => a.provider_payment_id) ? p.provider : active.provider;
+    const gateway = provider === active.provider ? active.gateway : getGatewayFor(provider);
+    if (!!gateway.hostedMethods !== (input.method === "online")) return { ok: false, error: "This page is out of date. Please reload it and try again." };
     if (input.method === "mobile") {
       if (p.currency !== "TZS") return { ok: false, error: "Mobile money is only available for payments in TZS. Please pay by card." };
       if (Number(p.amount) < 500) return { ok: false, error: "Mobile money payments must be at least TZS 500." };
       if (!/^255[67]\d{8}$/.test(input.billing.phone)) return { ok: false, error: "Enter a Tanzanian mobile number (e.g. 0712 345 678)." };
     }
 
-    const attempts = attemptsOf(p);
     const last = attempts[attempts.length - 1];
     const returnUrl = `${input.baseUrl}/pay/return?token=${encodeURIComponent(input.token)}`;
     // Reuse a fresh pending card checkout instead of creating another PayGrid payment.
     if (
-      input.method === "card" &&
-      last?.method === "card" &&
+      input.method !== "mobile" &&
+      last?.method === input.method &&
       last.state === "pending" &&
       last.checkout_url &&
       Date.now() - Date.parse(last.created_at) < ATTEMPT_REUSE_MS
     ) {
-      return { ok: true, method: "card", redirectTo: last.checkout_url, attempt: last.n };
+      return { ok: true, method: input.method, redirectTo: last.checkout_url, attempt: last.n };
     }
 
     // A previous create that may have reached PayGrid (timeout/5xx) is retried with the same key.
@@ -705,7 +744,7 @@ export async function startCheckoutCore(input: StartCheckoutInput): Promise<Star
         customer: input.billing,
         returnUrl,
         cancelUrl: `${input.baseUrl}/pay/cancel?token=${encodeURIComponent(input.token)}`,
-        webhookUrl: webhookUrl(input.baseUrl),
+        webhookUrl: webhookUrl(input.baseUrl, provider),
         metadata: { booking_ref: b?.reference ?? "", link: p.providerOrderId, attempt: n },
       })
       .catch((e: unknown) => ({ ok: false as const, error: "The payment service is temporarily unavailable. Please try again in a few minutes.", code: e instanceof Error ? e.message : "error", retryable: true, raw: null }));
@@ -728,15 +767,15 @@ export async function startCheckoutCore(input: StartCheckoutInput): Promise<Star
     delete raw.last_checkout_error;
     await tx
       .update(payments)
-      .set({ providerTransId: res.providerPaymentId, paymentGatewayUrl: res.checkoutUrl ?? p.paymentGatewayUrl, channel: input.method, rawPayload: raw })
+      .set({ provider, providerTransId: res.providerPaymentId, paymentGatewayUrl: res.checkoutUrl ?? p.paymentGatewayUrl, channel: input.method, rawPayload: raw })
       .where(eq(payments.id, p.id));
     await tx.insert(bookingEvents).values({
       bookingId: p.bookingId,
       type: "payment",
-      message: `Customer started ${input.method === "card" ? "card" : "mobile money"} payment ${att.reference} (${formatMoney(p.amount, p.currency)}).`,
+      message: `Customer started ${input.method === "card" ? "card" : input.method === "mobile" ? "mobile money" : providerName(provider)} payment ${att.reference} (${formatMoney(p.amount, p.currency)}).`,
     });
     await txAudit(tx, null, "payment.checkout_started", "payment", p.id, { attempt: att.reference, method: input.method, providerPaymentId: res.providerPaymentId }, ip);
-    if (input.method === "card" && res.checkoutUrl) return { ok: true, method: "card", redirectTo: res.checkoutUrl, attempt: n };
+    if (input.method !== "mobile" && res.checkoutUrl) return { ok: true, method: input.method, redirectTo: res.checkoutUrl, attempt: n };
     return { ok: true, method: input.method, redirectTo: returnUrl, attempt: n };
   });
 }
@@ -754,16 +793,21 @@ export async function getLinkByToken(token: string) {
 export async function cancelPaymentLinkCore(paymentId: number, userId: number | null): Promise<string> {
   const [p] = await db.select().from(payments).where(eq(payments.id, paymentId)).limit(1);
   if (!p) throw new PaymentError("Payment not found.");
-  if (p.provider !== GATEWAY_DB_PROVIDER || !p.providerOrderId) throw new PaymentError("Only online payment links can be cancelled.");
+  if (!isOnlineProvider(p.provider) || !p.providerOrderId) throw new PaymentError("Only online payment links can be cancelled.");
   if (p.status !== "pending") throw new PaymentError(`This link is already ${p.status}.`);
 
   const before = await reconcilePayment(p.id, "admin_cancel", { userId, force: true });
   if (before === "applied" || before === "already_applied") return "The customer has already paid this link — the payment was recorded instead of cancelling.";
   const done = await markClosed(p.id, "cancelled", "cancelled by staff", userId);
-  const live = attemptsOf(p).some((a) => a.provider_payment_id && a.state === "pending");
+  let live = false;
+  for (const a of done ? attemptsOf(p) : []) {
+    if (!a.provider_payment_id || a.state !== "pending") continue;
+    if (await cancelAtProvider(getGatewayFor(p.provider), a.provider_payment_id)) await saveAttemptState(p.id, a.provider_payment_id, "cancelled");
+    else live = true;
+  }
   if (!done) return "Link status changed meanwhile; nothing cancelled.";
   return live
-    ? "Payment link cancelled. A checkout the customer already opened expires at PayGrid within ~30 minutes; if it is still paid, the money is recorded automatically and you'll be notified."
+    ? `Payment link cancelled. A checkout the customer already opened could still be open at ${providerName(p.provider)}; if it is still paid, the money is recorded automatically and you'll be notified.`
     : "Payment link cancelled.";
 }
 

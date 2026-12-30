@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
-import { isTestMode } from "@/lib/gateway";
+import { isSimulatorActive } from "@/lib/gateway";
 import { getSimPayment } from "@/lib/gateway/simulator";
 import { formatMoney } from "@/lib/format";
 import { simulatorAction } from "../actions";
 
 /** TEST MODE only: stands in for PayGrid's hosted card page / the customer's phone. */
 export default async function SimulatorPage({ params, searchParams }: PageProps<"/pay/simulator/[id]">) {
-  if (!isTestMode()) notFound();
+  if (!isSimulatorActive()) notFound();
   const { id } = await params;
   const sp = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();

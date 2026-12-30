@@ -6,7 +6,7 @@ import { auditLogs, bookings, customers, payments, users, webhookEvents } from "
 import { requirePermission } from "@/lib/auth";
 import { can } from "@/lib/permissions";
 import { formatDate, formatDateTime, formatMoney } from "@/lib/format";
-import { getBaseUrl, GATEWAY_DB_PROVIDER } from "@/lib/gateway";
+import { getBaseUrl, isOnlineProvider, providerName } from "@/lib/gateway";
 import { attemptsOf, isLinkOpen, rawObj, refundsFor } from "@/lib/gateway/service";
 import { Badge, PageHeader, Panel, Table } from "@/components/admin/ui";
 import { BookingStatusBadge, PaymentStatusBadge } from "@/components/admin/status-badges";
@@ -52,7 +52,7 @@ export default async function PaymentDetailPage({ params }: PageProps<"/admin/pa
         .from(webhookEvents)
         .where(
           and(
-            eq(webhookEvents.provider, "paygrid"),
+            eq(webhookEvents.provider, p.provider),
             or(
               like(webhookEvents.orderId, `${p.providerOrderId}%`),
               providerIds.length ? inArray(webhookEvents.orderId, providerIds) : undefined,
@@ -72,7 +72,7 @@ export default async function PaymentDetailPage({ params }: PageProps<"/admin/pa
     .limit(50);
   const [creator] = p.createdBy ? await db.select({ name: users.name }).from(users).where(eq(users.id, p.createdBy)).limit(1) : [];
 
-  const isGateway = p.provider === GATEWAY_DB_PROVIDER && !!p.providerOrderId;
+  const isGateway = isOnlineProvider(p.provider) && !!p.providerOrderId;
   const open = isGateway && isLinkOpen(p);
   const url = p.publicToken ? `${await getBaseUrl()}/pay/${p.publicToken}` : null;
   const mismatch = raw.mismatch as { reported?: { amount?: unknown; currency?: unknown } } | undefined;
@@ -93,13 +93,13 @@ export default async function PaymentDetailPage({ params }: PageProps<"/admin/pa
       <TestModeBanner />
       {mismatch && !p.appliedAt && (
         <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-          <strong>Amount mismatch — not applied.</strong> PayGrid reported {String(mismatch.reported?.currency ?? "?")} {String(mismatch.reported?.amount ?? "?")}, expected{" "}
-          {formatMoney(p.amount, p.currency)}. Check the PayGrid dashboard and contact the customer; record a manual payment if appropriate.
+          <strong>Amount mismatch — not applied.</strong> {providerName(p.provider)} reported {String(mismatch.reported?.currency ?? "?")} {String(mismatch.reported?.amount ?? "?")}, expected{" "}
+          {formatMoney(p.amount, p.currency)}. Check the {providerName(p.provider)} dashboard and contact the customer; record a manual payment if appropriate.
         </div>
       )}
       {dupes.length > 0 && (
         <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800">
-          <strong>Duplicate charge.</strong> {dupes.map((d) => d.reference).join(", ")} was also paid but not counted. Refund it in the PayGrid dashboard.
+          <strong>Duplicate charge.</strong> {dupes.map((d) => d.reference).join(", ")} was also paid but not counted. Refund it in the {providerName(p.provider)} dashboard.
         </div>
       )}
 
@@ -132,13 +132,13 @@ export default async function PaymentDetailPage({ params }: PageProps<"/admin/pa
               </Row>
             )}
             <Row k="Link reference">{p.providerOrderId}</Row>
-            <Row k="PayGrid payment id">{p.providerTransId && <span className="font-mono text-xs">{p.providerTransId}</span>}</Row>
+            <Row k={`${providerName(p.provider)} payment id`}>{p.providerTransId && <span className="font-mono text-xs">{p.providerTransId}</span>}</Row>
             <Row k="Provider reference">{p.providerReference}</Row>
             <Row k="Manual reference">{p.reference}</Row>
             <Row k="Notes">{p.notes}</Row>
             <Row k="Created">{`${formatDateTime(p.createdAt)}${creator ? ` by ${creator.name}` : ""}`}</Row>
             <Row k="Link expires">{p.expiresAt ? formatDateTime(p.expiresAt) : null}</Row>
-            <Row k={p.provider === GATEWAY_DB_PROVIDER ? "Verified (server-to-server)" : "Received on"}>{p.verifiedAt ? formatDateTime(p.verifiedAt) : null}</Row>
+            <Row k={isOnlineProvider(p.provider) ? "Verified (server-to-server)" : "Received on"}>{p.verifiedAt ? formatDateTime(p.verifiedAt) : null}</Row>
             <Row k="Applied to booking">{p.appliedAt ? formatDateTime(p.appliedAt) : null}</Row>
           </dl>
         </Panel>
@@ -186,8 +186,8 @@ export default async function PaymentDetailPage({ params }: PageProps<"/admin/pa
       </div>
 
       {attempts.length > 0 && (
-        <Panel title="Checkout attempts" description="Each click on Pay creates a PayGrid payment (hosted card pages expire after ~30 minutes).">
-          <Table head={["#", "Reference", "Method", "State", "PayGrid id", "Created", "Last checked"]}>
+        <Panel title="Checkout attempts" description={`Each new payment started by the customer at ${providerName(p.provider)}.`}>
+          <Table head={["#", "Reference", "Method", "State", `${providerName(p.provider)} id`, "Created", "Last checked"]}>
             {attempts.map((a) => (
               <tr key={a.n}>
                 <td className="px-4 py-2">{a.n}</td>
@@ -207,7 +207,7 @@ export default async function PaymentDetailPage({ params }: PageProps<"/admin/pa
       )}
 
       {isGateway && (
-        <Panel title="Webhook events" description="Every delivery is logged. Payload status is never trusted — PayGrid is re-queried before anything is applied.">
+        <Panel title="Webhook events" description={`Every delivery is logged. Payload status is never trusted — ${providerName(p.provider)} is re-queried before anything is applied.`}>
           {events.length === 0 ? (
             <p className="text-sm text-slate-500">No webhooks received for this link yet.</p>
           ) : (

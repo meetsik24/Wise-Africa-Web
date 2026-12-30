@@ -1,13 +1,13 @@
 import Link from "next/link";
 import { isValidPublicToken } from "@/lib/gateway/util";
 import { getLinkByToken, latestAttempt } from "@/lib/gateway/service";
-import { isTestMode } from "@/lib/gateway";
+import { isSimulatorActive, providerName } from "@/lib/gateway";
 import { formatMoney } from "@/lib/format";
 import { StatusPoller } from "./status-poller";
 
 /**
  * Customer lands here after checkout. This page NEVER marks anything paid: it shows
- * "Verifying…" and polls /api/payments/status, which re-queries PayGrid server-to-server.
+ * "Verifying…" and polls /api/payments/status, which re-queries the provider server-to-server.
  */
 export default async function PayReturnPage({ searchParams }: PageProps<"/pay/return">) {
   const sp = await searchParams;
@@ -25,7 +25,7 @@ export default async function PayReturnPage({ searchParams }: PageProps<"/pay/re
     );
   }
   const last = latestAttempt(link.payment);
-  const simUrl = isTestMode() && last?.provider_payment_id && last.method === "mobile" ? `/pay/simulator/${last.provider_payment_id}` : null;
+  const simUrl = isSimulatorActive() && link.payment.provider === "paygrid" && last?.provider_payment_id && last.method === "mobile" ? `/pay/simulator/${last.provider_payment_id}` : null;
   return (
     <div className="card p-6 sm:p-8">
       <p className="text-xs font-semibold tracking-wider text-ocean-600 uppercase">Booking {link.booking.reference}</p>
@@ -34,6 +34,7 @@ export default async function PayReturnPage({ searchParams }: PageProps<"/pay/re
         amountLabel={formatMoney(link.payment.amount, link.payment.currency)}
         mobile={last?.method === "mobile"}
         simulatorUrl={simUrl}
+        provider={providerName(link.payment.provider)}
       />
     </div>
   );

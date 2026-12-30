@@ -129,6 +129,15 @@ export const ROLE_LABEL: Record<Role, string> = {
   operations: "Operations",
 };
 
+/** Notifications repeat details from other pages, so each type needs that page's permission. */
+export function visibleNotificationTypes(role: Role): string[] {
+  const types = ["system"];
+  if (can(role, "bookings:view")) types.push("booking");
+  if (can(role, "payments:view")) types.push("payment");
+  if (can(role, "messages:view")) types.push("contact");
+  return types;
+}
+
 export function can(role: Role | undefined | null, permission: Permission): boolean {
   if (!role) return false;
   return ROLE_PERMISSIONS[role]?.includes(permission) ?? false;

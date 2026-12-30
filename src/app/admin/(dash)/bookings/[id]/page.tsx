@@ -13,7 +13,7 @@ import { BOOKING_STATUS_LABEL } from "@/lib/booking-status";
 import { Badge, PageHeader, Panel } from "@/components/admin/ui";
 import { BookingStatusBadge } from "@/components/admin/status-badges";
 import { BookingPayments } from "@/components/admin/payments/booking-payments";
-import { ActionForm, PendingSubmit } from "@/components/admin/ops/action-form";
+import { ActionButton, ActionForm, PendingSubmit } from "@/components/admin/ops/action-form";
 import { KIND_LABEL } from "@/components/admin/ops/booking-table";
 import { balanceDue, hasConfirmedPrice, transitionOptions } from "@/components/admin/ops/booking-rules";
 import {
@@ -21,8 +21,7 @@ import {
   assignBookingAction,
   changeBookingStatusAction,
   confirmPriceAction,
-  saveInternalNotesAction,
-} from "@/lib/actions/ops";
+  saveInternalNotesAction, reviewContactAction } from "@/lib/actions/ops";
 
 export const dynamic = "force-dynamic";
 
@@ -95,7 +94,8 @@ export default async function BookingDetailPage(props: PageProps<"/admin/booking
   const canNote = canEdit || canConfirmPrice;
   const confirmed = hasConfirmedPrice(b);
   const balance = balanceDue(b);
-  const transitions = transitionOptions(b);
+  const transitions = transitionOptions(b).filter((t) => t.to !== "refunded" || can(user.role, "payments:refund"));
+  const sent = b.submittedContact;
   const locked = ["completed", "cancelled", "refunded"].includes(b.status);
   const optDisplay = opt ? formatPriceOption(opt) : null;
   const wa = whatsappLink(c.whatsapp || c.phone, `Hello ${c.name}, this is WiseAfrica Travel & Tours about your booking ${b.reference}.`);
@@ -348,6 +348,23 @@ export default async function BookingDetailPage(props: PageProps<"/admin/booking
                 </li>
               )}
             </ul>
+            {sent && (
+              <div role="alert" className="mt-3 space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                <p>
+                  <strong>Different contact details were sent with this booking.</strong> Check with the customer on the saved number or email before you accept them.
+                </p>
+                <p>
+                  {sent.name} · {sent.phone}
+                  {sent.country ? ` · ${sent.country}` : ""}
+                </p>
+                {can(user.role, "customers:edit") && (
+                  <div className="flex flex-wrap gap-2">
+                    <ActionButton action={reviewContactAction} fields={{ id: b.id, decision: "accept" }} label="Update customer" className="btn btn-outline px-3 py-1.5 text-xs" confirm="Replace the saved name and phone number of this customer?" />
+                    <ActionButton action={reviewContactAction} fields={{ id: b.id, decision: "dismiss" }} label="Dismiss" className="btn btn-ghost px-3 py-1.5 text-xs" />
+                  </div>
+                )}
+              </div>
+            )}
             {c.notes && <p className="mt-3 rounded-lg bg-slate-50 p-2 text-xs whitespace-pre-wrap text-slate-600">{c.notes}</p>}
           </Panel>
 

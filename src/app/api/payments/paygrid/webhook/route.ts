@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { and, eq, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { webhookEvents } from "@/db/schema";
-import { getGateway, GatewayNotConfiguredError } from "@/lib/gateway";
+import { getGatewayFor, GatewayNotConfiguredError } from "@/lib/gateway";
 import { findPaymentForProvider, reconcilePayment } from "@/lib/gateway/service";
 
 export const dynamic = "force-dynamic";
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
 
   let gateway;
   try {
-    gateway = getGateway();
+    gateway = getGatewayFor("paygrid");
   } catch (e) {
     if (e instanceof GatewayNotConfiguredError) return json({ error: "not configured" }, 503);
     throw e;

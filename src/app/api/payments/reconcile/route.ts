@@ -9,9 +9,9 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 /**
- * Re-check pending online payments (attempts older than 2 minutes) with PayGrid and expire stale
- * links. Covers dead-lettered webhooks. Protected by `Authorization: Bearer $CRON_SECRET`
- * (e.g. a Vercel cron every 10 minutes) or a signed-in admin with payments:view.
+ * Re-check pending online payments (attempts older than 2 minutes) with their provider and expire
+ * stale links. Covers lost notifications. Runs daily (vercel.json) and when staff open the Dashboard or
+ * Payments page. Protected by `Authorization: Bearer $CRON_SECRET` or a signed-in user with payments:view.
  */
 async function handle(req: NextRequest) {
   const auth = req.headers.get("authorization") || "";

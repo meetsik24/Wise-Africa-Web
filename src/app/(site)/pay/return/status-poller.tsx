@@ -13,11 +13,13 @@ export function StatusPoller({
   amountLabel,
   mobile,
   simulatorUrl,
+  provider,
 }: {
   token: string;
   amountLabel: string;
   mobile: boolean;
   simulatorUrl: string | null;
+  provider: string;
 }) {
   const [status, setStatus] = useState<Status>("pending");
   const [gaveUp, setGaveUp] = useState(false);
@@ -97,7 +99,7 @@ export function StatusPoller({
       <p className="mt-2 text-slate-600">
         {mobile
           ? `Approve the ${amountLabel} request on your phone by entering your mobile money PIN. This page updates automatically.`
-          : "We're confirming your payment directly with PayGrid. This usually takes a few seconds, so please keep this page open."}
+          : `We're confirming your payment directly with ${provider}. This usually takes a few seconds, so please keep this page open.`}
       </p>
       {gaveUp && (
         <p className="mt-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-900">

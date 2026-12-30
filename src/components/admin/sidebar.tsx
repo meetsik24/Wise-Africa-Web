@@ -143,7 +143,10 @@ export function AdminSidebar({
         <div className="text-xs text-navy-100/70">{user.roleLabel}</div>
         <div className="mt-3 flex gap-2">
           <Link href="/" target="_blank" className="text-xs text-gold-400 hover:underline">
-            View website ↗
+            Website ↗
+          </Link>
+          <Link href="/admin/account" onClick={() => setOpen(false)} className="text-xs text-navy-100/80 hover:text-white">
+            My account
           </Link>
           <form action={logout} className="ml-auto">
             <button className="flex items-center gap-1 text-xs text-navy-100/80 hover:text-white">

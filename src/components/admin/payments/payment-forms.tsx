@@ -164,7 +164,7 @@ export function RefundForm({ paymentId, currency, maxLabel, maxAmount }: { payme
           <input type="hidden" name="paymentId" value={paymentId} />
           <FormMessage state={state} />
           <p className="text-xs text-slate-500">
-            This records a refund you have already made (PayGrid dashboard, bank or cash). PayGrid has no refund API — no money is moved from here. Refundable:{" "}
+            This records a refund you have already made (payment provider dashboard, bank or cash). No money is moved from here. Refundable:{" "}
             {maxLabel}.
           </p>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -208,7 +208,7 @@ export function InlineAction({ kind, paymentId, confirm }: { kind: "reconcile" |
     >
       <input type="hidden" name="paymentId" value={paymentId} />
       <SubmitButton className={kind === "cancel" ? "btn btn-outline text-red-700" : "btn btn-outline"} pendingText={kind === "reconcile" ? "Checking…" : "Cancelling…"}>
-        {kind === "reconcile" ? "Re-check with PayGrid" : "Cancel link"}
+        {kind === "reconcile" ? "Re-check payment" : "Cancel link"}
       </SubmitButton>
       <FormMessage state={state} />
     </form>

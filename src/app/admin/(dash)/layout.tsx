@@ -1,9 +1,9 @@
 import { Suspense } from "react";
-import { count, eq } from "drizzle-orm";
+import { and, count, eq, inArray } from "drizzle-orm";
 import { db } from "@/db";
 import { notifications } from "@/db/schema";
 import { requireUser } from "@/lib/auth";
-import { can, ROLE_LABEL, ROLE_PERMISSIONS } from "@/lib/permissions";
+import { can, ROLE_LABEL, ROLE_PERMISSIONS, visibleNotificationTypes } from "@/lib/permissions";
 import { logoutAction } from "@/lib/actions/auth";
 import { AdminSidebar } from "@/components/admin/sidebar";
 
@@ -14,7 +14,7 @@ export const metadata = { title: "Admin", robots: { index: false, follow: false 
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const user = await requireUser();
   const unread = can(user.role, "notifications:view")
-    ? (await db.select({ n: count() }).from(notifications).where(eq(notifications.read, false)))[0].n
+    ? (await db.select({ n: count() }).from(notifications).where(and(eq(notifications.read, false), inArray(notifications.type, visibleNotificationTypes(user.role)))))[0].n
     : 0;
   return (
     <div className="min-h-screen bg-slate-50 lg:flex">

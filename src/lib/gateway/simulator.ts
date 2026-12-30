@@ -121,7 +121,7 @@ export const simulatorGateway: PaymentGateway = {
       id,
       reference: input.reference,
       idempotency_key: input.idempotencyKey,
-      type: input.method,
+      type: input.method === "mobile" ? "mobile" : "card",
       amount: input.amount,
       currency: input.currency,
       phone: input.customer.phone,

@@ -17,7 +17,8 @@ export type GatewayPaymentState =
 
 export const TERMINAL_STATES: ReadonlySet<GatewayPaymentState> = new Set(["completed", "failed", "cancelled", "expired"]);
 
-export type CheckoutMethod = "card" | "mobile";
+/** "online" = the customer chooses card or mobile money on the provider's own page. */
+export type CheckoutMethod = "card" | "mobile" | "online";
 
 export interface BillingDetails {
   firstname: string;
@@ -72,6 +73,8 @@ export type StatusResult =
       ok: true;
       providerPaymentId: string;
       state: GatewayPaymentState;
+      /** The money was taken and later returned (chargeback / reversal). */
+      reversed?: boolean;
       /** Provider-reported amount in major units. */
       amount: number | null;
       currency: string | null;
@@ -107,9 +110,13 @@ export interface PaymentGateway {
   readonly label: string;
   /** True for the local simulator (UI shows a TEST MODE banner). */
   readonly testMode: boolean;
+  /** True when one hosted page offers every payment method (no card / mobile choice on our side). */
+  readonly hostedMethods?: boolean;
   createCheckout(input: CheckoutInput): Promise<CheckoutResult>;
   /** Server-to-server status query. `refresh` asks the provider for a live upstream check (use sparingly). */
   getStatus(providerPaymentId: string, opts?: { refresh?: boolean }): Promise<StatusResult>;
+  /** Stop an unpaid order from being paid later. Providers without this let checkouts expire by themselves. */
+  cancel?(providerPaymentId: string): Promise<boolean>;
   /** Verify signature + parse. Must be given the RAW body. */
   parseWebhook(req: IncomingWebhook): Promise<ParsedWebhook>;
 }

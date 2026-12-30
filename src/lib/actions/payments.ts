@@ -123,17 +123,17 @@ export async function reconcilePayment(paymentId: number): Promise<ActionResult<
     const outcome = await reconcileCore(pid, "admin_reconcile", { userId: user.id, force: true });
     revalidate(await bookingIdOfPayment(pid), pid);
     const label: Record<string, string> = {
-      applied: "Payment confirmed by PayGrid and applied to the booking.",
+      applied: "Payment confirmed by the provider and applied to the booking.",
       already_applied: "Already recorded — nothing to do.",
-      still_pending: "PayGrid still reports the checkout as pending.",
+      still_pending: "The provider still reports the checkout as pending.",
       no_attempts: "The customer hasn't started a payment on this link yet.",
-      amount_mismatch: "PayGrid reports a different amount/currency — NOT applied. Please review.",
-      duplicate_charge: "A second checkout on this link was also paid — refund it in the PayGrid dashboard (not counted twice).",
+      amount_mismatch: "The provider reports a different amount/currency — NOT applied. Please review.",
+      duplicate_charge: "A second checkout on this link was also paid — refund it in the provider dashboard (not counted twice).",
       attempt_failed: "The latest checkout failed; the link stays open for another try.",
       attempt_cancelled: "The latest checkout was cancelled; the link stays open for another try.",
       attempt_expired: "The latest checkout expired; the link stays open for another try.",
       link_expired: "The link has expired and was closed.",
-      gateway_error: "Could not reach PayGrid. Try again later.",
+      gateway_error: "Could not reach the payment provider. Try again later.",
       not_gateway_payment: "This is not an online payment.",
     };
     return { ok: outcome !== "gateway_error", ...(outcome === "gateway_error" ? { error: label[outcome] } : { message: label[outcome] ?? `Status: ${outcome.replace(/_/g, " ")}.` }), data: { outcome } } as ActionResult<{ outcome: string }>;

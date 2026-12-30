@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { rateLimit } from "@/lib/server/common";
 import { isValidPublicToken } from "@/lib/gateway/util";
 import { getLinkByToken, publicStatus, reconcilePayment } from "@/lib/gateway/service";
-import { GATEWAY_DB_PROVIDER } from "@/lib/gateway";
+import { isOnlineProvider } from "@/lib/gateway";
 
 export const dynamic = "force-dynamic";
 
@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
   if (!link) return json({ status: "not_found" }, 404);
 
   let status = publicStatus(link.payment);
-  if (status === "pending" && link.payment.provider === GATEWAY_DB_PROVIDER) {
+  if (status === "pending" && isOnlineProvider(link.payment.provider)) {
     try {
       await reconcilePayment(link.payment.id, "return_page", { allowRefresh: true });
       const fresh = await getLinkByToken(token);

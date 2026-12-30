@@ -5,8 +5,11 @@ import { and, eq, gt, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
 import { loginAttempts, users } from "@/db/schema";
-import { clientIp, createSession, destroySession, getCurrentUser, verifyPassword } from "@/lib/auth";
-import { audit } from "@/lib/server/common";
+import { assertUser, clientIp, createSession, destroySession, getCurrentUser, hashPassword, verifyPassword } from "@/lib/auth";
+import { audit, rateLimit } from "@/lib/server/common";
+import { runAction, type ActionResult } from "@/lib/action-result";
+import { UserError } from "@/lib/errors";
+import { passwordSchema } from "@/lib/password";
 
 const LoginSchema = z.object({
   email: z.string().trim().toLowerCase().email("Enter a valid email."),
@@ -69,7 +72,34 @@ export async function loginAction(_prev: LoginState, formData: FormData): Promis
 
 export async function logoutAction() {
   const u = await getCurrentUser();
-  if (u) await audit(u.id, "logout", "user", u.id);
+  if (u) {
+    // End the session on the server too, so a copied cookie stops working. This signs out all devices.
+    await db.update(users).set({ sessionVersion: sql`${users.sessionVersion} + 1` }).where(eq(users.id, u.id));
+    await audit(u.id, "logout", "user", u.id);
+  }
   await destroySession();
   redirect("/admin/login");
+}
+
+const OwnPasswordSchema = z
+  .object({ current: z.string().min(1, "Enter your current password.").max(200), password: passwordSchema, repeat: z.string().max(200) })
+  .refine((v) => v.password === v.repeat, { path: ["repeat"], message: "The new passwords do not match." })
+  .refine((v) => v.password !== v.current, { path: ["password"], message: "Choose a password you are not already using." });
+
+export async function changeOwnPasswordAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  return runAction(async () => {
+    const me = await assertUser();
+    const v = OwnPasswordSchema.parse(Object.fromEntries(["current", "password", "repeat"].map((k) => [k, String(fd.get(k) ?? "")])));
+    if (!(await rateLimit(`own-password:${me.id}`, 5, 900))) throw new UserError("Too many attempts. Please try again in 15 minutes.");
+    const [u] = await db.select().from(users).where(eq(users.id, me.id)).limit(1);
+    if (!u || !(await verifyPassword(v.current, u.passwordHash))) throw new UserError("Your current password is not correct.");
+    const [next] = await db
+      .update(users)
+      .set({ passwordHash: await hashPassword(v.password), sessionVersion: sql`${users.sessionVersion} + 1` })
+      .where(eq(users.id, u.id))
+      .returning();
+    await createSession(next);
+    await audit(u.id, "user.change_password", "user", u.id);
+    return { ok: true, message: "Password changed. Other devices were signed out." };
+  });
 }

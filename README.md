@@ -20,8 +20,8 @@ pnpm db:seed                  # 32 Zanzibar tours + 18 safaris at brief prices, 
 pnpm dev                      # http://localhost:3000  — admin at /admin
 ```
 
-Default local admin (only if ADMIN_EMAIL/ADMIN_PASSWORD are unset): `admin@wiseafrica.local` / `ChangeMe123!` —
-change it in **Admin → Staff** after first login.
+The seed creates the first admin from `ADMIN_EMAIL` / `ADMIN_PASSWORD` (10+ characters); there is no default password.
+Staff change their own password under **Admin → My account**.
 
 Without `PAYGRID_API_KEY` (and outside production) payments run in **TEST MODE** against a local PayGrid
 simulator at `/pay/simulator/...`, exercising the same signed-webhook + verification code path.

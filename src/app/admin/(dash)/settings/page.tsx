@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { gatewayLabel, resolveGateway } from "@/lib/gateway";
 import { CheckCircle2, CircleDashed, FlaskConical } from "lucide-react";
 import { requirePermission } from "@/lib/auth";
 import { getSettings } from "@/lib/server/common";
@@ -21,17 +22,14 @@ const SOCIALS = [
 /** Presence-only check — never reveal values. */
 function gatewayStatus() {
   const set = (k: string) => Boolean(process.env[k]?.trim());
-  const creds = ["PAYGRID_API_KEY", "PAYGRID_WEBHOOK_SECRET"];
+  const pesapal = set("PESAPAL_CONSUMER_KEY") || set("PESAPAL_CONSUMER_SECRET") || !set("PAYGRID_API_KEY");
+  const creds = pesapal ? ["PESAPAL_CONSUMER_KEY", "PESAPAL_CONSUMER_SECRET"] : ["PAYGRID_API_KEY", "PAYGRID_WEBHOOK_SECRET"];
   const present = creds.filter(set);
   return {
-    configured: present.length === creds.length,
+    mode: resolveGateway().mode,
+    label: gatewayLabel(),
     partial: present.length > 0 && present.length < creds.length,
-    items: [
-      ["PAYGRID_BASE_URL", set("PAYGRID_BASE_URL")],
-      ["PAYGRID_API_KEY", set("PAYGRID_API_KEY")],
-      ["PAYGRID_WEBHOOK_SECRET", set("PAYGRID_WEBHOOK_SECRET")],
-      ["CRON_SECRET", set("CRON_SECRET")],
-    ] as const,
+    items: [...creds, ...(pesapal ? ["PESAPAL_ENV"] : []), "CRON_SECRET"].map((k) => [k, set(k)] as const),
   };
 }
 
@@ -110,14 +108,16 @@ export default async function SettingsPage() {
         </ActionForm>
 
         <aside className="space-y-4">
-          <Panel title="PayGrid payments (Briq)">
+          <Panel title="Online payments">
             <div className="flex items-center gap-2">
-              {gateway.configured ? (
-                <Badge tone="green">Configured — live credentials present</Badge>
-              ) : gateway.partial ? (
+              {gateway.partial ? (
                 <Badge tone="red">Incomplete configuration</Badge>
+              ) : gateway.mode === "live" ? (
+                <Badge tone="green">Live: {gateway.label}</Badge>
+              ) : gateway.mode === "test" ? (
+                <Badge tone="amber">Test mode: {gateway.label}</Badge>
               ) : (
-                <Badge tone="amber">Test mode — simulated gateway</Badge>
+                <Badge tone="red">Off: no live payment provider</Badge>
               )}
             </div>
             <ul className="mt-4 space-y-1.5 text-sm">
@@ -131,8 +131,7 @@ export default async function SettingsPage() {
             </ul>
             <p className="mt-4 flex gap-2 text-xs text-slate-500">
               <FlaskConical className="h-4 w-4 shrink-0" />
-              Credentials are server environment variables and are never shown here. Without a PayGrid API key the site uses the simulated test
-              gateway (never in production).
+              Credentials are server environment variables and are never shown here. In test mode no real money is charged.
             </p>
           </Panel>
           <Panel title="Search Console & SEO">

@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { and, count, eq, ne, sql } from "drizzle-orm";
+import { and, count, eq, inArray, ne, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
@@ -19,7 +19,9 @@ import {
   type BookingStatus,
 } from "@/db/schema";
 import { AuthError, assertPermission, hashPassword } from "@/lib/auth";
-import { can } from "@/lib/permissions";
+import { UserError } from "@/lib/errors";
+import { passwordSchema } from "@/lib/password";
+import { can, visibleNotificationTypes } from "@/lib/permissions";
 import { runAction, type ActionResult } from "@/lib/action-result";
 import { audit, diffObjects, getSettings, nextBookingReference, saveSettings } from "@/lib/server/common";
 import { estimateTotal, formatMoney } from "@/lib/pricing";
@@ -72,22 +74,22 @@ function revalidateBooking(bookingId: number) {
 
 async function loadBooking(bookingId: number) {
   const [b] = await db.select().from(bookings).where(eq(bookings.id, bookingId)).limit(1);
-  if (!b) throw new Error("Booking not found.");
+  if (!b) throw new UserError("Booking not found.");
   return b;
 }
 
 async function priceSnapshot(packageId: number, priceOptionId: number | null, guests: number) {
   const [pkg] = await db.select().from(packages).where(eq(packages.id, packageId)).limit(1);
-  if (!pkg) throw new Error("Package not found.");
+  if (!pkg) throw new UserError("Package not found.");
   if (priceOptionId === null) return { pkg, option: null, estimate: null };
   const [option] = await db
     .select()
     .from(packagePriceOptions)
     .where(and(eq(packagePriceOptions.id, priceOptionId), eq(packagePriceOptions.packageId, packageId)))
     .limit(1);
-  if (!option) throw new Error("That price option does not belong to the selected package.");
+  if (!option) throw new UserError("That price option does not belong to the selected package.");
   if (option.maximumGuests && guests > option.maximumGuests) {
-    throw new Error(`This price option allows at most ${option.maximumGuests} guests.`);
+    throw new UserError(`This price option allows at most ${option.maximumGuests} guests.`);
   }
   return { pkg, option, estimate: estimateTotal(option, guests) };
 }
@@ -137,7 +139,7 @@ export async function createBookingAction(_prev: ActionResult, fd: FormData): Pr
     let customerId = v.customerId;
     if (v.customerMode === "existing") {
       const [c] = await db.select({ id: customers.id }).from(customers).where(eq(customers.id, customerId!)).limit(1);
-      if (!c) throw new Error("Customer not found.");
+      if (!c) throw new UserError("Customer not found.");
     } else {
       const existing = v.email
         ? (await db.select({ id: customers.id }).from(customers).where(sql`lower(${customers.email}) = ${v.email}`).limit(1))[0]
@@ -155,7 +157,7 @@ export async function createBookingAction(_prev: ActionResult, fd: FormData): Pr
 
     if (v.assignedTo) {
       const [u] = await db.select({ id: users.id }).from(users).where(and(eq(users.id, v.assignedTo), eq(users.active, true)));
-      if (!u) throw new Error("Assigned staff member not found.");
+      if (!u) throw new UserError("Assigned staff member not found.");
     }
 
     const reference = await nextBookingReference();
@@ -215,7 +217,7 @@ export async function updateBookingDetailsAction(_prev: ActionResult, fd: FormDa
     const v = UpdateBookingSchema.parse(form(fd));
     const b = await loadBooking(v.id);
     if (["completed", "cancelled", "refunded"].includes(b.status)) {
-      throw new Error("Completed, cancelled or refunded bookings cannot be edited.");
+      throw new UserError("Completed, cancelled or refunded bookings cannot be edited.");
     }
     const guests = v.adults + v.children;
     const next: Partial<typeof bookings.$inferInsert> = {
@@ -273,9 +275,9 @@ export async function confirmPriceAction(_prev: ActionResult, fd: FormData): Pro
     const v = ConfirmPriceSchema.parse(form(fd));
     const b = await loadBooking(v.id);
     const err = confirmedPriceError(v.amount, b.amountPaid, b.status);
-    if (err) throw new Error(err);
+    if (err) throw new UserError(err);
     if (Number(b.amountPaid) > 0 && v.currency !== b.currency) {
-      throw new Error(`Payments were already recorded in ${b.currency}; keep the same currency.`);
+      throw new UserError(`Payments were already recorded in ${b.currency}; keep the same currency.`);
     }
     const amount = v.amount.toFixed(2);
     await db
@@ -309,12 +311,13 @@ export async function changeBookingStatusAction(_prev: ActionResult, fd: FormDat
   return runAction(async () => {
     const user = await assertPermission("bookings:edit");
     const v = StatusSchema.parse(form(fd));
+    if (v.to === "refunded" && !can(user.role, "payments:refund")) throw new AuthError("Only staff who can record refunds may mark a booking as refunded.");
     const result = await db.transaction(async (tx) => {
       const [b] = await tx.select().from(bookings).where(eq(bookings.id, v.id)).for("update").limit(1);
-      if (!b) throw new Error("Booking not found.");
+      if (!b) throw new UserError("Booking not found.");
       // Enforced server-side (never trust the UI): transition map + confirmed price + verified payments.
       const err = statusChangeError(b, v.to);
-      if (err) throw new Error(err);
+      if (err) throw new UserError(err);
       await tx.update(bookings).set({ status: v.to }).where(eq(bookings.id, b.id));
       await tx.insert(bookingEvents).values({
         bookingId: b.id,
@@ -343,7 +346,7 @@ export async function assignBookingAction(_prev: ActionResult, fd: FormData): Pr
         .select({ id: users.id, name: users.name })
         .from(users)
         .where(and(eq(users.id, v.assignedTo), eq(users.active, true)));
-      if (!u) throw new Error("Staff member not found or inactive.");
+      if (!u) throw new UserError("Staff member not found or inactive.");
       name = u.name;
     }
     if (b.assignedTo === v.assignedTo) return { ok: true, message: "No changes." };
@@ -399,7 +402,7 @@ export async function updateCustomerAction(_prev: ActionResult, fd: FormData): P
     const user = await assertPermission("customers:edit");
     const v = CustomerSchema.parse(form(fd));
     const [c] = await db.select().from(customers).where(eq(customers.id, v.id)).limit(1);
-    if (!c) throw new Error("Customer not found.");
+    if (!c) throw new UserError("Customer not found.");
     const { id: cid, ...next } = v;
     const diff = diffObjects(c as unknown as Record<string, unknown>, next);
     if (!Object.keys(diff).length) return { ok: true, message: "No changes." };
@@ -411,17 +414,42 @@ export async function updateCustomerAction(_prev: ActionResult, fd: FormData): P
   });
 }
 
+/** The public form never changes an existing customer; staff accept or dismiss the details typed there. */
+export async function reviewContactAction(_prev: ActionResult, fd: FormData): Promise<ActionResult> {
+  return runAction(async () => {
+    const user = await assertPermission("customers:edit");
+    const v = z.object({ id, decision: z.enum(["accept", "dismiss"]) }).parse(form(fd));
+    const done = await db.transaction(async (tx) => {
+      const [b] = await tx.select().from(bookings).where(eq(bookings.id, v.id)).for("update").limit(1);
+      if (!b) throw new UserError("Booking not found.");
+      const sent = b.submittedContact;
+      if (!sent) return null;
+      const [c] = await tx.select().from(customers).where(eq(customers.id, b.customerId)).for("update").limit(1);
+      const next = { name: sent.name, phone: sent.phone, whatsapp: sent.phone, ...(sent.country ? { country: sent.country } : {}) };
+      if (v.decision === "accept") await tx.update(customers).set(next).where(eq(customers.id, c.id));
+      await tx.update(bookings).set({ submittedContact: null }).where(eq(bookings.id, b.id));
+      await tx.insert(bookingEvents).values({
+        bookingId: b.id,
+        userId: user.id,
+        type: "note",
+        message: v.decision === "accept" ? "New contact details from the website form accepted." : `New contact details from the website form dismissed (${sent.name}, ${sent.phone}).`,
+      });
+      return { customerId: c.id, diff: diffObjects(c as unknown as Record<string, unknown>, next) };
+    });
+    if (!done) return { ok: true, message: "Already reviewed." };
+    if (v.decision === "accept") await audit(user.id, "customer.update", "customer", done.customerId, done.diff);
+    else await audit(user.id, "booking.contact_dismissed", "booking", v.id);
+    revalidateBooking(v.id);
+    revalidatePath(`/admin/customers/${done.customerId}`);
+    return { ok: true, message: v.decision === "accept" ? "Customer updated." : "Dismissed." };
+  });
+}
+
 // ======================================================================
 // Staff (super admin)
 // ======================================================================
 
 const roleSchema = z.enum(roleEnum.enumValues);
-const passwordSchema = z
-  .string()
-  .min(10, "Password must be at least 10 characters.")
-  .max(200)
-  .refine((p) => /[A-Za-z]/.test(p) && /[0-9]/.test(p), "Use letters and numbers.");
-
 async function activeSuperAdminsExcluding(userId: number) {
   const [{ n }] = await db
     .select({ n: count() })
@@ -432,7 +460,7 @@ async function activeSuperAdminsExcluding(userId: number) {
 
 async function loadStaff(userId: number) {
   const [u] = await db.select().from(users).where(eq(users.id, userId)).limit(1);
-  if (!u) throw new Error("User not found.");
+  if (!u) throw new UserError("User not found.");
   return u;
 }
 
@@ -448,7 +476,7 @@ export async function createStaffAction(_prev: ActionResult, fd: FormData): Prom
       })
       .parse(form(fd));
     const [exists] = await db.select({ id: users.id }).from(users).where(eq(users.email, v.email)).limit(1);
-    if (exists) throw new Error("A user with that email already exists.");
+    if (exists) throw new UserError("A user with that email already exists.");
     const [u] = await db
       .insert(users)
       .values({ name: v.name, email: v.email, role: v.role, passwordHash: await hashPassword(v.password) })
@@ -465,9 +493,9 @@ export async function changeRoleAction(_prev: ActionResult, fd: FormData): Promi
     const v = z.object({ id, role: roleSchema }).parse(form(fd));
     const u = await loadStaff(v.id);
     if (u.role === v.role) return { ok: true, message: "No changes." };
-    if (u.id === me.id) throw new Error("You cannot change your own role.");
+    if (u.id === me.id) throw new UserError("You cannot change your own role.");
     if (u.role === "super_admin" && u.active && (await activeSuperAdminsExcluding(u.id)) === 0) {
-      throw new Error("This is the last active Super Admin and cannot be demoted.");
+      throw new UserError("This is the last active Super Admin and cannot be demoted.");
     }
     // Role is embedded in the session token, so force a fresh sign-in.
     await db
@@ -485,9 +513,9 @@ export async function setStaffActiveAction(_prev: ActionResult, fd: FormData): P
     const me = await assertPermission("staff:manage");
     const v = z.object({ id, active: z.enum(["true", "false"]).transform((s) => s === "true") }).parse(form(fd));
     const u = await loadStaff(v.id);
-    if (u.id === me.id && !v.active) throw new Error("You cannot deactivate your own account.");
+    if (u.id === me.id && !v.active) throw new UserError("You cannot deactivate your own account.");
     if (!v.active && u.role === "super_admin" && (await activeSuperAdminsExcluding(u.id)) === 0) {
-      throw new Error("This is the last active Super Admin and cannot be deactivated.");
+      throw new UserError("This is the last active Super Admin and cannot be deactivated.");
     }
     await db
       .update(users)
@@ -504,7 +532,7 @@ export async function resetStaffPasswordAction(_prev: ActionResult, fd: FormData
     const me = await assertPermission("staff:manage");
     const v = z.object({ id, password: passwordSchema }).parse(form(fd));
     const u = await loadStaff(v.id);
-    if (u.id === me.id) throw new Error("Change your own password from your account page.");
+    if (u.id === me.id) throw new UserError("Change your own password from your account page.");
     await db
       .update(users)
       .set({ passwordHash: await hashPassword(v.password), sessionVersion: sql`${users.sessionVersion} + 1` })
@@ -523,7 +551,7 @@ export async function markNotificationReadAction(_prev: ActionResult, fd: FormDa
   return runAction(async () => {
     const user = await assertPermission("notifications:view");
     const v = z.object({ id, read: z.enum(["true", "false"]).default("true") }).parse(form(fd));
-    await db.update(notifications).set({ read: v.read === "true" }).where(eq(notifications.id, v.id));
+    await db.update(notifications).set({ read: v.read === "true" }).where(and(eq(notifications.id, v.id), inArray(notifications.type, visibleNotificationTypes(user.role))));
     await audit(user.id, v.read === "true" ? "notification.read" : "notification.unread", "notification", v.id);
     revalidatePath("/admin", "layout");
     return { ok: true };
@@ -533,7 +561,7 @@ export async function markNotificationReadAction(_prev: ActionResult, fd: FormDa
 export async function markAllNotificationsReadAction(): Promise<ActionResult> {
   return runAction(async () => {
     const user = await assertPermission("notifications:view");
-    const rows = await db.update(notifications).set({ read: true }).where(eq(notifications.read, false)).returning({ id: notifications.id });
+    const rows = await db.update(notifications).set({ read: true }).where(and(eq(notifications.read, false), inArray(notifications.type, visibleNotificationTypes(user.role)))).returning({ id: notifications.id });
     await audit(user.id, "notification.read_all", "notification", null, { count: rows.length });
     revalidatePath("/admin", "layout");
     return { ok: true, message: `${rows.length} notification(s) marked as read.` };
@@ -544,8 +572,8 @@ export async function openNotificationAction(_prev: ActionResult, fd: FormData):
   return runAction(async () => {
     const user = await assertPermission("notifications:view");
     const v = z.object({ id }).parse(form(fd));
-    const [n] = await db.update(notifications).set({ read: true }).where(eq(notifications.id, v.id)).returning();
-    if (!n) throw new Error("Notification not found.");
+    const [n] = await db.update(notifications).set({ read: true }).where(and(eq(notifications.id, v.id), inArray(notifications.type, visibleNotificationTypes(user.role)))).returning();
+    if (!n) throw new UserError("Notification not found.");
     await audit(user.id, "notification.read", "notification", n.id);
     revalidatePath("/admin", "layout");
     // Only internal links (no open redirects)
@@ -563,7 +591,7 @@ export async function setMessageHandledAction(_prev: ActionResult, fd: FormData)
     const user = await assertPermission("messages:view");
     const v = z.object({ id, handled: z.enum(["true", "false"]).transform((s) => s === "true") }).parse(form(fd));
     const [m] = await db.update(contactMessages).set({ handled: v.handled }).where(eq(contactMessages.id, v.id)).returning({ id: contactMessages.id });
-    if (!m) throw new Error("Message not found.");
+    if (!m) throw new UserError("Message not found.");
     await audit(user.id, v.handled ? "message.handled" : "message.reopened", "contact_message", v.id);
     revalidatePath("/admin/messages");
     revalidatePath(`/admin/messages/${v.id}`);

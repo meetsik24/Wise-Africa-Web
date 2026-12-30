@@ -29,6 +29,20 @@
       "when": 1798376571620,
       "tag": "0003_media_library",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798548056139,
+      "tag": "0004_pesapal_provider",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798623820515,
+      "tag": "0005_booking_privacy",
+      "breakpoints": true
     }
   ]
 }

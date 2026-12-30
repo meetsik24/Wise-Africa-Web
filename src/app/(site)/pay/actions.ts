@@ -32,9 +32,11 @@ const cardSchema = base.extend({
     .refine((c) => isIsoCountry(c), "Choose your country"),
 });
 const mobileSchema = base.extend({ method: z.literal("mobile") });
-const schema = z.discriminatedUnion("method", [cardSchema, mobileSchema]);
+/** One hosted page for every method: the provider asks for card or mobile money details itself. */
+const onlineSchema = base.extend({ method: z.literal("online") });
+const schema = z.discriminatedUnion("method", [cardSchema, mobileSchema, onlineSchema]);
 
-/** Customer clicked "Pay securely": create (or reuse) the PayGrid payment just-in-time. */
+/** Customer clicked "Pay securely": create (or reuse) the provider payment just-in-time. */
 export async function startCheckoutAction(_prev: CheckoutState, fd: FormData): Promise<CheckoutState> {
   if (!(await rateLimit("pay-start", 10, 300))) return { error: "Too many attempts. Please wait a few minutes and try again." };
   const raw = Object.fromEntries(

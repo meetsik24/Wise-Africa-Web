@@ -16,6 +16,7 @@ import { ShareLink } from "./share-link";
 import { linkMessage } from "./link-message";
 
 export const PROVIDER_LABEL: Record<string, string> = {
+  pesapal: "Pesapal (online)",
   paygrid: "PayGrid (online)",
   selcom: "Selcom",
   cash: "Cash",

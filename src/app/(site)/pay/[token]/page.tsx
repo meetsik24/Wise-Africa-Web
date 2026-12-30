@@ -3,8 +3,9 @@ import { notFound } from "next/navigation";
 import { CheckCircle2, Clock, Lock, XCircle } from "lucide-react";
 import { getSettings } from "@/lib/server/common";
 import { formatDate, formatDateTime, formatMoney, whatsappLink } from "@/lib/format";
+import { isOnlineProvider, providerName, resolveGateway } from "@/lib/gateway";
 import { isValidPublicToken } from "@/lib/gateway/util";
-import { getLinkByToken, latestAttempt, publicStatus } from "@/lib/gateway/service";
+import { attemptsOf, getLinkByToken, latestAttempt, publicStatus } from "@/lib/gateway/service";
 import { countryOptions, countryToIso } from "@/lib/gateway/countries";
 import { splitName } from "@/lib/gateway/paygrid-core";
 import { CheckoutForm } from "./checkout-form";
@@ -13,7 +14,7 @@ export default async function PayPage({ params }: PageProps<"/pay/[token]">) {
   const { token } = await params;
   if (!isValidPublicToken(token)) notFound();
   const link = await getLinkByToken(token);
-  if (!link || !link.booking || link.payment.provider !== "paygrid") notFound();
+  if (!link || !link.booking || !isOnlineProvider(link.payment.provider)) notFound();
   const { payment: p, booking: b, customer: c } = link;
   const s = await getSettings();
   const status = publicStatus(p);
@@ -70,6 +71,10 @@ export default async function PayPage({ params }: PageProps<"/pay/[token]">) {
   const last = latestAttempt(p);
   const name = splitName(c?.name ?? "");
   const tzs = p.currency === "TZS";
+  // Same rule as startCheckoutCore: a link nobody has paid on yet uses the current provider.
+  const active = resolveGateway();
+  const provider = active.mode !== "unconfigured" && !attemptsOf(p).some((a) => a.provider_payment_id) ? active.provider : link.payment.provider;
+  const hosted = provider === "pesapal";
   return (
     <div className="space-y-6">
       <div className="card p-6 sm:p-8">
@@ -104,16 +109,20 @@ export default async function PayPage({ params }: PageProps<"/pay/[token]">) {
 
       <div className="card p-6 sm:p-8">
         <h2 className="flex items-center gap-2 font-semibold text-navy-900">
-          <Lock className="h-4 w-4 text-emerald-600" /> Pay securely with PayGrid
+          <Lock className="h-4 w-4 text-emerald-600" /> Pay securely with {providerName(provider)}
         </h2>
         <p className="mt-1 text-sm text-slate-500">
-          You enter card details on PayGrid&apos;s secure page. WiseAfrica never sees or stores them.
+          {hosted
+            ? "Choose card or mobile money on Pesapal's secure page. WiseAfrica never sees or stores your payment details."
+            : "You enter card details on PayGrid's secure page. WiseAfrica never sees or stores them."}
         </p>
         <CheckoutForm
           token={token}
+          provider={providerName(provider)}
+          hosted={hosted}
           amountLabel={formatMoney(p.amount, p.currency)}
-          allowMobile={tzs && Number(p.amount) >= 500}
-          mobileNote={tzs ? null : "Mobile money (M-Pesa, Mixx, Airtel Money…) is available for payments in TZS. Contact us if you prefer to pay that way."}
+          allowMobile={!hosted && tzs && Number(p.amount) >= 500}
+          mobileNote={hosted || tzs ? null : "Mobile money (M-Pesa, Mixx, Airtel Money…) is available for payments in TZS. Contact us if you prefer to pay that way."}
           countries={countryOptions()}
           defaults={{
             firstname: c?.name ? name.firstname : "",

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { CheckCircle2, CreditCard, Mail, ShieldCheck } from "lucide-react";
 import { db } from "@/db";
 import { bookings } from "@/db/schema";
@@ -23,10 +23,10 @@ export default async function ConfirmationPage({ searchParams }: PageProps<"/boo
   const jar = await cookies();
   const settings = await getSettingsCached();
 
-  // Details are only shown to the browser that submitted the request (cookie set by the action);
-  // references are sequential, so the reference alone never reveals booking details.
-  const owns = validRef && jar.get(LAST_BOOKING_COOKIE)?.value === validRef;
-  const booking = owns
+  // Details are only shown to the browser that submitted the request: its cookie holds the booking's
+  // random token. References are sequential, so a reference alone never reveals booking details.
+  const token = jar.get(LAST_BOOKING_COOKIE)?.value;
+  const booking = validRef && token && /^[\w-]{43}$/.test(token)
     ? (
         await db
           .select({
@@ -40,7 +40,7 @@ export default async function ConfirmationPage({ searchParams }: PageProps<"/boo
             currency: bookings.currency,
           })
           .from(bookings)
-          .where(eq(bookings.reference, validRef))
+          .where(and(eq(bookings.reference, validRef), eq(bookings.viewToken, token)))
           .limit(1)
       )[0]
     : undefined;

@@ -1,5 +1,6 @@
 "use server";
 
+import { UserError } from "@/lib/errors";
 import { and, asc, count, eq, inArray, like, ne, notInArray, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -77,7 +78,7 @@ function fail(error: string, fieldErrors?: Record<string, string[]>): ActionResu
 function requireStatusPermission(user: CurrentUser, from: PackageStatusValue, to: PackageStatusValue) {
   if (from === to) return;
   if (!can(user.role, "packages:publish")) {
-    throw new Error("You do not have permission to change the package status (publish / unpublish / archive).");
+    throw new UserError("You do not have permission to change the package status (publish / unpublish / archive).");
   }
 }
 

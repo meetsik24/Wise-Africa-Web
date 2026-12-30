@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { isTestMode } from "@/lib/gateway";
+import { isSimulatorActive } from "@/lib/gateway";
 import { deliverWebhook, getSimPayment, simulateOutcome, type SimOutcome } from "@/lib/gateway/simulator";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -9,7 +9,7 @@ const OUTCOMES: SimOutcome[] = ["success", "fail", "cancel", "expire"];
 
 /** TEST MODE only: act as the customer on the simulated PayGrid page. */
 export async function simulatorAction(fd: FormData) {
-  if (!isTestMode()) throw new Error("Simulator is disabled.");
+  if (!isSimulatorActive()) throw new Error("Simulator is disabled.");
   const id = String(fd.get("id") ?? "");
   const what = String(fd.get("outcome") ?? "");
   if (!UUID.test(id)) throw new Error("Invalid simulated payment.");

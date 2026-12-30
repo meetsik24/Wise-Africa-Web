@@ -59,5 +59,10 @@
     "typescript": "^5",
     "vitest": "^5.1.2"
   },
-  "packageManager": "pnpm@9.15.4"
+  "packageManager": "pnpm@9.15.4",
+  "pnpm": {
+    "overrides": {
+      "@vercel/cli-config>zod": "^4.6.7"
+    }
+  }
 }

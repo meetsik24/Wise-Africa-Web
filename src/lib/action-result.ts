@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { AuthError } from "@/lib/errors";
+import { AuthError, UserError } from "@/lib/errors";
+import { describeError } from "@/lib/log-error";
 
 /** Standard return shape for server actions used with useActionState. */
 export type ActionResult<T = unknown> =
@@ -21,13 +22,13 @@ export async function runAction<T>(fn: () => Promise<ActionResult<T>>): Promise<
       }
       return { ok: false, error: e.issues[0]?.message ?? "Invalid input.", fieldErrors };
     }
-    if (e instanceof AuthError) return { ok: false, error: e.message };
+    if (e instanceof AuthError || e instanceof UserError) return { ok: false, error: e.message };
     // Let Next.js redirect()/notFound() errors propagate
     if (e && typeof e === "object" && "digest" in e && typeof (e as { digest: unknown }).digest === "string") {
       const d = (e as { digest: string }).digest;
       if (d.startsWith("NEXT_REDIRECT") || d.startsWith("NEXT_HTTP_ERROR_FALLBACK")) throw e;
     }
-    console.error(e);
-    return { ok: false, error: e instanceof Error && e.message.length < 200 ? e.message : "Something went wrong." };
+    console.error("[action]", describeError(e));
+    return { ok: false, error: "Something went wrong. Please try again." };
   }
 }

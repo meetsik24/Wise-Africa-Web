@@ -1,11 +1,12 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "@/db";
-import { bookingEvents, bookings, contactMessages, customers, packagePriceOptions, packages, services } from "@/db/schema";
+import { bookingEvents, bookings, contactMessages, customers, packagePriceOptions, packages, services, type SubmittedContact } from "@/db/schema";
 import { runAction, type ActionResult } from "@/lib/action-result";
 import { audit, nextBookingReference, notify, rateLimit } from "@/lib/server/common";
 import { estimateTotal, formatMoney, isOptionValid, todayISO } from "@/lib/pricing";
@@ -194,25 +195,24 @@ export async function submitBookingRequest(_prev: BookingFormState, formData: Fo
     }
 
     const reference = await nextBookingReference();
+    const viewToken = randomBytes(32).toString("base64url");
 
     const bookingId = await db.transaction(async (tx) => {
       const [existing] = await tx
-        .select({ id: customers.id })
+        .select()
         .from(customers)
         .where(sql`lower(${customers.email}) = ${data.email}`)
         .limit(1);
       let customerId: number;
+      let submittedContact: SubmittedContact | null = null;
       if (existing) {
         customerId = existing.id;
-        await tx
-          .update(customers)
-          .set({
-            name: data.name,
-            phone: data.phone,
-            whatsapp: data.phone,
-            ...(data.country ? { country: data.country } : {}),
-          })
-          .where(eq(customers.id, existing.id));
+        // Anyone can type someone else's email here, so never change the saved customer from this form.
+        const digits = (v: string | null) => (v ?? "").replace(/\D/g, "");
+        const samePhone = [existing.phone, existing.whatsapp].some((p) => digits(p) === digits(data.phone));
+        const sameName = existing.name.trim().toLowerCase() === data.name.toLowerCase();
+        const sameCountry = !data.country || existing.country?.trim().toLowerCase() === data.country.toLowerCase();
+        if (!samePhone || !sameName || !sameCountry) submittedContact = { name: data.name, phone: data.phone, country: data.country };
       } else {
         const [c] = await tx
           .insert(customers)
@@ -244,6 +244,8 @@ export async function submitBookingRequest(_prev: BookingFormState, formData: Fo
           currency,
           status: "new_inquiry",
           source: "website",
+          viewToken,
+          submittedContact,
         })
         .returning({ id: bookings.id });
 
@@ -267,7 +269,7 @@ export async function submitBookingRequest(_prev: BookingFormState, formData: Fo
     );
 
     const jar = await cookies();
-    jar.set(LAST_BOOKING_COOKIE, reference, {
+    jar.set(LAST_BOOKING_COOKIE, viewToken, {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",

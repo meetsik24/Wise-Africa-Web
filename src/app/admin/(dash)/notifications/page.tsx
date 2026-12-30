@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { count, desc, eq } from "drizzle-orm";
+import { and, count, desc, eq, inArray } from "drizzle-orm";
 import { Bell, CalendarCheck, CreditCard, Mail } from "lucide-react";
 import { db } from "@/db";
 import { notifications } from "@/db/schema";
 import { requirePermission } from "@/lib/auth";
+import { visibleNotificationTypes } from "@/lib/permissions";
 import { formatDateTime } from "@/lib/format";
 import { EmptyState, PageHeader, Pagination, param, parsePage } from "@/components/admin/ui";
 import { ActionButton } from "@/components/admin/ops/action-form";
@@ -16,11 +17,12 @@ const PAGE_SIZE = 30;
 const ICON = { booking: CalendarCheck, payment: CreditCard, contact: Mail } as Record<string, typeof Bell>;
 
 export default async function NotificationsPage(props: PageProps<"/admin/notifications">) {
-  await requirePermission("notifications:view");
+  const user = await requirePermission("notifications:view");
+  const visible = inArray(notifications.type, visibleNotificationTypes(user.role));
   const sp = await props.searchParams;
   const unreadOnly = param(sp.filter) === "unread";
   const page = parsePage(sp.page);
-  const where = unreadOnly ? eq(notifications.read, false) : undefined;
+  const where = unreadOnly ? and(visible, eq(notifications.read, false)) : visible;
   const [rows, [{ total }], [{ unread }]] = await Promise.all([
     db
       .select()
@@ -30,7 +32,7 @@ export default async function NotificationsPage(props: PageProps<"/admin/notific
       .limit(PAGE_SIZE)
       .offset((page - 1) * PAGE_SIZE),
     db.select({ total: count() }).from(notifications).where(where),
-    db.select({ unread: count() }).from(notifications).where(eq(notifications.read, false)),
+    db.select({ unread: count() }).from(notifications).where(and(visible, eq(notifications.read, false))),
   ]);
 
   return (
